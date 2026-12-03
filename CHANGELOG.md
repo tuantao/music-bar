@@ -3,6 +3,14 @@
 Mới nhất ở trên. Bản cài và bản portable của từng bản có ở trang
 [Releases](https://github.com/tuantao/music-bar/releases).
 
+## 2.0.4 · 03/12/2026
+
+**Mới**
+
+- **50 skin mẫu có sẵn trong app:** 4 mẫu cũ cộng 46 skin tải nhiều nhất trên kho — Night City, Hố Đen, Vapor Sunset, Heartbeat, Piano Glow... Mở app là tự ghi ra máy, tab Skins hiện 50, không cần tải thêm hay bấm nút. Cả 50 skin cộng lại chỉ khoảng 610 KB.
+- **3 preset mẫu có sẵn:** Lime Summer, Lavender Lightsticks và Golden Hour Silk, cũng tự cài khi mở app.
+- **Tách khỏi trang web của tác giả gốc:** cập nhật qua GitHub Releases của tuantao/music-bar; kho giao diện trực tuyến và banner tài trợ đã tắt; app không còn gọi musicbar.truclv.com; skin lấy từ thư mục skins/ trong repo.
+
 ## 2.0.3 · 30/11/2026
 
 **Mới**

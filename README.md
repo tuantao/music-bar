@@ -6,17 +6,22 @@ Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
 > **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến và banner đã tắt; skin lấy từ thư mục `skins/` trong repo.
 
-**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
-hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
+**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-Setup.exe)
+hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-portable.zip)
 (Windows 10 2004 trở lên hoặc Windows 11, 64-bit, không cần cài .NET).
 
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
 đặt và phần hỏi đáp.
 
-**Giao diện:** xem 4 skin mẫu trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
+**Giao diện:** xem 50 skin mẫu trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
 của repo này — kho giao diện trực tuyến đã tắt trong bản fork này.
 
 **Có gì mới**
+
+**2.0.4** · 03/12/2026
+- [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm
+- [x] 3 preset mẫu có sẵn: Lime Summer, Lavender Lightsticks, Golden Hour Silk
+- [x] Tách khỏi trang web tác giả gốc, cập nhật qua GitHub Releases của tuantao/music-bar
 
 **2.0.3** · 30/11/2026
 - [x] Chia sẻ skin có hình động lên kho ngay trong app, file đi kèm tự gửi theo

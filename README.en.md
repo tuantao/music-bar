@@ -6,13 +6,18 @@ The taskbar has sat still for thirty years. Let it sing.
 
 > **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, the online gallery and banners are off, and skins come from the repo's `skins/` folder.
 
-**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
-or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
-**Skins:** see the 4 sample skins in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder — the online gallery is off in this fork.
+**Skins:** see the 50 sample skins in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder — the online gallery is off in this fork.
 
 **What's new**
+
+**2.0.4** · 3 Dec 2026
+- [x] 50 sample skins built into the app; they install themselves on first run
+- [x] 3 built-in sample presets: Lime Summer, Lavender Lightsticks, Golden Hour Silk
+- [x] Detached from the original author's website; updates come from tuantao/music-bar's GitHub Releases
 
 **2.0.3** · 30 Nov 2026
 - [x] Share skins with animations to the gallery from the app; their files go along
