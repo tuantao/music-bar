@@ -36,7 +36,7 @@ public static class RemoteFlags
         }
     }
 
-    public static async Task RefreshAsync()
+    public static async Task RefreshAsync(AppSettings settings)
     {
         if (!Community.HasServer) return;
         try
