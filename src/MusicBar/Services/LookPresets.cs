@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -40,6 +41,23 @@ public static partial class LookPresets
             }
         }
         return list.OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>Writes the sample presets that ship with MusicBar into the folder (a preset of the same name is left alone).</summary>
+    public static int InstallSamples()
+    {
+        Directory.CreateDirectory(Folder);
+        int added = 0;
+        var assembly = Assembly.GetExecutingAssembly();
+        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.StartsWith("MusicBar.Presets.", StringComparison.Ordinal))) {
+            var target = Path.Combine(Folder, resource["MusicBar.Presets.".Length..]);
+            if (File.Exists(target)) continue;
+            using var stream = assembly.GetManifestResourceStream(resource)!;
+            using var file = File.Create(target);
+            stream.CopyTo(file);
+            added++;
+        }
+        return added;
     }
 
     /// <summary>The preset in this text, or null when it isn't one MusicBar can use.</summary>
