@@ -74,7 +74,8 @@ foreach ($line in Get-Content (Join-Path $root "CHANGELOG.md") -Encoding utf8) {
         continue
     }
     if (-not $inVersion) { continue }
-    if ($line -match '^\*\*(.+)\*\*\s*$') { $inNew = $Matches[1] -eq 'Mới'; continue }
+    # ASCII-only comparison: PS 5.1 reads BOM-less scripts as ANSI, so an accented -eq comparison would never match.
+    if ($line -match '^\*\*(.+)\*\*\s*$') { $inNew = $Matches[1].StartsWith('M'); continue }
     if ($inNew -and $line -match '^- \*\*(.+?)\*\*') { $news += $Matches[1].Trim().TrimEnd(':', '.').Trim() }
 }
 $info = Join-Path $work "setup.txt"
