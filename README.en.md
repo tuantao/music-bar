@@ -4,12 +4,13 @@
 
 The taskbar has sat still for thirty years. Let it sing.
 
-**Download:** [installer](https://github.com/lvt1693/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
-or [portable zip](https://github.com/lvt1693/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
+> **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, the online gallery and banners are off, and skins come from the repo's `skins/` folder.
+
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
-**Website:** [musicbar.truclv.com](https://musicbar.truclv.com), with the community **gallery**
-(skins, visualizers, LED strips) to download from or share yours.
+**Skins:** see the 4 sample skins in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder — the online gallery is off in this fork.
 
 **What's new**
 
@@ -19,529 +20,518 @@ or [portable zip](https://github.com/lvt1693/music-bar/releases/latest/download/
 - [x] The gallery checks every Lottie, SVG and picture file before taking it
 
 **2.0.2** · 29 Nov 2026
-- [x] Girl on Cloud in the gallery: a girl on a broom flies along with the song, the sky turns day to night, sun to rain
-- [x] Gallery skins can carry animations; Apply fetches everything
-- [x] Downloading a skin in the browser gives a zip with its animations
+- [x] Girl on Cloud in the gallery: a girl on a broom flies along with the song, the sky turns day to night, sun and rain
+- [x] Gallery skins can carry animations; Apply downloads the whole thing
+- [x] Downloading a skin in a browser gives a zip that already has the animations
 
 **2.0.1** · 27 Nov 2026
-- [x] Skins can carry Lottie, SVG and picture layers, even as the progress bar
-- [x] A new installer; uninstalling asks whether to delete your settings too
-- [x] No more sudden exits while music plays
+- [x] Skins can carry Lottie, SVG and picture animations and make a progress bar
+- [x] A new installer; uninstall asks whether to delete settings too
+- [x] No more quitting in the middle of a song
 
-Older versions are in the [CHANGELOG](CHANGELOG.md) (in Vietnamese; each
-[release](https://github.com/lvt1693/music-bar/releases) on GitHub ends with a paragraph in English).
+Older releases are in the [CHANGELOG](https://github.com/tuantao/music-bar/blob/main/CHANGELOG.md).
 
-![A blazing katana sits inside the taskbar, then bursts up out of it, followed by a laser, floating lanterns and magma](docs/skins-2.0.gif)
+![A flaming katana sits in the taskbar, then bursts out of it, followed by lasers, lanterns and lava](docs/skins-2.0.gif)
 
-The 2.0 promo film (67 s, sound on): [watch it on the website](https://musicbar.truclv.com/download#film)
-or [download the mp4](https://github.com/lvt1693/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4).
+The 2.0 promo film (67 seconds, turn the sound on): [download the mp4](https://github.com/tuantao/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4).
 
-Music plays all day and the taskbar only shows a clock. MusicBar turns the whole width of the
-taskbar into a progress bar that takes its colors from the cover art and moves with the music
-actually playing, puts the cover and ⏮ ⏯ ⏭ next to the system tray, and runs karaoke lyrics in
-the taskbar's free space. The taskbar still clicks, drags and pins apps as before: MusicBar only
-sits underneath it.
+Music plays all day, and all the taskbar shows is a clock. MusicBar turns the whole width of the
+taskbar into a progress bar that changes colour with the cover and dances to real music, puts the
+cover with ⏮ ⏯ ⏭ buttons next to the system tray, and runs karaoke lyrics across the empty part
+of the taskbar. The taskbar still clicks, drags and pins apps as before; MusicBar just lives
+underneath it.
 
-It follows any app that plays through Windows Media Session: Spotify, YouTube in a browser, Media
-Player, Apple Music… VLC doesn't tell Windows what it plays, so turn on **Read VLC** in Settings →
-General and MusicBar reads VLC directly. With no music it gets out of the way and the taskbar is
-back to normal.
-
-The app's interface is in English by default, with Vietnamese one click away. The
-[wiki](https://github.com/lvt1693/music-bar/wiki) (with a picture of every settings page) is in
-Vietnamese.
+It follows whatever app is playing through the Windows Media Session: Spotify, YouTube in a
+browser, Media Player, Apple Music… VLC doesn't tell Windows, so turn on **Read VLC** in
+Settings → General and MusicBar reads VLC directly. With no music it disappears and the taskbar
+goes back to normal.
 
 ## What it does
 
 - **A progress bar across the whole taskbar**, under the icons. Fourteen styles (table below),
-  each colored from the cover art, the playing app's color, Windows' accent or a color you pick.
-  It runs in 4 directions: left to right, right to left, out from the middle, or in from both
-  ends. Don't want it running behind the icons? Turn on **Only in the empty space**: the bar
-  keeps clear of Start, the app icons and the tray, runs on from one empty stretch to the next,
-  and fades out softly beside the icons.
-- **Or a visualizer instead of the progress bar:** six that only dance to the music, at 60 frames
-  a second, and ten **RGB LED strip** effects like a gaming LED strip under the screen. Every style
-  keeps its own palette, and you can make your own skins (more below). In the settings they sit
-  in four tabs: Progress, Visualizers, RGB LED strip, Skins; hover a tile and the line below
-  describes it.
-- **Taskbar on any edge:** bottom, top, or standing on the left or right. On a vertical taskbar
-  the progress runs bottom to top, the cover and ⏮ ⏯ ⏭ stack, the lyrics show one word per line,
-  and the song card and control center open to the side.
-- **Several screens:** show the progress bar on the main screen, on all of them or on one, and
-  pick a screen of its own for the player and the lyrics (**Settings → General → Screens**).
-- **Minimal if you like:** hide the player and keep the lyrics (they move into the largest gap),
-  or hide both and keep just the bar (**Settings → Player → On the taskbar**).
-- **A face that lives on the taskbar** (more below): sings into a mic with the music, dozes off at
-  night, giggles when poked, sulks when poked too much, wears a Santa hat at Christmas, and keeps
-  a Pomodoro timer for you.
-- **Your year in music** (more below): top songs, favorite artist, golden hour, what kind of
-  listener you are, all in one picture to show off.
-- **A welcome tour the first time:** the bar's look, the taskbar's background, the player, the
-  lyrics, the face and a few habits, each showing on your taskbar as you pick it (with nothing
-  playing, a demo song plays meanwhile). Any step can be skipped, and each says where it lives in
-  the settings. Take it again from Settings → About.
-- **Tells you about updates:** at start (and daily) it checks MusicBar's website (GitHub when the site can't be reached) and, if there's a new
-  version, asks once in the corner of the screen.
-- **See-through, light or dark:** by default the taskbar goes see-through with the bar right under
-  the icons. For a background, pick dark, light, *Match Windows* (it changes when Windows does) or
-  *Match Windows, tinted with the song's color*.
-  On a light background the lyrics, buttons and face turn dark so Windows' black icons stay
-  readable. With a transparent taskbar (or a very faint background) MusicBar looks at the
-  wallpaper right behind the taskbar: dark text on a bright wallpaper, white on a dark one, live
-  wallpapers from Wallpaper Engine included.
-- **Moves with the real music.** The animated styles listen to what your speakers play (WASAPI
-  loopback), processed on your computer and sent nowhere. Turn it off and they move to a made-up
-  beat.
-- **Synced lyrics** from [LRCLIB](https://lrclib.net), karaoke-colored word by word, with 8 line
-  effects (slide, fade, swipe, zoom, word by word, typewriter, ticker…). The lyrics find the
-  largest free stretch of the taskbar, or slide out beside the cover. Downloaded lyrics are kept
-  as `.lrc` files, so next time no network is needed. Out of sync? Scroll over the lyrics to move
-  them 0.25 s earlier or later, for each song. Click the lyrics for the whole song (more below).
-- **Your own type:** size, color, weight, outline (thin is a crisp edge, wide is a soft halo),
-  and 10 free fonts with full Vietnamese diacritics: Be Vietnam Pro, Lexend, Montserrat,
-  Quicksand, Nunito, Comfortaa, Playfair Display, Lora, Dancing Script, Pacifico.
-- **A quiet zone around the lyrics:** right under the line on screen the progress bar dims to
-  about 30 %, as long as the line itself, so the words always read clearly.
-- **A transparent Windows 11 taskbar**, done by MusicBar itself, nothing else to install (more
-  below).
-- **Its own control center:** the network / volume button in the tray opens a panel with
-  notifications, quick settings, volume and output device. Lists of speakers, Wi-Fi networks and
-  Bluetooth devices slide out beside it; pick one and it switches straight away.
-- **Windows' taskbar settings:** small / medium size (reads Windows 11's new *Taskbar size*
-  setting where it exists), Start and icons in the center. Works with the Windows 10 style taskbar
-  of [ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) too.
-- **Song info card:** rest the pointer on the cover for a big cover, artist, album, year and
-  genre, with a seek bar.
-- **English and Vietnamese:** English by default; switch to Vietnamese in the language box at the
-  top left of the settings window. It changes at once, no restart.
-- **Seven button styles for ⏮ ⏯ ⏭** (**Settings → Player → Button style**, or right-click the
-  player): Glow, Minimal, Capsule, Progress ring (a ring round the play button follows the song),
-  Vinyl (spins while playing, the cover is the label), Cassette keys (keys that press in, with a
-  lamp) and Bubbles (they wobble like jelly when pressed).
+each taking its colours from the cover, the app that's playing, Windows' accent colour or a
+colour you pick. It runs in 4 directions: left to right, right to left, out from the middle, or
+in from both ends. If you don't want it running through the icons, turn on **Only in the empty
+space**: the bar avoids Start, app icons and the system tray, running from one empty stretch to
+the next, fading out at the edges of icons.
+- **Or a visualizer instead of a progress bar:** 6 styles that only dance to the music, 60 fps,
+and 10 **RGB LED strip** effects, like a gaming LED strip under the screen. Each style remembers
+its own palette, and you can make your own skin (below). In Settings they sit in 4 tabs:
+Progress bar, Visualizer, RGB LED strip, Skin; hovering over a box describes it below.
+- **The taskbar wherever it is:** bottom, top, or vertical on the left / right. On a vertical
+taskbar the progress bar runs bottom to top, the cover and the ⏮ ⏯ ⏭ buttons stack, the lyrics
+show one word per line, and the song card and Control Center open to the side.
+- **Multiple screens:** choose the progress bar on the main screen, all of them or one, and a
+separate screen for the player and lyrics (Settings → General → Screen).
+- **Minimal if you like:** hide the player but keep the lyrics (they move into the biggest empty
+stretch), or hide both and keep just the progress bar (Settings → Player).
+- **A living face on the taskbar** (below): it sings along into a mic, gets sleepy at night,
+laughs when poked, gets angry when poked too much, wears a Santa hat at Christmas, and keeps
+Pomodoro time for you.
+- **A year in music** (below): top songs, your favourite artist, golden hours, what kind of
+listener you are, packed into a picture to share.
+- **A first-run tour:** walks through the bar style, taskbar background, player, lyrics, face and
+a few habits; whatever you pick, the taskbar changes right away (with no music, a sample song
+plays to try it out). Skip any step; each step says where to change it in Settings. See it again
+in Settings → About.
+- **Tells you about updates:** opening the app (or the machine) checks tuantao/music-bar's GitHub Releases for a new version and asks one question in a corner of the screen.
+- **A transparent, light or dark background:** the taskbar is transparent by default, with the bar
+right under the icons. For a background, pick dark, light, *Follow Windows* (changes as soon as
+Windows changes mode) or *Follow Windows, tinted with the song*. With a light background, the
+lyrics, buttons and face turn dark so Windows' black icons stay clear. With a transparent taskbar
+(or a very faint background), MusicBar looks at the wallpaper right behind the taskbar: light
+wallpaper means dark text, dark means white text, including live wallpapers from Wallpaper Engine.
+- **Dances to real music.** The animated styles listen to the sound actually coming out of the
+speakers (WASAPI loopback), processed on your machine, sent nowhere. Turn that off and they dance
+to a simulated beat.
+- **Synced lyrics** from [LRCLIB](https://lrclib.net), karaoke-coloured word by word, 8 line-change
+effects (scroll, fade, sweep, zoom, bouncing words, typing, ticker…). Lyrics find the biggest
+empty stretch of the taskbar, or slide out beside the cover. Downloaded lyrics are saved as
+`.lrc`, so next time no network is needed. If they are off, scroll over the lyrics to shift them
+early / late by 0.25 seconds for each song. Clicking the lyrics opens the whole song's lyrics (below).
+- **Your own typeface:** size, colour, weight, outline (small is sharp, large is a soft glow), and 10
+free fonts with full Vietnamese diacritics: Be Vietnam Pro, Lexend, Montserrat, Quicksand, Nunito,
+Comfortaa, Playfair Display, Lora, Dancing Script, Pacifico.
+- **A quiet zone around the lyrics:** just under the line showing now, the progress bar calms to
+about 30%, its length following each line, so the words stay readable.
+- **A transparent Windows 11 taskbar**, done by itself, nothing else to install (below).
+- **Its own control center:** clicking the speaker in the tray opens a panel with notifications,
+quick settings, volume and the output device. The speaker list, Wi-Fi networks and Bluetooth
+devices slide out to the side; pick one and it switches right away.
+- **Windows taskbar settings:** small / medium size (reads Windows 11's new *Taskbar size* setting),
+Start and icons centred. Also works with the Windows 10-style taskbar of
+[ExplorerPatcher](https://github.com/valinet/ExplorerPatcher).
+- **A song info card:** hold the mouse over the cover for a large image, artist, album, year, genre.
+- **English and Vietnamese:** the interface defaults to English; switch to Vietnamese in the language
+box at the top left of the settings window. It switches right away, no restart.
+- **Seven ⏮ ⏯ ⏭ button styles** (Settings → Player → Control button style, or right-click the
+widget): Glow Disc, Minimal, Candy, Progress Ring (the ring around the play button follows the
+song), Vinyl (the disc spins while playing, its label is the cover), Cassette Keys (keys that press
+down, with a light) and Bubble (press and it wobbles like jelly).
 
-## Fourteen outfits
+## 14 outfits
 
-Pick one in **Settings → Progress bar** (the previews run live with the song that's playing) or
+Pick in **Settings → Progress bar** (the preview plays along with the song that's playing) or
 right-click → Progress bar style.
 
-![The taskbar wearing Aurora on a stage](docs/outfits.jpg)
+![The taskbar wearing the Aurora outfit on a stage](docs/outfits.jpg)
 
 | Style | What it looks like |
 | --- | --- |
-| Aurora (default) | Three ribbons of light in the song's palette, swinging wider with the music |
-| Color mesh | Big patches of the cover's colors drift and blend, swelling with each frequency band |
-| Silk | 14 fine threads twist around each other and twine into one at the playhead |
-| Holographic | Holographic foil shifting around the song's color, a streak of light gliding across |
-| Bokeh | Out-of-focus lights near and far, each pulsing with a frequency band |
-| Ink bloom | Watercolor spreading behind the playhead, the drops still blooming after it passes |
-| Cover stripes | Each column of the cover becomes a stripe, revealed as the song plays |
-| Cinema | The cover, deeply blurred, drifting slowly like a film scene |
-| Neon tube | A neon tube along the edge, flickering and casting light on the taskbar |
-| Liquid | A rippling liquid surface at the playhead, with tiny bubbles |
-| Spectrum | A real audio spectrum, the played part colored in |
-| Waveform | A SoundCloud-style waveform, drawn from the real sound as it plays |
-| LED grid | A grid of sparkling squares, the playhead's column doubling as a level meter |
-| Classic | A color fill with a glow at the playhead |
+| Aurora (default) | Three glowing ribbons bending to the song's palette, amplitude following the music |
+| Colour Grid | Big colour patches from the cover drifting slowly, blending into each other, swelling with each frequency band |
+| Silk Threads | 14 fine threads twisting around each other, joining into one at the playhead |
+| Metallic | Glitter paper changing hue around the song's colour, a streak of light sweeping across it |
+| Soft Lights | Bokeh dots near and far, each blinking with a frequency band |
+| Ink Wash | Watercolour spreading behind the playhead, ink drops still blooming after it passes |
+| Cover Strip | Each column of the cover's colours laid out as a strip, revealed as the song goes on |
+| Cinema | The cover deeply blurred, drifting slowly like a film scene |
+| Neon Tube | A neon tube along the edge, flickering, casting light onto the taskbar |
+| Liquid | A liquid surface rippling at the playhead, tiny bubbles |
+| Spectrum | True audio spectrum columns, the played part coloured |
+| Waveform | A SoundCloud-style waveform, drawing the true waveform as it plays |
+| LED Grid | A grid of sparkling squares, the playhead column doubling as a level meter |
+| Classic | Colour wash and glow at the playhead |
 
-The animated styles draw 20 to 30 frames a second while playing. Spectrum, the visualizers and
-skins follow the display (60 frames a second) on mains power, and drop to about 30 on battery.
-Paused, they drift slowly in place, the music-driven parts settling into a gentle breath; to have
-them stand still, turn off **Keep moving when paused** in Settings → Progress bar.
+Animated styles draw 20–30 frames a second while playing. Spectrum, the visualizers and skins
+draw at the screen's refresh rate (60 fps) on mains power, about 30 on battery to save power. On
+pause they drift slowly in place, the dance to the music settling into a gentle breathing; to stop
+them altogether, turn off **Keep moving while paused** in Settings → Progress bar.
 
-### Visualizers
+### Visualizer
 
 Don't care where the song is, just want the taskbar to dance? Pick a visualizer on the same page:
 
 | Style | What it looks like |
 | --- | --- |
-| Equalizer | Bars across the taskbar, bass in the middle, treble at the ends, with slowly falling peaks |
-| Horizon | The spectrum as a ridge mirrored on a line of light |
-| Oscilloscope | The sound wave itself, a glowing trace that holds still instead of jittering |
-| Aura | Soft lights swelling with their part of the music, flaring on the drums |
-| Fireflies | Sparks rising from the screen edge, more as it gets louder, a burst on every beat |
-| LED matrix | A dot-matrix spectrum, cool to hot, with held peaks |
+| Wave Columns | Music columns across the taskbar, bass in the middle, treble out to the ends, with a slowly falling peak line |
+| Horizon | The spectrum as a mountain range reflected on a bright line |
+| Oscilloscope | The actual waveform, one bright line running across, steady rather than jumpy |
+| Halo | Soft glows swelling with each part of the music, flashing on the beat |
+| Fireflies | Glowing dots rising from the edge of the screen, more of them the louder the music, bursting on each beat |
+| LED | The spectrum as a matrix of lights, cool to hot, with a peak line |
 
 ### RGB LED strip
 
-A strip of light along the screen edge, washing softly up over the taskbar like an LED strip
-behind a diffuser, with effects like a gaming LED controller's, only driven by the music:
+A strip of light running along the edge of the screen, its glow spreading softly onto the taskbar
+like an LED strip with a diffuser, effects like a gaming LED controller but dancing to the music:
 
 | Effect | What it looks like |
 | --- | --- |
-| Rainbow wave | A rainbow running along the strip, faster and brighter as the music swells |
-| Rainbow spectrum | Each part of the strip is a frequency: red bass in the middle out to violet treble |
-| Breathing | The whole strip breathes with the music, drifting through your palette's three colors |
-| Ripple | Every beat drops a ripple that spreads along the strip |
-| Scanner | A bright eye sweeping end to end with a fading trail, quicker when it's loud |
-| Starlight | Lights twinkling at random, thicker in loud passages, a shower on the beat |
-| Fire | Flames flickering along the strip, the bass throwing sparks |
-| Meteors | A meteor shoots across on every beat, its tail sparkling out |
-| Marquee | Bands of light in three colors chasing each other, surging on the beat |
-| VU meter | Green, then yellow, then red out from the middle as it gets louder, peak held |
+| Rainbow | A rainbow running along the strip, faster and brighter the more the music builds |
+| Spectrum Rainbow | Each stretch of the strip is a frequency band: red bass in the middle, violet treble out to the ends |
+| Breathing | The whole strip breathes with the music, drifting through the palette's three colours |
+| Ripples | Each drum beat drops a ripple that spreads along the strip |
+| Scanner | A bright eye sweeping back and forth, leaving a fading trail; faster when the music is loud |
+| Twinkles | Lights twinkling at random, denser in loud passages, flaring up on the beat |
+| Fire | Fire flickering along the strip, bass making sparks fly |
+| Shooting Stars | One shooting star per beat racing across, its sparkling tail fading away |
+| Chaser | Three-coloured bands of light chasing each other, surging on the beat |
+| VU Meter | Green, yellow then red from the middle outwards with the loudness, with a peak line |
 
-Rainbow wave, rainbow spectrum, fire and the VU meter have colors of their own; the other effects
-follow the palette you pick.
+Rainbow, spectrum rainbow, fire and VU meter have their own colours; the rest follow the palette
+you pick.
 
 ### Palettes
 
-Every style (visualizers and skins too) keeps its own colors: **The song's** (default), one of 11
-presets (Sunset, Ocean, Aurora, Neon, Candy, Sakura, Forest, Ember, Gold, Glacier, Silver), or
-**Your own** three colors. Pick them right under the style gallery.
+Each style (visualizers and skins included) remembers its own colours: **From the song** (default),
+one of 11 ready-made palettes (Sunset, Ocean, Aurora, Neon, Cotton Candy, Cherry, Forest, Ember,
+Gold, Ice, Silver), or **Custom** with three colours. Pick right under the style library.
 
-### Your own skins
+### Make your own skin
 
-A skin is a small `.hlsl` file: a pixel shader that paints the bar on the graphics card,
-Shadertoy style. MusicBar hands it the time, the progress, the loudness, the beat, the spectrum,
-the waveform and the palette's three colors. A skin can only draw: it reads no files and reaches
-no network. A skin can also carry **Lottie, SVG or picture layers**, in front of or behind what the shader
-draws, even as the progress bar (a character flying along with the song; Direct3D 11 only).
-**Add the sample skins** gives you 4 (Liquid Chrome, Comet, Plasma, Synthwave);
-**Import a skin…** adds your own. Can't write shaders? Paste the [skin guide](docs/skins.md) into
-ChatGPT / Claude / Gemini with a description of what you want: it has a ready-made prompt.
+A skin is a small `.hlsl` file: a pixel shader that draws the bar on the graphics card, Shadertoy
+style. MusicBar feeds it the time, progress, loudness, beat, spectrum, waveform and the palette's
+three colours. A skin only draws; it doesn't read files or go online. A skin can also carry
+**Lottie, SVG or picture animations** as layers, in front of or behind the shader, even making the
+progress bar itself (a character flying along with the song; needs Direct3D 11). **Add sample skins**
+gives you 4 skins (Liquid Chrome, Comet, Plasma, Synthwave); **Import skin…** adds one of yours.
+Don't know how to write a shader? Paste the [skin guide](docs/skins.md) into ChatGPT / Claude / Gemini
+with a description of what you want: it has a ready-made prompt to paste.
 
-**Skin renderer** (Settings → General): **Automatic** by default. A skin that fits pixel shader 3.0 is drawn
-as a WPF effect as before (the lightest way); one too big for it moves to **Direct3D 11** on its own (shader
-model 5, next to no size limit, about 35 MB more RAM only while that skin runs). Always Direct3D 11 and
-Classic only can be picked too.
+**Skin renderer** (Settings → General): **Auto** by default — skins that fit pixel shader 3.0 are
+drawn with WPF effects as before (lightest), skins too big for that switch to **Direct3D 11** on their
+own (shader model 5, almost no size limit, about 35 MB extra RAM only while that skin runs). You can
+pick Always Direct3D 11 or Old way only.
 
 ## Install
 
-- **Installer** (`MusicBar-2.0.3-Setup.exe`): installs for your account only, in
-  `%LOCALAPPDATA%\Programs\MusicBar` (change it under *Choose folder and shortcuts*), no admin prompt,
-  with a Start menu entry (and a desktop shortcut if you like), and uninstalls from Settings → Apps,
-  with a box to also delete your settings and downloaded skins. Before installing over it or uninstalling, MusicBar is asked to quit, so
-  the taskbar and tray go back exactly as Windows arranged them.
-- **Uninstalling puts things back:** at its very first start, before touching anything, MusicBar
-  records how Windows was set up (the taskbar's light or dark mode, taskbar size, centered or
-  left icons, ExplorerPatcher's taskbar style) in `%LOCALAPPDATA%\MusicBar\windows-before.json`.
-  Uninstalling puts back each of these that MusicBar changed, unless you changed it again yourself
-  (then your choice stays). A normal exit only hands back what MusicBar holds while it runs (the
-  transparent taskbar, the folded tray, the light or dark mode it switched); a taskbar size or
-  alignment you chose in MusicBar stays, since that was your choice.
+- **Installer** (`MusicBar-2.0.3-Setup.exe`): installs for your account only, into
+  `%LOCALAPPDATA%\Programs\MusicBar` (changeable under *Customise folder, shortcuts*), no admin
+  rights asked, an entry in Start (desktop shortcut if you want) and uninstallable in
+  Settings → Apps; uninstalling offers to delete settings and downloaded skins too. Installing over
+  or removing it tells MusicBar to quit first, so the taskbar and tray go back the way Windows
+  arranges them.
+- **Uninstall puts it back as it was:** the first time it runs, before touching anything, MusicBar
+  records how Windows is (taskbar light / dark mode, taskbar size, centred or left-aligned, the
+  ExplorerPatcher taskbar style) in `%LOCALAPPDATA%\MusicBar\windows-before.json`. Uninstalling
+  returns anything MusicBar changed to how it was, unless you changed it yourself afterwards (then
+  your choice is kept). Quitting the app normally only returns what MusicBar holds while running
+  (transparent taskbar, merged tray, light / dark mode it changed itself); the taskbar size and
+  alignment you picked in MusicBar stay, because those are your choices.
 - **Portable** (`MusicBar-2.0.3-portable.zip`): unzip anywhere and run `MusicBar.exe`.
 
-**Updates:** from 1.4 on, MusicBar checks for a new version every time it starts (from 1.8.2 it asks
-[musicbar.truclv.com](https://musicbar.truclv.com) first and downloads the installer from there, GitHub when the site can't be reached) (and once a day while
-running). When there's a new version a card shows above the tray: *Update now* downloads it,
-checks its SHA-256, installs quietly and reopens; *Later* asks again next time; tick *Skip this
-version* to stay quiet until the one after. In the portable copy the button opens the download
-page instead. Turn it off in **Settings → About**. On 1.3 or older, download 1.4 by hand once; it
-tells you from then on.
+**Updates:** from 1.4, MusicBar checks for a new version every time it runs (from tuantao/music-bar's GitHub Releases)
+(and once a day while running). When there is one, a card appears at the top of the tray:
+*Update* downloads it, checks its SHA-256, installs it quietly and reopens the app; *Later* asks
+again next time; ticking *Skip this version* stays quiet until the next version after that. The
+portable build's button opens the download page instead. Turn it off in **Settings → About**. On
+1.3 or older, download 1.4 by hand once; from then on it tells you itself.
 
-Coming from 1.1 or older, restart Explorer (or sign out and back in) once, so the new taskbar
-transparency module replaces the old one. Until then MusicBar still runs, but on several screens
-it tints the taskbar instead of making it transparent, and the settings remind you.
+Coming from 1.1 or older, restart Explorer (or log out and back in) once, so the new transparency
+module replaces the old one. Without that, MusicBar still runs, just with a dim overlay on
+multi-screen setups instead of transparency, and Settings will remind you.
 
-Both downloads are the same app with .NET 10 bundled, so there's nothing else to install, and
-while music plays it uses about 50 MB of RAM (Task Manager's Memory column, measured on the test
-PC), which stays put over long runs. The welcome
-tour opens by itself the first time; after that, click the tray icon for the settings. To start it with Windows,
-turn on **Start with Windows** in the settings. Settings, lyrics and the log live in
-`%LOCALAPPDATA%\MusicBar` for both downloads.
+Both builds are the same app, with .NET 10 already packed in, so nothing else to install, and while
+playing music it uses about 50 MB of RAM (Task Manager's Memory column, measured on the test machine),
+not growing over time. The first run opens the tour; after that, click the tray icon to open
+Settings. To run it with Windows, turn on **Start with Windows** in Settings. Settings, lyrics
+and logs live in `%LOCALAPPDATA%\MusicBar` for both builds.
 
-The app isn't code-signed yet, so SmartScreen will stop it the first time: click **More info →
-Run anyway**.
+The app isn't code-signed yet, so SmartScreen will stop it the first time: click **More info → Run anyway**.
 
 Command line, if you like:
 
 ```powershell
 MusicBar.exe --demo       # a sample song with lyrics, no player needed
-MusicBar.exe --settings   # open the settings (even while it's running)
-MusicBar.exe --welcome    # open the welcome tour
-MusicBar.exe --recap      # show the year-in-music banner now, without waiting for Christmas Eve
-MusicBar.exe --exit       # quit and give the taskbar back
+MusicBar.exe --settings   # open Settings (even while the app is running)
+MusicBar.exe --welcome    # open the first-run tour
+MusicBar.exe --recap      # show the year-in-review banner now, without waiting for 24 Dec
+MusicBar.exe --exit       # quit, returning the taskbar to normal
 ```
 
 ## Transparent taskbar
 
-Windows doesn't let anything draw "inside" the taskbar, so the progress bar is a window of its own
-kept just below the taskbar, and it only shows through when the taskbar is transparent. Turn it on
-in **Settings → Taskbar → Make the taskbar transparent**. Once on, every screen's taskbar is
-transparent, including screens without the bar and while nothing plays. If
-[TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) is running, MusicBar leaves the
-job to it.
+Windows doesn't let you draw "into" the taskbar, so the progress bar is a separate window held
+right under the taskbar, and you can only see through it when the taskbar is transparent. Turn it
+on in **Settings → Taskbar → Make the taskbar transparent**. Once on, every screen's taskbar is
+transparent, including screens with no bar and when no music is playing. If
+[TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) is running, MusicBar leaves it to that.
 
-With an **auto-hiding taskbar**, MusicBar keeps Windows' own background and tints the bar over it:
-when the taskbar slides up there are app windows right behind it, not the wallpaper, and a clear
-taskbar would show their text through the icons and lyrics. The bar, player and face slide up and
-down with the taskbar.
+With the taskbar set to **auto-hide**, MusicBar keeps Windows' background and puts a dim overlay on
+top: when the taskbar slides up, what's behind it is an app window, not the wallpaper, so making it
+transparent would put the app's text over the icons and lyrics. The bar, player and face slide up
+and down with the taskbar.
 
-- **Windows 10 style taskbars** (Windows 10, ExplorerPatcher): MusicBar sets a DWM attribute on the
-  taskbar window, and sets it again whenever Explorer changes the background (opening Start,
-  changing the theme).
-- **Windows 11's own taskbar:** the background is a XAML element inside Explorer. MusicBar loads a
-  small module (`MusicBar.TaskbarTap.dll`, embedded in the app) into Explorer the way TranslucentTB
-  does, written independently. It uses the public XAML diagnostics API to take the background's
-  opacity to 0 (the color itself is left alone, so Windows still changes it with light and dark
-  mode). It only keeps the background clear while MusicBar is alive: when MusicBar exits or is
-  ended abruptly (Task Manager included), the taskbar gets its background back. A newer module asks
-  the older one in Explorer to step aside, so updating doesn't need an Explorer restart.
-- **Windows' icons follow the background:** a light MusicBar background while Windows is in dark
-  mode would leave the tray, clock, Wi-Fi and volume icons white on light. MusicBar switches
-  Windows' taskbar mode to match, and switches it back when it exits (the module in Explorer does
-  it if MusicBar is ended abruptly). Turn it off in **Settings → Taskbar → Windows' taskbar icons
-  follow the background**.
+- **Windows 10-style taskbar** (Windows 10, ExplorerPatcher): sets the taskbar window's DWM
+  attribute, and sets it again whenever Explorer changes the background itself (opening Start,
+  changing theme).
+- **Native Windows 11 taskbar:** the background is a XAML element inside Explorer. MusicBar loads
+a small module (`MusicBar.TaskbarTap.dll`, embedded in the app) into Explorer the way
+TranslucentTB does, written independently. The module uses the public XAML diagnostics API to
+fade the background layer to 0 (it doesn't touch the background colour, so Windows still changes
+it when light / dark mode changes). It only holds the background transparent while MusicBar is
+alive: if MusicBar quits or is killed (even from Task Manager), the taskbar gets its background
+back by itself. A new build tells the old one in Explorer to step aside, so updating doesn't need
+an Explorer restart.
+- **Windows icons change colour with the background:** with a light MusicBar background while Windows
+is dark, the tray icons, clock, Wi-Fi and speaker would be white on a light background. MusicBar
+switches Windows' taskbar mode to match, and returns it on exit (if killed, the module in Explorer
+returns it). Turn it off in **Settings → Taskbar → Windows taskbar icons change colour with the background**.
 
 | Layer mode | When |
 | --- | --- |
-| Automatic (default) | Under the icons when the taskbar can be transparent, tinted over it otherwise |
-| Under the taskbar icons | The taskbar is already transparent: it looks like the taskbar's own background |
-| Tinted over the taskbar | The taskbar isn't transparent: drawn on top, its strength capped so the icons stay clear |
+| Auto (default) | If the taskbar can be transparent, sit under the icons; otherwise overlay it dimly |
+| Under the icons | The taskbar is already transparent: looks like the taskbar's own background |
+| Dim overlay on the taskbar | The taskbar isn't transparent: overlays it, keeping itself faint enough that the icons stay clear |
 
 ## Control center
 
-![MusicBar's control panel: notifications, quick settings, volume, and the speaker list sliding out to the left](docs/control-center.jpg)
+![MusicBar's control panel: notifications, quick settings, volume, the speaker list sliding out to the left](docs/control-center.jpg)
 
 While MusicBar runs, the network / volume button (Windows 11) or the Control Center button
-(ExplorerPatcher) opens MusicBar's panel. From top to bottom:
+(ExplorerPatcher) opens MusicBar's panel, from the top down:
 
-- **Notifications** from Windows: click one to open the app that sent it, × to dismiss it,
-  *Clear all* to tidy up.
-- **Quick settings:** Wi-Fi, Bluetooth, Night light, Live captions turn on and off for real.
-  *Project* (like Win+P) and *Cast* (Miracast) open a list that slides out to the side.
-- **Wi-Fi:** the arrow on the Wi-Fi tile opens the list of networks. Click one to connect (with a
-  password field, a show-password button and *Connect automatically*), right-click to connect,
-  disconnect or forget. From Windows 11 24H2, Windows only lets apps list Wi-Fi networks with
-  location access; with location off, MusicBar opens Windows' own Wi-Fi list instead.
+- **Windows notifications:** click to open the sending app, × to drop one, *Clear all* to empty them.
+- **Quick settings:** Wi-Fi, Bluetooth, Night Light, Live Captions, switched for real. *Project
+  screen* (like Win+P) and *Cast screen* (Miracast) open lists sliding out to the side.
+- **Wi-Fi:** the arrow next to the Wi-Fi box opens the network list. Click a network to connect
+  (enter the password, with a show-password button, tick *Connect automatically*), right-click to
+  connect / disconnect / forget a network. From Windows 11 24H2, Windows only lets an app see the
+  Wi-Fi list when location is allowed; with location off, MusicBar opens Windows' own Wi-Fi list.
 - **Bluetooth:** paired devices and devices nearby. Pair (the PIN shows right in the panel),
-  connect or disconnect headphones and speakers, remove a device, with a right-click menu too.
-- **Screen brightness** (laptops, or monitors that accept DDC/CI over the cable): drag or scroll,
-  like the slider in Windows' Quick Settings. Where brightness can't be changed, the row hides.
-- **Volume** and **output device**: the speaker list slides out, pick one and it switches. Scroll
-  over the volume row, or right on the network / volume button in the taskbar, for 2 % a notch,
-  as in Windows.
+  connect / disconnect headphones and speakers, remove devices, also with a right-click menu.
+- **Screen brightness** (laptop, or an external screen that takes DDC/CI over the cable): drag or
+  scroll like the bar in Windows' Quick Settings. On a machine that can't adjust brightness, this
+  row hides itself.
+- **Volume** and **output device**: the speaker list slides out; pick one and it switches right
+  away. Scroll over the volume row, or right over the network / speaker button in the taskbar, to
+  change it by 2% per notch, like Windows.
 
-**Win + A** opens MusicBar's panel (press again to close); turn that off in **Settings → Taskbar**.
-Win + N is still Windows' notification center. Turn the feature off, or quit MusicBar, and the tray
-is exactly as Windows arranged it. New notifications show as a number on the tray button; for
-something quieter, turn on **A red dot for new notifications** in **Settings → Taskbar**.
+**Win + A** opens MusicBar's panel (press again to close); turn it off in **Settings → Taskbar**.
+Win + N is still Windows' notifications panel. Turn the feature off or quit MusicBar and the tray
+goes back to how Windows arranges it. With a new notification, the tray button shows a number; for
+something tidier, turn on **Red dot for new notifications** in **Settings → Taskbar** for just a
+small red dot.
 
 ## The face
 
-People loved the face in the promo film, so now it lives on the taskbar, next to the player (move
-it in **Settings → Face**).
+People liked the face in the promo film so much that it now lives on the taskbar, next to the
+player (move it in **Settings → Face**).
 
-- **8 looks:** Classic (the face from the film), Classic girl, Anime girl, Anime boy, Alien, Robot
-  (LED eyes, a mouth that's a little equalizer), Cat, Derp.
-- **Your own:** a picture, GIF or WebP (animated is fine) for each mood: Idle, Music playing,
-  Paused, Asleep, Bored, Happy, Dizzy, Worried, Focused. Only *Idle* is needed; a mood without a
-  picture borrows a close one. Pictures are kept to 256 px so it stays light, and they still bob,
-  tilt and bounce with the music like the drawn faces. Pick them in **Settings → Face → Your own**.
-- **Follows what's going on:** bobs along and sings with the music, star eyes on a new song, looks
-  around while paused, gets misty when the music stops after a long session.
-- **Follows the clock:** yawns and stretches in the morning, gets hungry before noon, nods off
-  after lunch, jumps on the hour, droops late at night, falls asleep (with a Zzz) when you leave
-  the computer, and wakes when you're back.
-- **Never quite still:** blinks, glances around, hums, winks, sticks its tongue out, and follows
-  the pointer when it comes close.
-- **Plays along:** click it and it laughs; keep clicking and it gets annoyed, then cross, then
-  turns away sulking; drag across it (or move the pointer back and forth over it) and it laughs
-  till it cries, then sends a heart; double-click for star eyes; scroll and it gets dizzy; poke it
-  while it sleeps and it jumps.
-- **The mic is back:** with music on, the mic from the film pops out and it sings along; it puts
-  it away when you pause.
-- **Hats, glasses, headphones:** a cap (in the song's color), a beanie, a crown, round glasses,
-  sunglasses, pixel "deal with it" shades, headphones. In season it changes hats by itself: apricot
-  blossom for Tết (the Lunar New Year), rabbit ears for the Mid-Autumn Festival (by the lunar
-  calendar), a witch's hat for Halloween, a Santa hat for Christmas.
-- **Focus timer (Pomodoro):** right-click the face → *Start focusing*. It frowns and works with you,
-  with a small clock beside it; when time's up a speech bubble reminds you to stand up, stretch and
-  drink some water. Every 4th round is a long break. Change the minutes in **Settings → Face**.
-- **Keeps an eye on the computer:** sweats and steams when the CPU is flat out, panics when the
-  network drops, cheers when it's back, beams when you plug in the charger, flags on low battery.
-- **Goes for a stroll:** idle with no music, it now and then walks along the empty taskbar, looks
-  around and comes back. Never over the player or the lyrics.
-- Right-click it to change its look, put a hat on, start the timer or hide it. With no music and
-  MusicBar hidden, the face can stay and doze (**Stay when MusicBar hides**, can be turned off).
+- **8 faces:** Classic (the one in the film), Classic Female, Anime Female, Anime Male, Alien,
+  Robot (LED eyes, mouth a music spectrum column), Cat, Goofy.
+- **Your own face:** a picture, GIF or WebP (animated too) for each mood: normal, playing, paused,
+  asleep, bored, happy, dizzy, worried, focused. Only the *Normal* picture is needed; moods
+  without one borrow the closest. Pictures are kept to 256 px at most to stay light, and still
+  bounce, tilt and jump with the music like the drawn faces. Pick in **Settings → Face → Your face**.
+- **Alive with what's happening:** with music it bounces to the beat and sings along, a new song
+  makes its eyes go starry, pausing makes it look around and wait, music stopping after a long
+  session makes it tear up.
+- **Alive with the time of day:** yawning and stretching in the morning, hungry near noon, nodding
+off after lunch, startled on the hour, eyelids drooping late at night, asleep (with Zzz) when you
+leave the machine, waking when you come back.
+- **Never still:** blinking, glancing side to side, humming, winking, sticking its tongue out,
+  eyes following the cursor when it comes near.
+- **Teasable:** click and it laughs, click again and again and it gets annoyed, then angry, then
+  sulks and turns away; hold and drag back and forth (or move the cursor back and forth over it)
+  and it laughs until it cries, then blows kisses; double-click for starry eyes; scroll for
+dizziness; poke it while it's asleep and it startles.
+- **The mic is back:** with music, the mic from the promo film pops out and it sings into it;
+  on pause it puts it away.
+- **Hats, glasses, headphones:** a cap (coloured with the song), a beanie, a crown, round glasses,
+  sunglasses, pixel "deal with it" glasses, headphones. At festival time the hat changes by itself:
+  apricot blossom for Tết, rabbit ears for Mid-Autumn Festival (by the lunar calendar), a witch hat
+  for Halloween, a Santa hat for Christmas.
+- **Focus timer (Pomodoro):** right-click the face → *Start focusing*. It frowns and works along
+  with you, with a small clock beside it; when time's up it says so in a speech bubble, reminding
+you to stand up, stretch, drink water. Every 4 rounds gets a long break. Change the minutes in
+  **Settings → Face**.
+- **Watching the machine:** CPU running flat out makes it sweat and steam, losing the network
+  panics it, getting it back delights it, plugging in the charger pleases it, low battery makes
+  it listless.
+- **Going for a walk:** with nothing to do and no music, it sometimes strolls along the empty
+  stretch of taskbar, looks around and comes back. It never walks over the player or the lyrics.
+- Right-click it to change the style, put on a hat, set a timer or hide it. With no music and
+  MusicBar hidden, the face still stays behind, nodding off (turn that off if you like).
 
 ## Lyrics
 
 ![Karaoke lyrics on the taskbar in Playfair Display](docs/karaoke.jpg)
 
-Where they come from, in order: an `.lrc` file in the lyrics folder (`%LOCALAPPDATA%\MusicBar\Lyrics`,
-named `Artist - Title.lrc`; drop your own in too), then LRCLIB by title, artist, album and length,
-then NetEase (on unless you turn it off). A song with no lyrics is remembered for a day so it isn't asked
-again (turning NetEase on asks again at once). If your network needs a proxy, fill it in under **Settings → Lyrics → Proxy**.
+Searched in this order: a `.lrc` file in the lyrics folder (`%LOCALAPPDATA%\MusicBar\Lyrics`, named
+`Artist - Song.lrc`; drop your own files in too), then LRCLIB by song name, artist, album and length,
+then NetEase (on by default, can be turned off). A song with no lyrics is remembered for a day so it
+isn't asked about again (with NetEase on, it asks again right away). If the network needs a proxy,
+fill it in at **Settings → Lyrics → Proxy**.
 
-- **The right artist:** a song of the same name by a different artist is dropped, unless it's
-  exactly as long as what's playing (the same recording, the artist just spelled differently).
-  Better to say there are none than to show another song's words.
-- **Word-by-word karaoke:** LRCLIB can now store when each word is sung. Where a song has that,
-  each word lights up exactly when it's sung, instead of being estimated from the line's length.
-  Not many songs have it yet.
-- **Share lyrics to LRCLIB:** have an `.lrc` of your own that LRCLIB lacks, or corrected the timing
-  of some lyrics? In the lyrics panel click *Share on LRCLIB*, fix the title and artist if needed,
-  and *Send*. MusicBar solves LRCLIB's anti-spam puzzle (a few seconds) and sends it; corrected
-  timing becomes a new version of that very song on LRCLIB rather than a duplicate. From then on
-  everyone using LRCLIB has it.
-- **NetEase as a fallback:** the switch is **Settings → Lyrics → Also ask NetEase**. When LRCLIB has no
-  synced lyrics (or is down), MusicBar asks NetEase Cloud Music, strong on Korean, Chinese and
-  Japanese music. Only the right artist and length, no live, remix or cover versions. NetEase
-  results show in the manual search too. It's on for new installs; an install updated from an
-  earlier version keeps what it had (off before). It's an unofficial source and may stop working any time.
-- **YouTube titles of any length:** something like "HIEUTHUHAI - Không Thể Say (prod. by Kewtiie) |
-  Album 'Ai Cũng Phải Bắt Đầu Từ Đâu Đó'" is split at `-` and `|`, loses the Album, OST, prod.,
-  Official MV, Lyrics Video, track numbers and hashtags, the channel name is recognized, and what's
-  left is "Không Thể Say". If LRCLIB still has nothing, MusicBar keeps trying shorter names, and the
-  title without an artist (a label's channel is often not the singer's name).
-- **The whole song:** click the lyrics beside the cover (or right-click → Lyrics → Whole song's
-  lyrics…). The line being sung lights up and stays in the middle; click a line to play from it;
-  there are earlier / later buttons (hold one to keep moving, faster and faster), and *Find other
-  lyrics* for when the wrong song came up: type the name, pick the right result (✓ marks the ones
-  as long as what's playing), and MusicBar remembers your pick next time.
-- **Offsets read like film subtitles:** *Lyrics later +0.50 s* shows the lyrics later, *Lyrics
-  earlier −0.50 s* shows them sooner. Inside an `.lrc` file the `[offset:]` tag keeps the LRC
-  standard (positive is earlier) so other players read it right.
-- **Karaoke at the singer's pace:** for lines without word timing, the color sweeps at a speed
-  estimated from the syllables (one per word in Vietnamese, one per character in Chinese, kana
-  and Hangul) instead of stretching to the next line, so it stays with the voice.
-- **Romanization of Korean, Japanese and Chinese:** under each line or instead of it (**Settings →
-  Lyrics → Romanization**), and in the lyrics panel. Korean follows the standard romanization (with
-  sound changes across syllables), Chinese becomes pinyin with tone marks, Japanese becomes romaji.
-  Windows only reads Japanese kanji with Japanese installed; without it, kana still becomes romaji
-  and kanji stay as they are.
+- **The right artist:** a song with the same name but a different artist is dropped, unless it's
+  exactly as long as the song playing (same recording, just the artist written differently).
+  Better to report none than to show another song's lyrics.
+- **Karaoke to the word:** LRCLIB now keeps a time for each word. For songs that have them, each
+  word is coloured exactly when the singer sings it, instead of estimating by the length of the
+  line. Not many songs have them yet.
+- **Send lyrics to LRCLIB:** if you have a `.lrc` file of yours that LRCLIB doesn't have, or you've
+  fixed lyrics that were off, click *Send to LRCLIB* in the lyrics panel. Fix the song and artist
+  names if needed, click *Send*. MusicBar solves LRCLIB's anti-spam puzzle itself (a few seconds)
+  and sends it; the corrected timing becomes a new version of the right song on LRCLIB, without
+  creating a duplicate song. From then on, everyone using LRCLIB has it.
+- **NetEase as a backup:** the **Settings → Lyrics → Also search NetEase** switch. When LRCLIB has
+  no synced lyrics (or is down), MusicBar asks NetEase Cloud Music, strong on Korean, Chinese and
+  Japanese music. It only takes the right artist and the right length, never a live / remix / cover
+  version. NetEase results also show in the manual search box. New installs have it on; people
+  upgrading from older builds keep what they picked (it was off before). This is an unofficial
+  source and can stop working at any time.
 
-## Your year in music
+- **Long YouTube titles are cleaned up:** "HIEUTHUHAI - Không Thể Say (prod. by Kewtiie) | Album
+  'Ai Cũng Phải Bắt Đầu Từ Đâu Đó'" is split on `-` and `|`, dropping the Album, OST, prod., Official
+  MV, Lyrics Video, track number and hashtag parts, recognising which part is the channel name,
+  leaving "Không Thể Say". If LRCLIB still has nothing, MusicBar goes on trying shorter and
+  shorter names, and the song name without the artist (a label's channel is usually not the artist).
+- **The whole song's lyrics:** click the lyrics next to the cover (or right-click → Lyrics → Whole
+  song's lyrics). The line being sung lights up and stays in the middle; click a line to play from
+  there; there are buttons to shift early / late (hold to shift continuously, speeding up), and a
+  *Find other lyrics* button when the wrong song came up: type a name, pick the right result (a ✓
+  when it's as long as the song playing), and MusicBar remembers that pick for next time.
+- **The offset reads like a film subtitle:** *Lyrics late +0.50 seconds* means the lyrics show
+  late, *Lyrics early −0.50 seconds* means they show early. In a `.lrc` file, the `[offset:]` tag
+  still follows the LRC standard (positive is early) so other players read it right.
+- **Karaoke to the singing rhythm:** for a line with no per-word times, the colouring speed is
+  estimated from the syllable count (Vietnamese one syllable per word, Chinese / kana / Hangul one
+  per character), no longer stretching to the next line, so the colour follows the voice.
+- **Korean, Japanese, Chinese romanization:** under each line, or replacing the original lyrics
+  (**Settings → Lyrics → Romanization**), and in the whole-song lyrics panel. Korean follows the
+  standard romanization (with sound changes), Chinese comes out as pinyin with tone marks, Japanese
+  as romaji. Japanese kanji only reads on Windows with Japanese installed; without it, kana still
+  comes out as romaji and kanji stays as it is.
 
-MusicBar counts what you listen to: songs, artists, minutes, days, hours and apps, kept in a small
-file per year in `%LOCALAPPDATA%\MusicBar\Stats`. It goes nowhere; turn it off in **Settings →
-About → Count what I listen to**. A song counts as a play after half a minute, and every repeat
-counts again.
+## Year in review
 
-From Christmas Eve to January 7 a banner in the corner of the screen offers your recap (at most
-once a day; tick *Don't remind me this year* to stop it). Any other time, right-click →
-*Your year in music…*. The card has your total hours, top 5 songs, favorite artist, busiest day,
-golden hour, longest streak, favorite app, and what kind of listener you are: Night owl, Early
-bird, Nine-to-five groover, On repeat, Explorer or The all-rounder. *Save picture* writes a
-1080 × 1350 PNG (Facebook's portrait size), *Copy* lets you paste it straight into a post.
+MusicBar counts what you listen to: songs, artists, minutes, days, hours and apps, saved in a small
+file per year in `%LOCALAPPDATA%\MusicBar\Stats`. Sent nowhere; turn it off in **Settings → About**.
+A song counts as a play after half a minute of listening; listening on repeat counts extra plays.
+
+From 24 Dec to 7 Jan, a banner in the corner of the screen invites you to see the year in review
+(at most once a day; tick *Don't remind me again this year* and it stops). Outside that season,
+see it any time: right-click → *Year in music*. The card has total hours, top 5 songs, your
+favourite artist, the day you listened most, golden hours, your longest listening streak, the apps
+you use most, and what kind you are: Night Owl, Early Bird, Chill Office Listener, Hardcore Repeater,
+New Music Hunter or Versatile Listener. *Save image* exports a 1080 × 1350 PNG (Facebook's portrait
+size), *Copy image* pastes it straight into a post.
 
 ## Build
 
-You need the .NET 10 SDK, and MSVC (Visual Studio or Build Tools with the "Desktop development with
-C++" workload) for the Windows 11 taskbar module.
+Needs the .NET 10 SDK, and MSVC (Visual Studio or Build Tools, workload "Desktop development with
+C++") for the Windows 11 taskbar module.
 
 ```powershell
 dotnet build src/MusicBar/MusicBar.csproj
 dotnet run --project src/MusicBar -- --demo
-.\installer\build.ps1 -Version 2.0.3     # into artifacts\: Setup.exe (setup window + Inno Setup 6) and portable.zip
+.\installer\build.ps1 -Version 2.0.3     # outputs to artifacts\: Setup.exe (install window + Inno Setup 6) and portable.zip
 ```
 
 ## Inside
 
 ```
 src/MusicBar/
-  App.xaml(.cs)                 startup, single instance, tray icon, --uninstall
-  Models/AppSettings.cs         every option (%LOCALAPPDATA%\MusicBar\settings.json)
-  Services/MediaService.cs      follows the media session, interpolates the position, controls playback
+  App.xaml(.cs)                 startup, one instance only, system tray, --uninstall
+  Models/AppSettings.cs         every setting (%LOCALAPPDATA%\MusicBar\settings.json)
+  Services/MediaService.cs      follows the session, interpolates playback position, controls
   Services/LyricsService.cs     .lrc cache + LRCLIB;  LrcParser.cs reads LRC
-  Services/TitleCleaner.cs      cleans YouTube titles, the names to try one after another
-  Services/Lyricsfile.cs        reads LRCLIB's Lyricsfile (word timing)
-  Services/NetEaseLyrics.cs     NetEase Cloud Music as a fallback lyrics source
-  Services/WallpaperTone.cs     how bright the wallpaper behind the taskbar is, for the text color
+  Services/TitleCleaner.cs      cleans YouTube titles, the song-name guesses tried in turn
+  Services/Lyricsfile.cs        reads LRCLIB's Lyricsfile (per-word times)
+  Services/NetEaseLyrics.cs     NetEase Cloud Music as a backup lyrics source
+  Services/WallpaperTone.cs     brightness of the wallpaper behind the taskbar, so text changes colour
   Services/Romanizer.cs         Korean / Japanese / Chinese romanization (pinyin from Unihan data)
-  Services/ListeningStats.cs    listening time for the recap;  YearRecap.cs works the recap out
-  Services/UpdateService.cs     looks for new versions (website first, GitHub as fallback), downloads, checks SHA-256, installs
-  Services/SkinLibrary.cs       compiles skins (HLSL) with the shader compiler Windows has
-  Services/SystemSnapshot.cs    Windows as it was before MusicBar, put back on uninstall
-  Services/FocusTimer.cs        the Pomodoro timer;  SystemSense.cs CPU, network, battery for the face
-  Services/AudioOutputs.cs      output devices, volume, switching the default speaker
+  Services/ListeningStats.cs    counts listening hours for the year in review;  YearRecap.cs works it out
+  Services/UpdateService.cs     checks for new versions (tuantao/music-bar's GitHub Releases), downloads, checks SHA-256, installs quietly
+  Services/SkinLibrary.cs       compiles skins (HLSL) with the shader compiler already in Windows
+  Services/SystemSnapshot.cs    Windows before MusicBar, restored on uninstall
+  Services/FocusTimer.cs        Pomodoro timer;  SystemSense.cs CPU, network, battery for the face
+  Services/AudioOutputs.cs      output devices, volume, changing the default speaker
   Services/NotificationFeed.cs  reads / dismisses Windows notifications
-  Services/WifiNetworks.cs      scans, joins, forgets Wi-Fi networks (wlanapi)
+  Services/WifiNetworks.cs      scans, connects, forgets Wi-Fi networks (wlanapi)
   Services/BluetoothDevices.cs  Bluetooth devices, pairing;  BluetoothAudioLink.cs connects headphones
-  Interop/TaskbarTracker.cs     where the taskbar is (vertical and auto-hiding ones too), its free space
-  Interop/TaskbarAutomation.cs  reads the taskbar's buttons through UI Automation COM, without leaking
-  Services/Community.cs         the online gallery: browse, install (SHA-256 checked), share; sponsor banners
-  Services/LookPresets.cs       presets from the gallery (a style, three colors, strength, direction; no code)
-  Interop/XamlTaskbar.cs        loads the Windows 11 taskbar transparency module
-  Interop/TrayMerge.cs          hides the volume / bell icons, folds the tray, restores it
+  Interop/TaskbarTracker.cs     taskbar position (vertical and auto-hidden taskbars too), finding empty space
+  Interop/TaskbarAutomation.cs  reads the taskbar's buttons through UI Automation COM, without leaking memory
+  Services/Community.cs         online gallery (off: with no server, browse/download/share return empty); sponsor banners (off)
+  Services/LookPresets.cs       built-in presets and presets in the local presets folder (bar style, three colours, weight, direction; no code)
+  Interop/XamlTaskbar.cs        loads the module that makes the Windows 11 taskbar transparent
+  Interop/TrayMerge.cs          hides the volume / bell icons, merges the tray, restores them
   Views/SkinGpu.cs              skins on Direct3D 11;  SkinLayers.cs Lottie / SVG / picture layers (Skia)
-  Views/SeekRenderer.cs         the 14 progress styles, the visualizers, 4 directions;
-                                SeekRenderer.Leds.cs the RGB LED strip
-  Views/CpuRendering.cs         the taskbar's windows draw on the CPU (saves up to 200 MB of driver memory)
+  Views/SeekRenderer.cs         14 progress bar styles, the visualizers, 4 directions;
+                                SeekRenderer.Leds.cs RGB LED strip
+  Views/CpuRendering.cs         the windows on the taskbar drawn on the CPU (saves up to 200 MB of driver memory)
   Views/LyricsPresenter.cs      lyrics and their effects;  WordStackPresenter.cs for vertical taskbars
-  Views/TaskbarOverlay.cs       ties it together: layering, colors, lyrics, menu
+  Views/TaskbarOverlay.cs       orchestrates: layers, colours, lyrics, menu
   Views/TaskbarOverlays.cs      one overlay per chosen taskbar
-  Views/LyricsPanelWindow       the whole song's lyrics, manual lyrics search
-  Views/RecapWindow             the year-in-music card;  RecapBannerWindow the year-end banner
-  Views/Face/                   the face: FaceBrain (moods), FaceRig (motion), FacePainters (8 looks),
+  Views/LyricsPanelWindow       whole-song lyrics panel, manual lyric search
+  Views/RecapWindow             year-in-review card;  RecapBannerWindow end-of-year banner
+  Views/Face/                   the face: FaceBrain (moods), FaceRig (movement), FacePainters (8 styles),
                                 FaceProps (hats, glasses, mic), FaceSeasons (seasonal hats, lunar calendar)
-src/MusicBar.TaskbarTap/        the C++ module that runs in Explorer (built with MSVC along with the app)
-installer/                      Inno Setup + build.ps1;  SetupUI/ the setup window (WPF)
+src/MusicBar.TaskbarTap/        C++ module running in Explorer (built with MSVC along with the app)
+installer/                      Inno Setup + build.ps1;  SetupUI/ install window (WPF)
 ```
 
-## The promo film
+## Promo film
 
-The 2.0 promo film (67 s, in Vietnamese with captions) plays on the
-[download page](https://musicbar.truclv.com/download#film), and the mp4 is in the
-[release](https://github.com/lvt1693/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4). The skins, the
-year-in-music cards (with stats made up for the film) and the settings window in it are drawn by the app's own code;
-the assistant and her room are a 3D scene built with three.js and rendered on a GPU, and
-[HyperFrames](https://hyperframes.heygen.com) puts it all together. The film's production files are not in this repo.
+The 2.0 promo film (67 seconds, Vietnamese with subtitles), the mp4 is in the
+[release](https://github.com/tuantao/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4). The skins, year-in-review
+card (with made-up numbers for the film) and settings window in the film are all drawn by the app's own
+code; the assistant and the room are a 3D scene built with three.js, rendered on the GPU, then put
+together with [HyperFrames](https://hyperframes.heygen.com). The film editing isn't in this repo.
 
-## Honest notes
+## Honestly
 
-- Tested properly on Windows 11 (build 26300), both the native taskbar and ExplorerPatcher's.
-  Windows 10 has code paths, and icons and fonts have Windows 10 fallbacks, but it hasn't been
-  tried on a real Windows 10 machine. If something breaks on Windows 10, please send
-  `%LOCALAPPDATA%\MusicBar\musicbar.log`.
-- The Live captions tile only exists from Windows 11 22H2; older versions won't show it.
-- The Windows 11 taskbar module stays in Explorer until Explorer restarts, even after MusicBar is
-  uninstalled. It does nothing while MusicBar isn't running. Antivirus software may notice a DLL
-  being loaded into Explorer.
-- Not code-signed yet, so SmartScreen asks the first time.
-- Several screens have only been tested from users' logs; the development PC has one screen. A
-  vertical taskbar has been run for real on the test PC (standing on the left).
-- The Bluetooth list hasn't been tried with real devices (the test PC has no Bluetooth). Connecting
-  and disconnecting headphones talks straight to the Bluetooth audio driver, as Windows has no
-  public API for it. If it fails, please send the log.
-- On Windows 11, the network / volume button is recognized by its display name (English and
+- Only tested thoroughly on Windows 11 (build 26300), both the native taskbar and ExplorerPatcher's.
+  Windows 10 has code for it, and the icons and fonts have fallbacks already on Windows 10, but it
+  hasn't been tried on a real Windows 10 machine. On Windows 10, if something goes wrong, please send
+  the `%LOCALAPPDATA%\MusicBar\musicbar.log` file.
+- The Live Captions box only exists from Windows 11 22H2; older machines won't see it.
+- The Windows 11 taskbar module stays in Explorer until Explorer restarts, even after uninstalling
+  MusicBar. It does nothing while MusicBar isn't running. Antivirus software may notice a DLL being
+  loaded into Explorer.
+- Not code-signed yet, so SmartScreen will ask the first time.
+- Multiple screens were only tested from users' logs; the machine the app is made on has one screen.
+  The vertical taskbar has been run for real on the test machine (docked left).
+- The Bluetooth list hasn't been tried with a real device (the test machine has no Bluetooth). Connecting
+  / disconnecting headphones sends commands straight to the Bluetooth audio driver, because Windows has
+  no public API for that. If something goes wrong, please send the log file.
+- On Windows 11, the network / volume button is recognised by its display name (English and
   Vietnamese Windows).
-- The Night light tile writes an undocumented CloudStore value (the format was worked out by the
-  community). If it finds a field it doesn't know, MusicBar doesn't write.
-- Clicking the taskbar makes Windows bring it to the top. MusicBar puts the order back at once,
-  and checks again every 250 ms.
-- NetEase is an unofficial source. Asked too often, it answers with unrelated songs; MusicBar then
-  says there are no lyrics rather than showing wrong ones, which also means NetEase sometimes
-  "sleeps" for a while. Sharing lyrics to LRCLIB is the lasting way to fill the gaps.
-- Chinese romanization reads each character with one fixed sound, so characters with several
-  readings (长, 地, 得, 行…) can come out wrong. Japanese kanji need Japanese installed in Windows
-  (the development PC doesn't have it, so that part was only tested with made-up data).
-- The battery reactions haven't been tried on a real laptop (the test PC is a desktop). The
-  year-end banner was tested with `--recap`; nobody has waited for a real Christmas Eve yet.
-- Automatic updates only work from 1.4 on: older versions don't know to ask GitHub.
-- The brightness slider has only run on a desktop whose monitor doesn't accept DDC/CI (the row
-  hides correctly); the laptop path (through WMI, as Windows does it) hasn't been tried on a real
-  laptop.
-- Win + A is caught with a keyboard hook; MusicBar slips an invisible key in between so Windows
-  doesn't open Start when the Windows key is released, the way PowerToys does it.
-- Skins run on the graphics card (pixel shader 3.0, or Direct3D 11 for big ones). A PC without
-  Direct3D 11 (some virtual machines, Remote Desktop) only has pixel shader 3.0, so a skin too big for it
-  doesn't run; one with only software graphics only runs older shaders, and a long skin may not
-  compile; MusicBar then keeps the progress style you had.
+- The Night Light box writes a CloudStore value with no documentation (format decoded by the community).
+  MusicBar doesn't write when it meets something strange.
+- Clicking the taskbar makes Windows bring it to the front. MusicBar puts the order back right away, and
+  checks again every 250 ms.
+- NetEase is an unofficial source. Called too often, NetEase returns nothing but unrelated songs;
+  MusicBar then reports no lyrics rather than showing wrong ones, but that also means NetEase
+  sometimes "sleeps" for a while. Sending lyrics to LRCLIB is the lasting way to fill out the
+  V-pop lyrics library.
+- Chinese romanization reads each character with one fixed sound, so characters with several sounds
+  (长, 地, 得, 行…) sometimes come out wrong. Japanese kanji needs Windows with Japanese installed
+  (the machine the app is made on doesn't have it, so that part was only tried on made-up data).
+- The battery reactions haven't been tried on a real laptop (the test machine is a desktop). The
+  year-in-review banner was tried with `--recap`; nobody has actually waited until 24 Dec.
+- Automatic updates only run from 1.4 onwards: older versions don't know how to ask GitHub.
+- The brightness bar was only tried on a desktop with a screen that doesn't take DDC/CI (the row hid
+  itself correctly); the laptop part (through WMI, like Windows) hasn't been tried on a real laptop.
+- Win + A is caught with a keyboard hook; MusicBar slips an invisible key in between so Windows doesn't
+  open Start when the Windows key is released, the way PowerToys does it.
+- Skins run on the graphics card (pixel shader 3.0, or Direct3D 11 for big skins). Machines without
+  Direct3D 11 (some virtual machines, Remote Desktop) only use pixel shader 3.0, and skins too big
+  won't run; machines with only software graphics only run older shaders, and long skins may not
+  compile; then MusicBar keeps the progress bar style already chosen.
 - Reading VLC uses VLC's own web interface: MusicBar turns it on in VLC's settings file (`vlcrc`,
-  keeping a copy as `vlcrc.musicbar-backup`), listening on this computer only (127.0.0.1), port
-  47328, with a random password; a port or password you set there already is kept. VLC reads that
-  file when it starts, so it needs opening again once. When another app is playing, MusicBar
-  follows that one, unless you pin VLC.
-- Hovering a video on YouTube makes the browser play a preview: MusicBar waits 2.5 seconds to see
-  whether the song really changed before switching lyrics, so moving to a new song in the browser
-  changes the lyrics a few seconds late.
+  keeping a copy as `vlcrc.musicbar-backup`), listening only on this machine (127.0.0.1), port 47328,
+  with a random password; a port or password you set yourself is kept. VLC reads that file when it
+  starts, so open it again once. While another app is playing music, MusicBar prefers that app,
+  unless you've pinned VLC.
+- Hovering over a YouTube video makes the browser play a preview: MusicBar waits 2.5 seconds to see
+  whether the song really changed before changing the lyrics, so clicking to a new song in the browser
+  makes the lyrics follow a few seconds late.
 
 ## Thanks
 
 [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) showed the way into the Windows 11
 taskbar's XAML background. [LRCLIB](https://lrclib.net) for the lyrics.
-[ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) keeps the classic taskbar alive.
-Fonts from [Google Fonts](https://fonts.google.com). The installer is built with
-[Inno Setup](https://jrsoftware.org/isinfo.php). Skin layers are drawn with
+[ExplorerPatcher](https://github.com/valinet/ExplorerPatcher) keeps the old-style taskbar alive.
+Fonts from [Google Fonts](https://fonts.google.com). Installer built with
+[Inno Setup](https://jrsoftware.org/isinfo.php). Skin layers drawn with
 [SkiaSharp](https://github.com/mono/SkiaSharp) (Skottie for Lottie) and
 [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia).
 
-If MusicBar is useful to you and you'd like to buy me a coffee, the QR code in the
-[Vietnamese README](README.md) is a Vietnamese bank transfer (VPBank · 178971468 · LE VAN TRUC).
-
 ## License
 
-[MIT](LICENSE). The bundled fonts are under the SIL Open Font License; their licenses are in
-`Assets/Fonts/licenses` next to the app. The pinyin table comes from Unicode's Unihan database;
-the Unicode license is in `Assets/Data/licenses`, along with those of Skia, SkiaSharp and Svg.Skia.
+[MIT](LICENSE). The bundled fonts use the SIL Open Font License; their licenses are in
+`Assets/Fonts/licenses` next to the app. The pinyin table comes from Unicode's Unihan database,
+its license is in `Assets/Data/licenses`, along with the licenses for Skia, SkiaSharp and Svg.Skia.
