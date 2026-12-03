@@ -31,6 +31,7 @@
     <EmbeddedResource Include="Assets\Data\pinyin.txt.gz" LogicalName="MusicBar.pinyin.txt.gz" />
     <!-- The sample skins (repo's skins folder), written out when the user asks for them. -->
     <EmbeddedResource Include="..\..\skins\*.hlsl" LogicalName="MusicBar.Skins.%(Filename)%(Extension)" Visible="false" />
+<EmbeddedResource Include="\..\..\presets\*.json" LogicalName="MusicBar.Presets.%(Filename)%(Extension)" Visible="false" />
     <None Include="Assets\Data\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
