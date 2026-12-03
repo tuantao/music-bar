@@ -32,8 +32,8 @@ enum Screen { Welcome, Options, Progress, Done, Update, Uninstall, Error }
 
 public partial class MainWindow : Window
 {
-    const string Repo = "https://github.com/lvt1693/music-bar";
-    const string Site = "https://musicbar.truclv.com";
+    const string Repo = "https://github.com/tuantao/music-bar";
+    // The fork has no website; links below point at the repo instead.
 
     readonly Flow _flow;
     readonly Request _request;
@@ -255,7 +255,7 @@ public partial class MainWindow : Window
             OpenButton.Content = openAlready ? L("Đóng", "Close") : L("Mở MusicBar", "Open MusicBar");
             GalleryText.Visibility = Visibility.Visible;
             GalleryText.Inlines.Add(new Run(L("Thêm skin cho taskbar: ", "More looks for your taskbar: ")));
-            GalleryText.Inlines.Add(Link(L("kho skin của cộng đồng", "the community gallery"), Site + "/gallery"));
+            GalleryText.Inlines.Add(Link(L("skin mẫu trong repo", "sample skins in the repo"), Repo + "/tree/main/skins"));
         }
 
         // Update
@@ -616,5 +616,5 @@ public partial class MainWindow : Window
 
     void Report_Click(object sender, RoutedEventArgs e) => Engine.Open(Repo + "/issues");
 
-    void Portable_Click(object sender, RoutedEventArgs e) => Engine.Open(Site + "/download");
+    void Portable_Click(object sender, RoutedEventArgs e) => Engine.Open(Repo + "/releases/latest");
 }
