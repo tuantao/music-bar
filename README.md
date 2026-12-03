@@ -4,19 +4,17 @@
 
 Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
-**Tải về:** [bản cài đặt](https://github.com/lvt1693/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
-hoặc [bản portable](https://github.com/lvt1693/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
+> **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến và banner đã tắt; skin lấy từ thư mục `skins/` trong repo.
+
+**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-Setup.exe)
+hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.3-portable.zip)
 (Windows 10 2004 trở lên hoặc Windows 11, 64-bit, không cần cài .NET).
 
-**Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/lvt1693/music-bar/wiki), có ảnh từng tab cài
+**Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
 đặt và phần hỏi đáp.
 
-**Trang web:** [musicbar.truclv.com](https://musicbar.truclv.com), có **kho giao diện** của cộng đồng
-(skin, visualizer, dải LED) để tải về hoặc đăng giao diện của bạn.
-
-Thấy MusicBar hữu ích, muốn mời mình ly cà phê thì quét mã này nhé (VPBank · 178971468 · LE VAN TRUC).
-
-<img src="docs/donate.png" width="220" alt="Mã QR chuyển khoản VPBank, LE VAN TRUC, 178971468">
+**Giao diện:** xem 4 skin mẫu trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
+của repo này — kho giao diện trực tuyến đã tắt trong bản fork này.
 
 **Có gì mới**
 
@@ -39,8 +37,7 @@ Các bản cũ hơn xem ở [CHANGELOG](CHANGELOG.md).
 
 ![Thanh katana rực lửa nằm trong taskbar rồi bùng lên khỏi nó, tiếp theo là laser, đèn hoa đăng và dung nham](docs/skins-2.0.gif)
 
-Phim giới thiệu bản 2.0 (67 giây, bật tiếng lên nhé): [xem trên web](https://musicbar.truclv.com/download#film)
-hoặc [tải file mp4](https://github.com/lvt1693/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4).
+Phim giới thiệu bản 2.0 (67 giây, bật tiếng lên nhé): [tải file mp4](https://github.com/tuantao/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4).
 
 Nhạc phát cả ngày mà taskbar chỉ biết hiện mỗi cái đồng hồ. MusicBar biến cả chiều ngang
 taskbar thành một thanh tiến trình đổi màu theo ảnh bìa và nhún nhảy theo nhạc thật, đặt ảnh
@@ -77,7 +74,7 @@ MusicBar đọc thẳng VLC. Không có nhạc thì nó lặn mất, taskbar v�
 - **Lần đầu mở có phần hướng dẫn:** đi qua kiểu thanh, nền taskbar, trình phát, lời, cái mặt và
   vài thói quen; chọn gì taskbar đổi ngay cái đó (chưa có nhạc thì một bài mẫu phát để xem thử).
   Bỏ qua bước nào cũng được, mỗi bước chỉ chỗ đổi lại trong cài đặt. Xem lại ở Cài đặt → Giới thiệu.
-- **Tự báo bản mới:** mở app (hay mở máy) là nó xem trang web của MusicBar (không vào được thì xem GitHub) có bản mới chưa, có thì hỏi một câu ở
+- **Tự báo bản mới:** mở app (hay mở máy) là nó xem GitHub Releases của tuantao/music-bar có bản mới chưa, có thì hỏi một câu ở
   góc màn hình.
 - **Nền trong suốt, sáng hay tối:** mặc định taskbar trong suốt, thanh nằm ngay dưới icon. Muốn có
   nền thì chọn tối, sáng, *Theo Windows* (đổi theo ngay khi Windows đổi chế độ) hay *Theo Windows,
@@ -213,8 +210,8 @@ Luôn dùng Direct3D 11 hoặc Chỉ cách cũ.
 - **Bản portable** (`MusicBar-2.0.3-portable.zip`): giải nén ra đâu cũng được, chạy
   `MusicBar.exe`.
 
-**Cập nhật:** từ bản 1.4, MusicBar tự xem có bản mới mỗi lần chạy (từ 1.8.2 hỏi
-[musicbar.truclv.com](https://musicbar.truclv.com) trước và tải bản cài từ đó, web không vào được thì về GitHub) (và mỗi ngày một lần khi đang
+**Cập nhật:** từ bản 1.4, MusicBar tự xem có bản mới mỗi lần chạy (từ GitHub Releases của tuantao/music-bar)
+(và mỗi ngày một lần khi đang
 chạy). Có bản mới thì một thẻ hiện ở góc trên khay: *Cập nhật* là tải về, kiểm tra mã SHA-256,
 cài êm rồi tự mở lại; *Để lần sau* thì lần sau hỏi tiếp; tick *Bỏ qua phiên bản này* là im luôn
 tới bản sau nữa. Bản portable thì nút đó mở trang tải. Tắt được ở **Cài đặt → Giới thiệu**.
@@ -416,7 +413,7 @@ src/MusicBar/
   Services/WallpaperTone.cs     độ sáng hình nền sau taskbar, để chữ tự đổi màu
   Services/Romanizer.cs         phiên âm Hàn / Nhật / Trung (pinyin từ dữ liệu Unihan)
   Services/ListeningStats.cs    đếm giờ nghe cho tổng kết năm;  YearRecap.cs tính tổng kết
-  Services/UpdateService.cs     xem bản mới (web trước, GitHub dự phòng), tải, kiểm tra SHA-256, cài êm
+  Services/UpdateService.cs     xem bản mới (GitHub Releases của tuantao/music-bar), tải, kiểm tra SHA-256, cài êm
   Services/SkinLibrary.cs       dịch skin (HLSL) bằng trình dịch shader có sẵn trong Windows
   Services/SystemSnapshot.cs    Windows trước khi có MusicBar, trả lại khi gỡ cài đặt
   Services/FocusTimer.cs        hẹn giờ Pomodoro;  SystemSense.cs CPU, mạng, pin cho cái mặt
@@ -426,8 +423,8 @@ src/MusicBar/
   Services/BluetoothDevices.cs  thiết bị Bluetooth, ghép đôi;  BluetoothAudioLink.cs nối tai nghe
   Interop/TaskbarTracker.cs     vị trí taskbar (cả taskbar dọc, cả taskbar tự ẩn), dò khoảng trống
   Interop/TaskbarAutomation.cs  đọc các nút trên taskbar qua UI Automation COM, không rò bộ nhớ
-  Services/Community.cs         kho trực tuyến: duyệt, tải (kiểm SHA-256), đăng; banner tài trợ
-  Services/LookPresets.cs       preset tải từ kho (kiểu thanh, ba màu, độ đậm, hướng; không có mã)
+  Services/Community.cs         kho trực tuyến (đã tắt: không có server thì duyệt/tải/đăng trả về rỗng); banner tài trợ (đã tắt)
+  Services/LookPresets.cs       preset có sẵn và preset trong thư mục presets local (kiểu thanh, ba màu, độ đậm, hướng; không có mã)
   Interop/XamlTaskbar.cs        nạp module làm trong suốt taskbar Windows 11
   Interop/TrayMerge.cs          ẩn icon âm lượng / chuông, dồn khay, khôi phục
   Views/SkinGpu.cs              skin trên Direct3D 11;  SkinLayers.cs layer Lottie / SVG / ảnh (Skia)
@@ -447,9 +444,8 @@ installer/                      Inno Setup + build.ps1;  SetupUI/ cửa sổ cà
 
 ## Video giới thiệu
 
-Phim giới thiệu bản 2.0 (67 giây, tiếng Việt có phụ đề) chiếu ở
-[trang tải về](https://musicbar.truclv.com/download#film), file mp4 nằm trong
-[release](https://github.com/lvt1693/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4). Skin, thẻ tổng kết
+Phim giới thiệu bản 2.0 (67 giây, tiếng Việt có phụ đề), file mp4 nằm trong
+[release](https://github.com/tuantao/music-bar/releases/download/v2.0.3/musicbar-promo-2.0.mp4). Skin, thẻ tổng kết
 năm (số liệu bịa cho phim) và cửa sổ cài đặt trong phim đều do chính code của app vẽ ra; cô trợ lý và căn phòng là
 cảnh 3D dựng bằng three.js, render trên GPU, rồi ghép lại bằng [HyperFrames](https://hyperframes.heygen.com). Phần
 dựng phim không nằm trong repo này.
