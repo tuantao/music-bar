@@ -35,7 +35,7 @@ của Windows vào `musicbar.log`. Taskbar sập (Explorer khởi động lại)
 
 ## 3. Gửi ở đâu
 
-- **GitHub**: mở [issue mới](https://github.com/lvt1693/music-bar/issues/new) hoặc bình luận vào issue đang có,
+- **GitHub**: mở [issue mới](https://github.com/tuantao/music-bar/issues/new) hoặc bình luận vào issue đang có,
   kéo thả file log vào ô bình luận. GitHub không nhận file thì nén lại thành `.zip`.
 - Hoặc gửi qua Facebook cho mình.
 
@@ -59,6 +59,6 @@ Tên bài hát và trình phát đang mở, vị trí taskbar, thông số màn 
 3. After a crash: from 1.8.1 just start MusicBar again, it copies Windows' crash report into the log. On older
    versions, run `perfmon /rel`, open the red **MusicBar** or **Windows Explorer** entry for that day and copy
    its technical details.
-4. Drag the files into a [GitHub issue](https://github.com/lvt1693/music-bar/issues/new) (zip them if GitHub
+4. Drag the files into a [GitHub issue](https://github.com/tuantao/music-bar/issues/new) (zip them if GitHub
    refuses the file type). The log has song titles, screen and taskbar details and folder paths with your
    Windows user name; no passwords or personal files.

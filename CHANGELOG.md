@@ -1,7 +1,7 @@
 # Các bản MusicBar
 
 Mới nhất ở trên. Bản cài và bản portable của từng bản có ở trang
-[Releases](https://github.com/lvt1693/music-bar/releases).
+[Releases](https://github.com/tuantao/music-bar/releases).
 
 ## 2.0.3 · 30/11/2026
 

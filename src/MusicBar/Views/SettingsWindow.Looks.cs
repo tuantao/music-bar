@@ -550,7 +550,7 @@ public partial class SettingsWindow
     {
         try
         {
-            Process.Start(new ProcessStartInfo("https://github.com/lvt1693/music-bar/blob/main/docs/skins.md") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo("https://github.com/tuantao/music-bar/blob/main/docs/skins.md") { UseShellExecute = true });
         }
         catch (Exception ex)
         {

@@ -123,7 +123,7 @@
                                     <Image Source="pack://application:,,,/Assets/MusicBar.ico" Width="14" Height="14" RenderOptions.BitmapScalingMode="HighQuality" />
                                     <TextBlock Text="MusicBar" FontSize="11.5" FontWeight="SemiBold" Opacity="0.8" Margin="6,0,0,0" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <TextBlock Text="github.com/lvt1693/music-bar" FontSize="10.5" Opacity="0.55" Margin="0,2,0,0" />
+                                <TextBlock Text="github.com/tuantao/music-bar" FontSize="10.5" Opacity="0.55" Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>

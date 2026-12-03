@@ -733,7 +733,7 @@ public sealed partial class LyricsService
             }
             client = new HttpClient(handler) { BaseAddress = new Uri(baseAddress), Timeout = TimeSpan.FromSeconds(15) };
             // MusicBar says who it is, to every site.
-            client.DefaultRequestHeaders.UserAgent.ParseAdd($"MusicBar/{UpdateService.Current.ToString(3)} (https://github.com/lvt1693/music-bar)");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd($"MusicBar/{UpdateService.Current.ToString(3)} (https://github.com/tuantao/music-bar)");
             _http[baseAddress] = client;
             return client;
         }
