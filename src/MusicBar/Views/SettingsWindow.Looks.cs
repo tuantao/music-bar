@@ -526,8 +526,9 @@ public partial class SettingsWindow
 
     void SkinSamples_Click(object sender, RoutedEventArgs e)
     {
-        int added = SkinLibrary.InstallSamples();
+        int added = SkinLibrary.InstallSamples() + LookPresets.InstallSamples();
         BuildSkinTiles();
+        BuildPresetTiles();
         RefreshLooks();
         ShowSkinStatus(Loc.T(added > 0 ? "Set_Skin_SamplesAdded" : "Set_Skin_SamplesThere", added));
     }
