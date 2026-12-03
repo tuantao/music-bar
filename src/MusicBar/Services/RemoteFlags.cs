@@ -11,10 +11,11 @@ using MusicBar.Models;
 namespace MusicBar.Services;
 
 /// <summary>
-/// Switches MusicBar reads from its website at start and once a day: the Windows builds on which the taskbar helper
+/// Switches MusicBar reads from its gallery server at start and once a day: the Windows builds on which the taskbar helper
 /// must stay out of Explorer, when a Windows update broke it, so the fix doesn't wait for a new release (tools that
 /// live in Explorer, like StartAllBack, survive by reacting to each Windows build fast). The last answer is kept on
-/// disk: with the site down or no connection that one holds, and with none ever read nothing is switched off.
+/// disk: with the server down or no connection that one holds, and with none ever read nothing is switched off.
+/// Off in this fork: no gallery server is set (see Community.HasServer), so nothing is ever read.
 /// </summary>
 public static class RemoteFlags
 {
@@ -35,57 +36,56 @@ public static class RemoteFlags
         }
     }
 
-    public static async Task RefreshAsync(AppSettings settings)
+    public static async Task RefreshAsync()
     {
+        if (!Community.HasServer) return;
         try
         {
-            var handler = new HttpClientHandler();
-            if (!string.IsNullOrWhiteSpace(settings.ProxyUrl))
-            {
-                handler.Proxy = new WebProxy(settings.ProxyUrl);
-                handler.UseProxy = true;
-            }
-            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd($"MusicBar/{UpdateService.Current}");
-            Apply(await http.GetStringAsync($"{Community.Server}/api/v1/flags"), save: true);
+            using var http = new HttpClient() { Timeout = TimeSpan.FromSeconds(15) };
+            var json = await http.GetStringAsync($"{Community.Server}/api/v1/flags");
+            Apply(json, save: true);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException or UnauthorizedAccessException)
         {
-            // The site is down or the PC offline: the last answer stays.
         }
     }
 
     static void Apply(string json, bool save)
     {
-        int build = Environment.OSVersion.Version.Build;
-        int ubr = Ubr();
-        string? note = null;
-        using (var doc = JsonDocument.Parse(json))
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        if (!root.TryGetProperty("explorer_off", out var off) || off.ValueKind != JsonValueKind.Array) return;
+        var build = Environment.OSVersion.Version.Build;
+        HelperOff = false;
+        var range = "";
+        foreach (var item in off.EnumerateArray())
         {
-            if (doc.RootElement.TryGetProperty("helper_off", out var list) && list.ValueKind == JsonValueKind.Array)
+            if (item.ValueKind != JsonValueKind.Object) continue;
+            if (item.TryGetProperty("from", out var f) && item.TryGetProperty("to", out var t) && f.ValueKind == JsonValueKind.Number && t.ValueKind == JsonValueKind.Number)
             {
-                foreach (var e in list.EnumerateArray())
+                if (build >= f.GetInt32() && build <= t.GetInt32())
                 {
-                    // An entry names a build, and optionally one of its updates (ubr); without it, every update.
-                    if (!e.TryGetProperty("build", out var b) || b.ValueKind != JsonValueKind.Number || b.GetInt32() != build) continue;
-                    if (e.TryGetProperty("ubr", out var u) && u.ValueKind == JsonValueKind.Number && u.GetInt32() != ubr) continue;
-                    note = e.TryGetProperty("note", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() ?? "" : "";
+                    HelperOff = true;
+                    range = $"{f.GetInt32()}-{t.GetInt32()}";
                     break;
                 }
             }
+            else if (item.TryGetProperty("build", out var b) && b.ValueKind == JsonValueKind.Number && b.GetInt32() == build)
+            {
+                HelperOff = true;
+                range = build.ToString();
+                break;
+            }
         }
-        if (save) File.WriteAllText(Cache, json);
-        bool off = note != null;
-        if (off == HelperOff) return;
-        HelperOff = off;
-        Log.Info(off
-            ? $"The website keeps the taskbar helper out of Explorer on Windows {build}.{ubr}: {note}"
-            : $"The website lets the taskbar helper back on Windows {build}.{ubr}");
-    }
 
-    static int Ubr()
-    {
-        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
-        return key?.GetValue("UBR") is int ubr ? ubr : 0;
+        if (save)
+        {
+            Directory.CreateDirectory(AppPaths.DataDir);
+            File.WriteAllText(Cache, json);
+        }
+
+        if (HelperOff) Log.Info($"The gallery server keeps the helper out of Explorer on Windows {build} (range {range})");
+        else if (build >= 26100 && Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", null) is string s && s == "26100")
+            Log.Info("The gallery server lets this build's helper back into Explorer.");
     }
 }
