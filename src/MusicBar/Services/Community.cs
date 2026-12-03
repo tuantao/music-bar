@@ -32,13 +32,17 @@ public sealed record AdBanner(int Id, string Title, string Alt, string ImageUrl,
 public sealed record SubmitResult(bool Ok, string Message, IReadOnlyList<string> Findings, string? FinishUrl = null);
 
 /// <summary>
-/// MusicBar's website: the online gallery (browse, install, share) and the banners shown in the settings.
-/// Every file installed is checked against the SHA-256 the gallery lists, and a skin must compile before
-/// it is kept. The server is musicbar.truclv.com; MUSICBAR_SERVER points elsewhere for testing.
+/// The online gallery (browse, install, share) and the banners shown in the settings, all off in this
+/// fork: the server is empty unless MUSICBAR_SERVER points at a gallery server. Skins and presets come
+/// from the local skins folder in this repo instead. Every file installed from a gallery is checked
+/// against the SHA-256 that gallery lists, and a skin must compile before it is kept.
 /// </summary>
 public sealed class Community(AppSettings settings)
 {
-    public static string Server { get; } = (Environment.GetEnvironmentVariable("MUSICBAR_SERVER") ?? "https://musicbar.truclv.com").TrimEnd('/');
+    public static string Server { get; } = (Environment.GetEnvironmentVariable("MUSICBAR_SERVER") ?? "").TrimEnd('/');
+
+    /// <summary>True when a gallery server is set (MUSICBAR_SERVER); without one the gallery, sharing and banners are off.</summary>
+    public static bool HasServer => !string.IsNullOrWhiteSpace(Server);
 
     static string CacheFolder => Path.Combine(AppPaths.DataDir, "Cache", "Community");
 
@@ -75,6 +79,7 @@ public sealed class Community(AppSettings settings)
 
     public async Task<(IReadOnlyList<GalleryItem> Items, int Total)> GalleryAsync(string category, string sort, int page, CancellationToken ct)
     {
+        if (!HasServer) return ([], 0);
         using var http = Client(TimeSpan.FromSeconds(15));
         var url = $"{Server}/api/v1/gallery?category={Uri.EscapeDataString(category)}&sort={Uri.EscapeDataString(sort)}&page={page}&size=30";
         using var response = await http.GetAsync(url, ct);
@@ -87,6 +92,7 @@ public sealed class Community(AppSettings settings)
     /// <summary>One item by its slug (a musicbar:// link names it so); null when the gallery has no such item.</summary>
     public async Task<GalleryItem?> ItemAsync(string slug, CancellationToken ct)
     {
+        if (!HasServer) return null;
         using var http = Client(TimeSpan.FromSeconds(15));
         using var response = await http.GetAsync($"{Server}/api/v1/items/{Uri.EscapeDataString(slug)}", ct);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
@@ -115,7 +121,7 @@ public sealed class Community(AppSettings settings)
         System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>
-    /// A gallery skin's layer files, into the folder beside it (Skins\&lt;name&gt;\), each checked against the SHA-256 the
+    /// A gallery skin's layer files, into the folder beside it (Skins\<name>\), each checked against the SHA-256 the
     /// gallery lists. Written before the skin itself, so the skin never shows up without them.
     /// </summary>
     async Task FetchAssetsAsync(GalleryItem item, string skinFile, CancellationToken ct)
@@ -144,6 +150,7 @@ public sealed class Community(AppSettings settings)
     /// </summary>
     public async Task<string> FetchAsync(GalleryItem item, CancellationToken ct, bool preview = false)
     {
+        if (!HasServer) throw new InvalidDataException("The online gallery is off in this fork.");
         using var http = Client(TimeSpan.FromSeconds(20));
         var bytes = await http.GetByteArrayAsync(preview ? item.DownloadUrl + "?preview=1" : item.DownloadUrl, ct);
         // The gallery takes skins up to 4 MB since 1.8.5 (64 KB before; older apps aren't shown the bigger ones).
@@ -200,6 +207,7 @@ public sealed class Community(AppSettings settings)
     /// <summary>A picture from the server (a preview or a banner), cached on disk by its address.</summary>
     public async Task<byte[]?> ImageAsync(string url, CancellationToken ct)
     {
+        if (!HasServer) return null;
         try
         {
             Directory.CreateDirectory(CacheFolder);
@@ -250,6 +258,7 @@ public sealed class Community(AppSettings settings)
     public async Task<SubmitResult> SubmitAsync(string fileName, byte[] file, string name, string description, string category,
         byte[]? previewPng, byte[]? clipMp4, CancellationToken ct, IReadOnlyList<(string Name, byte[] Data)>? layers = null)
     {
+        if (!HasServer) return new SubmitResult(false, "refused", ["The online gallery is off in this fork."]);
         using var http = Client(TimeSpan.FromSeconds(layers is { Count: > 0 } ? 180 : 60));
         using var form = new MultipartFormDataContent
         {
@@ -291,6 +300,7 @@ public sealed class Community(AppSettings settings)
 
     public async Task<(IReadOnlyList<AdBanner> Ads, double Seconds)> AdsAsync(CancellationToken ct)
     {
+        if (!HasServer) return ([], 8);
         try
         {
             using var http = Client(TimeSpan.FromSeconds(10));
@@ -312,6 +322,7 @@ public sealed class Community(AppSettings settings)
     /// <summary>Tells the server a banner was seen (it counts one a person an hour).</summary>
     public async Task SeenAsync(AdBanner ad)
     {
+        if (!HasServer) return;
         try
         {
             using var http = Client(TimeSpan.FromSeconds(10));
