@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Cảm ơn bạn đã báo lỗi! Gửi kèm **file log** là mình sửa được nhanh hơn nhiều: cách lấy ở [docs/logs.md](https://github.com/lvt1693/music-bar/blob/main/docs/logs.md).
-        Thanks for reporting! Attaching the **log file** helps a lot: see [docs/logs.md](https://github.com/lvt1693/music-bar/blob/main/docs/logs.md#in-english).
+        Cảm ơn bạn đã báo lỗi! Gửi kèm **file log** là mình sửa được nhanh hơn nhiều: cách lấy ở [docs/logs.md](https://github.com/tuantao/music-bar/blob/main/docs/logs.md).
+        Thanks for reporting! Attaching the **log file** helps a lot: see [docs/logs.md](https://github.com/tuantao/music-bar/blob/main/docs/logs.md#in-english).
   - type: textarea
     id: what
     attributes:
