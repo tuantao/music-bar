@@ -15,19 +15,18 @@ using MusicBar.Models;
 
 namespace MusicBar.Services;
 
-/// <summary>A release newer than this copy; <see cref="SetupFallback"/> is GitHub's copy of the installer when <see cref="Setup"/> is the website's.</summary>
+/// <summary>A release newer than this copy; <see cref="Setup"/> is the installer's download URL on GitHub Releases.</summary>
 public sealed record ReleaseInfo(Version Version, string Tag, string Notes, string Page, Uri? Setup, long SetupSize, string? SetupSha256, Uri? SetupFallback = null);
 
 /// <summary>
 /// Looks for a newer MusicBar and installs it: the installed copy downloads the new installer and
 /// runs it quietly (it closes MusicBar and opens the new one); a portable copy is pointed at the
-/// download page instead. Asked of the website first, which mirrors the releases (each file checked
-/// against GitHub's checksum) and is the page people know; of GitHub when the site doesn't answer.
+/// download page instead. Updates come only from GitHub Releases (tuantao/music-bar); the original
+/// author's website is no longer consulted.
 /// </summary>
 public sealed class UpdateService
 {
-    const string LatestRelease = "https://api.github.com/repos/lvt1693/music-bar/releases/latest";
-    static string SiteRelease => Community.Server + "/api/v1/release";
+    const string LatestRelease = "https://api.github.com/repos/tuantao/music-bar/releases/latest";
 
     readonly AppSettings _settings;
 
@@ -54,65 +53,19 @@ public sealed class UpdateService
             handler.Proxy = new WebProxy(_settings.ProxyUrl);
             handler.UseProxy = true;
         }
+
         var http = new HttpClient(handler) { Timeout = timeout };
         // GitHub's API turns away requests without a user agent.
-        http.DefaultRequestHeaders.UserAgent.ParseAdd($"MusicBar/{Current} (+https://github.com/lvt1693/music-bar)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"MusicBar/{Current} (+https://github.com/tuantao/music-bar)");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return http;
     }
 
-    /// <summary>The latest release if it is newer than this copy, null when there is none (or neither the site nor GitHub can be reached).</summary>
+    /// <summary>The latest release if it is newer than this copy, null when there is none (or GitHub cannot be reached).</summary>
     public async Task<ReleaseInfo?> CheckAsync(CancellationToken ct)
     {
-        var (answered, release) = await CheckSiteAsync(ct);
-        return answered ? release : await CheckGitHubAsync(ct);
-    }
-
-    /// <summary>The website's mirror of the latest release; not answered when the site is down or has nothing mirrored yet.</summary>
-    async Task<(bool Answered, ReleaseInfo? Release)> CheckSiteAsync(CancellationToken ct)
-    {
-        try
-        {
-            using var http = Client(TimeSpan.FromSeconds(15));
-            using var response = await http.GetAsync(SiteRelease, ct);
-            if (!response.IsSuccessStatusCode)
-            {
-                Log.Info($"Update check: the website answered {(int)response.StatusCode}, asking GitHub");
-                return (false, null);
-            }
-            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            var root = doc.RootElement;
-            string tag = root.GetProperty("tag").GetString() ?? "";
-            if (!Version.TryParse(tag.TrimStart('v', 'V'), out var version)) return (false, null);
-            version = new Version(version.Major, version.Minor, Math.Max(0, version.Build));
-            if (version <= Current) return (true, null);
-
-            Uri? setup = null, fallback = null;
-            long size = 0;
-            string? sha = null;
-            foreach (var asset in root.GetProperty("assets").EnumerateArray())
-            {
-                string name = asset.GetProperty("name").GetString() ?? "";
-                if (!name.EndsWith("-Setup.exe", StringComparison.OrdinalIgnoreCase)) continue;
-                setup = new Uri($"{Community.Server}/download/{Uri.EscapeDataString(tag)}/{Uri.EscapeDataString(name)}");
-                size = asset.GetProperty("size").GetInt64();
-                sha = asset.TryGetProperty("sha256", out var s) && s.GetString() is { Length: 64 } hex ? hex : null;
-                if (asset.TryGetProperty("github_url", out var g) && Uri.TryCreate(g.GetString(), UriKind.Absolute, out var github)) fallback = github;
-            }
-            string notes = root.TryGetProperty("notes", out var body) ? body.GetString() ?? "" : "";
-            Log.Info($"Update check: {tag} is out (this is {Current}), from the website");
-            return (true, new ReleaseInfo(version, tag, notes, Community.Server + "/download", setup, size, sha, fallback));
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            return (true, null);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or System.Collections.Generic.KeyNotFoundException
-                                       or InvalidOperationException or UriFormatException)
-        {
-            Log.Info($"Update check: the website didn't answer ({ex.GetType().Name}), asking GitHub");
-            return (false, null);
-        }
+        // GitHub Releases only; the original author's website is no longer consulted.
+        return await CheckGitHubAsync(ct);
     }
 
     async Task<ReleaseInfo?> CheckGitHubAsync(CancellationToken ct)
@@ -126,6 +79,7 @@ public sealed class UpdateService
                 Log.Info($"Update check: GitHub answered {(int)response.StatusCode}");
                 return null;
             }
+
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
             var root = doc.RootElement;
             string tag = root.GetProperty("tag_name").GetString() ?? "";
@@ -134,7 +88,6 @@ public sealed class UpdateService
             if (!Version.TryParse(tag.TrimStart('v', 'V'), out var version)) return null;
             version = new Version(version.Major, version.Minor, Math.Max(0, version.Build));
             if (version <= Current) return null;
-
             Uri? setup = null;
             long size = 0;
             string? sha = null;
@@ -148,8 +101,9 @@ public sealed class UpdateService
                 if (asset.TryGetProperty("digest", out var digest) && digest.GetString() is { } d && d.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
                     sha = d[7..];
             }
+
             string notes = root.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
-            string page = root.GetProperty("html_url").GetString() ?? "https://github.com/lvt1693/music-bar/releases/latest";
+            string page = root.GetProperty("html_url").GetString() ?? "https://github.com/tuantao/music-bar/releases/latest";
             Log.Info($"Update check: {tag} is out (this is {Current})");
             return new ReleaseInfo(version, tag, notes, page, setup, size, sha);
         }
@@ -164,7 +118,7 @@ public sealed class UpdateService
         }
     }
 
-    /// <summary>Downloads the release's installer to a temporary folder (from GitHub when the site's copy fails); null when both failed or didn't match.</summary>
+    /// <summary>Downloads the release's installer to a temporary folder; null when the download failed or didn't match.</summary>
     public async Task<string?> DownloadAsync(ReleaseInfo release, IProgress<double> progress, CancellationToken ct)
     {
         if (release.Setup == null) return null;
@@ -199,11 +153,12 @@ public sealed class UpdateService
                     if (total > 0) progress.Report((double)done / total);
                 }
             }
+
             if (release.SetupSha256 is { } expected)
             {
                 string actual;
                 await using (var check = File.OpenRead(path))
-                    actual = Convert.ToHexString(await SHA256.HashDataAsync(check, ct));
+                actual = Convert.ToHexString(await SHA256.HashDataAsync(check, ct));
                 if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
                 {
                     Log.Info($"Update download of {release.Tag} did not match its published checksum");
@@ -211,6 +166,7 @@ public sealed class UpdateService
                     return null;
                 }
             }
+
             Log.Info($"Update {release.Tag} downloaded to {path}");
             return path;
         }
@@ -255,6 +211,7 @@ public sealed class UpdateService
             var english = Regex.Match(text, @"\*\*In English:\*\*\s*(.+?)(\n\n|$)", RegexOptions.Singleline);
             if (english.Success) return Plain(english.Groups[1].Value);
         }
+
         int start = text.IndexOf("**Mới**", StringComparison.Ordinal);
         if (start < 0) start = text.IndexOf("**Sửa lỗi**", StringComparison.Ordinal);
         int end = text.IndexOf("**In English", StringComparison.Ordinal);
