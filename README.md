@@ -21,7 +21,6 @@ của repo này — kho giao diện trực tuyến đã tắt trong bản fork n
 **2.0.4** · 03/12/2026
 - [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm
 - [x] 3 preset mẫu có sẵn: Lime Summer, Lavender Lightsticks, Golden Hour Silk
-- [x] Tách khỏi trang web tác giả gốc, cập nhật qua GitHub Releases của tuantao/music-bar
 
 **2.0.3** · 30/11/2026
 - [x] Chia sẻ skin có hình động lên kho ngay trong app, file đi kèm tự gửi theo

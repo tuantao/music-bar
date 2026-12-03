@@ -17,7 +17,6 @@ or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/
 **2.0.4** · 3 Dec 2026
 - [x] 50 sample skins built into the app; they install themselves on first run
 - [x] 3 built-in sample presets: Lime Summer, Lavender Lightsticks, Golden Hour Silk
-- [x] Detached from the original author's website; updates come from tuantao/music-bar's GitHub Releases
 
 **2.0.3** · 30 Nov 2026
 - [x] Share skins with animations to the gallery from the app; their files go along
