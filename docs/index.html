@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MusicBar — Kho skin</title>
+<meta name="description" content="50 skin và 3 preset có sẵn trong MusicBar từ bản 2.0.4, kèm gói 94 skin còn lại.">
+<style>
+:root{--bg:#0e1016;--card:#171a23;--line:#262b3a;--text:#e8ebf2;--muted:#98a0b3;--accent:#5b8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.btn{display:inline-block;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.15)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+input[type=search]{flex:1 1 220px;padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select{padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:760/84;object-fit:cover;display:block;background:#10121c}
+.body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:5px;flex:1}
+.name{font-weight:700;font-size:16px}
+.meta{color:var(--muted);font-size:13px}
+.desc{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row{margin-top:auto;padding-top:9px;display:flex;align-items:center;gap:10px}
+.badge{font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.dl{margin-left:auto;padding:7px 15px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.dl:hover{filter:brightness(1.15)}
+.empty{color:var(--muted);text-align:center;padding:50px 0}
+footer{margin-top:38px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+footer code{background:#1d212e;padding:1px 6px;border-radius:5px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>MusicBar — Kho skin</h1>
+  <p class="sub">50 skin và 3 preset dưới đây đã có sẵn trong app từ bản 2.0.4, mở app là dùng được ngay.
+  Tải file ở đây khi muốn cài tay, hoặc tải gói 85 skin + 9 preset còn lại từ kho cũ.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/tuantao/music-bar/releases/latest">Tải MusicBar</a>
+    <a class="btn" href="musicbar-skin-pack.zip" download>Tải gói 85 skin + 9 preset còn lại (.zip)</a>
+    <a class="btn" href="https://github.com/tuantao/music-bar">Mã nguồn trên GitHub</a>
+  </div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Tìm skin, tác giả...">
+    <div class="chips" id="chips">
+      <button class="chip on" data-cat="all">Tất cả</button>
+      <button class="chip" data-cat="progress">Thanh tiến trình</button>
+      <button class="chip" data-cat="visualizer">Visualizer</button>
+      <button class="chip" data-cat="preset">Preset</button>
+    </div>
+    <select id="sort">
+      <option value="dl">Tải nhiều nhất</option>
+      <option value="name">Tên A–Z</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Không tìm thấy skin nào khớp.</div>
+  <footer>
+    Cài tay: copy file <code>.hlsl</code> vào <code>%LOCALAPPDATA%\MusicBar\Skins</code>,
+    file preset <code>.json</code> vào <code>%LOCALAPPDATA%\MusicBar\Presets</code>, rồi mở lại app.
+    Skin do cộng đồng làm, tên tác giả ghi ở từng thẻ.
+  </footer>
+</div>
+<script>
+const DATA = [{"file": "night-city.hlsl", "name": "Night City", "author": "MusicBar", "category": "visualizer", "downloads": 483, "desc": "Dãy nhà cao tầng về đêm cao thấp theo nhạc, bass ở giữa, cửa sổ bật tắt, đèn đỏ trên cột ăng-ten nhấp nháy, bảng neon lóe lên mỗi nhịp.", "accent": "#FF3D8B", "preview": "previews/night-city.webp", "path": "skins/night-city.hlsl"}, {"file": "ho-den.hlsl", "name": "Hố Đen", "author": "Rinz", "category": "progress", "downloads": 321, "desc": "Hố đen siêu khối lượng chuẩn điện ảnh với đĩa bồi tụ tương đối tính, thấu kính hấp dẫn và nền vũ trụ.", "accent": "#FF5F6D", "preview": "previews/ho-den.webp", "path": "skins/ho-den.hlsl"}, {"file": "vapor-sunset.hlsl", "name": "Vapor Sunset", "author": "MusicBar", "category": "visualizer", "downloads": 312, "desc": "Mặt trời sọc kiểu vaporwave lặn xuống lưới neon, bass càng mạnh thì mặt trời càng phình to.", "accent": "#FF71CE", "preview": "previews/vapor-sunset.webp", "path": "skins/vapor-sunset.hlsl"}, {"file": "heartbeat.hlsl", "name": "Heartbeat", "author": "MusicBar", "category": "progress", "downloads": 290, "desc": "Đường nhịp tim kiểu máy đo chạy tới chỗ đang phát, cứ có nhịp trống là nảy lên một đỉnh mới.", "accent": "#FF4D6D", "preview": "previews/heartbeat.webp", "path": "skins/heartbeat.hlsl"}, {"file": "piano-keys.hlsl", "name": "Piano Glow", "author": "MusicBar", "category": "visualizer", "downloads": 271, "desc": "Bàn phím piano chạy dọc mép màn hình, phím tự nhấn và sáng lên theo nhạc, trầm bên trái bổng bên phải, phím nào nhấn là có cột sáng bay lên.", "accent": "#FF5FCF", "preview": "previews/piano-keys.webp", "path": "skins/piano-keys.hlsl"}, {"file": "turbo-lane.hlsl", "name": "Turbo Lane", "author": "MusicBar", "category": "progress", "downloads": 265, "desc": "Xe đua mui thấp lao vun vút tới chỗ đang phát, kéo theo vệt đèn hậu đỏ rực, nhạc càng to vạch đường càng vụt nhanh, tới nhịp là ống pô phụt lửa.", "accent": "#FF3B3B", "preview": "previews/turbo-lane.webp", "path": "skins/turbo-lane.hlsl"}, {"file": "shallow-lotus-stream.hlsl", "name": "Shallow Lotus Stream", "author": "Rinz", "category": "progress", "downloads": 250, "desc": "A blossoming Vietnamese lotus glides eastward through a crystal turquoise stream with sculpted lily pads and tiny minnows darting below.", "accent": "#FF6FA5", "preview": "previews/shallow-lotus-stream.webp", "path": "skins/shallow-lotus-stream.hlsl"}, {"file": "liquid-fill.hlsl", "name": "Liquid Fill", "author": "MusicBar", "category": "progress", "downloads": 228, "desc": "Ống thủy tinh đổ đầy nước bóng loáng tới chỗ đang phát, mặt nước gợn theo nhạc, bọt khí nổi lên, cứ tới nhịp là sóng dội ngược lại và bắn vài giọt ra phía trước.", "accent": "#38E8FF", "preview": "previews/liquid-fill.webp", "path": "skins/liquid-fill.hlsl"}, {"file": "lime-summer.json", "name": "Lime Summer", "author": "MusicBar", "category": "preset", "downloads": 223, "desc": "Cột equalizer xanh chanh phẳng lì, đầu trắng, nền đen, ồn ào mà vẫn bất cần.", "accent": "#8ACE00", "preview": "previews/lime-summer.webp", "path": "presets/lime-summer.json"}, {"file": "koi-pond.hlsl", "name": "Koi Pond", "author": "MusicBar", "category": "progress", "downloads": 222, "desc": "Một chú cá chép koi thong thả bơi tới chỗ đang phát giữa hồ nước xanh có lá sen và cánh hoa trôi, để lại những vòng gợn sóng phía sau.", "accent": "#FF4A2E", "preview": "previews/koi-pond.webp", "path": "skins/koi-pond.hlsl"}, {"file": "pixel-inferno.hlsl", "name": "Pixel Inferno", "author": "MusicBar", "category": "visualizer", "downloads": 200, "desc": "Lửa pixel kiểu demoscene cháy khắp thanh, ngọn lửa nhảy theo phổ nhạc với bass ở giữa, tới nhịp là tàn lửa pixel bắn tung lên.", "accent": "#FF3B1F", "preview": "previews/pixel-inferno.webp", "path": "skins/pixel-inferno.hlsl"}, {"file": "lavender-lightsticks.json", "name": "Lavender Lightsticks", "author": "MusicBar", "category": "preset", "downloads": 197, "desc": "Đốm sáng tím lấp lánh dọc mép màn hình như cả sân vận động đang giơ lightstick.", "accent": "#A877FF", "preview": "previews/lavender-lightsticks.webp", "path": "presets/lavender-lightsticks.json"}, {"file": "jellyfish.hlsl", "name": "Jellyfish Drift", "author": "MusicBar", "category": "visualizer", "downloads": 193, "desc": "Sứa phát sáng trôi lững lờ trong làn nước tối, kéo theo xúc tu dài uốn lượn, tới nhịp là chuông sứa co lại đẩy mình lên giữa đám phù du lấp lánh.", "accent": "#4DE8FF", "preview": "previews/jellyfish.webp", "path": "skins/jellyfish.hlsl"}, {"file": "pixel-rainbow-run.hlsl", "name": "Pixel Rainbow Run", "author": "MusicBar", "category": "progress", "downloads": 193, "desc": "Dải cầu vồng 8-bit chạy tới chỗ đang phát, có ngôi sao pixel dẫn đầu, cứ tới nhịp là lấp lánh nổ quanh.", "accent": "#FF9A1F", "preview": "previews/pixel-rainbow-run.webp", "path": "skins/pixel-rainbow-run.hlsl"}, {"file": "fireworks.hlsl", "name": "Fireworks Night", "author": "MusicBar", "category": "visualizer", "downloads": 189, "desc": "Pháo hoa bắn lên nở khắp thanh, có bông tròn có bông rủ đuôi rồi lấp lánh tắt dần, nhạc càng to nở càng lớn, tới nhịp là bung thêm chùm kim tuyến.", "accent": "#FF4D8D", "preview": "previews/fireworks.webp", "path": "skins/fireworks.hlsl"}, {"file": "golden-hour-silk.json", "name": "Golden Hour Silk", "author": "MusicBar", "category": "preset", "downloads": 186, "desc": "Mấy sợi tơ vàng hổ phách với hồng đào xoắn vào nhau rồi gom lại thành một sợi ở chỗ đang phát.", "accent": "#FFB547", "preview": "previews/golden-hour-silk.webp", "path": "presets/golden-hour-silk.json"}, {"file": "galaxy-mind.hlsl", "name": "Galaxy Mind", "author": "MusicBar", "category": "visualizer", "downloads": 185, "desc": "Nhạc càng to thì não càng giác ngộ, từ tinh vân mờ mờ lên tới sao, tia sáng và lõi rực rỡ.", "accent": "#B26CFF", "preview": "previews/galaxy-mind.webp", "path": "skins/galaxy-mind.hlsl"}, {"file": "led-spectrum.hlsl", "name": "Hi-Fi Spectrum", "author": "MusicBar", "category": "visualizer", "downloads": 184, "desc": "Dàn đèn LED phân tích phổ kiểu dàn âm thanh đời cũ, bass nằm giữa, cột nhảy từ xanh lên vàng rồi đỏ theo nhạc.", "accent": "#39FF6A", "preview": "previews/led-spectrum.webp", "path": "skins/led-spectrum.hlsl"}, {"file": "neon-pursuit-sunset-cyan.hlsl", "name": "Neon Pursuit - Sunset Cyan", "author": "ENK", "category": "progress", "downloads": 178, "desc": "Phi thuyền chiến đấu phối cyan, vàng hoàng hôn và hồng cam theo bảng màu ảnh bìa", "accent": "#19C8F0", "preview": "previews/neon-pursuit-sunset-cyan.webp", "path": "skins/neon-pursuit-sunset-cyan.hlsl"}, {"file": "minecraft-note.hlsl", "name": "Minecraft Note", "author": "Haz", "category": "visualizer", "downloads": 175, "desc": "25 note nhạc của Note block trong Minecraft", "accent": "#47A9FF", "preview": "previews/minecraft-note.webp", "path": "skins/minecraft-note.hlsl"}, {"file": "northern-curtains.hlsl", "name": "Northern Curtains", "author": "MusicBar", "category": "visualizer", "downloads": 171, "desc": "Rèm cực quang uốn lượn dọc thanh, dâng cao và sáng dần theo phổ âm của bài.", "accent": "#4CFFB0", "preview": "previews/northern-curtains.webp", "path": "skins/northern-curtains.hlsl"}, {"file": "phosphor-vu.hlsl", "name": "Phosphor VU", "author": "MusicBar", "category": "visualizer", "downloads": 168, "desc": "Đồng hồ VU kiểu màn hình CRT đời cũ, vạch quét rõ ràng, sáng dần từ hai đầu vào giữa.", "accent": "#39FF6A", "preview": "previews/phosphor-vu.webp", "path": "skins/phosphor-vu.hlsl"}, {"file": "musical-notation-dance.hlsl", "name": "Musical Notation Dance", "author": "Zu Phạm", "category": "progress", "downloads": 167, "desc": "Một bản hòa tấu sắc màu, nơi những ký hiệu âm nhạc hóa thành những vũ công tinh nghịch, cùng nhau tạo nên khu vườn nghệ thuật đầy mê hoặc 🎶 (Một phiên bản đã cải tiến của Notation Dance)", "accent": "#E35D7A", "preview": "previews/musical-notation-dance.webp", "path": "skins/musical-notation-dance.hlsl"}, {"file": "fireflies.hlsl", "name": "Firefly Field", "author": "MusicBar", "category": "visualizer", "downloads": 159, "desc": "Đom đóm bay lững lờ trên bãi cỏ tối, mỗi con nhấp nháy một kiểu, nhạc càng to càng nhiều đom đóm, tới nhịp là cả đàn cùng lóe sáng.", "accent": "#D4FF4F", "preview": "previews/fireflies.webp", "path": "skins/fireflies.hlsl"}, {"file": "dadelion.hlsl", "name": "Dadelion", "author": "Nguyễn Ngọc Tuấn", "category": "progress", "downloads": 158, "desc": "Bồ công anh bay", "accent": "#FF5F6D", "preview": "previews/dadelion.webp", "path": "skins/dadelion.hlsl"}, {"file": "code-rain.hlsl", "name": "Code Rain", "author": "MusicBar", "category": "visualizer", "downloads": 153, "desc": "Mưa ký tự rơi dọc thanh taskbar, nhạc càng to thì vệt càng dài và càng nhiều cột rơi.", "accent": "#3DDC84", "preview": "previews/code-rain.webp", "path": "skins/code-rain.hlsl"}, {"file": "lightstick-ocean.hlsl", "name": "Lightstick Ocean", "author": "MusicBar", "category": "visualizer", "downloads": 153, "desc": "Cả biển lightstick trong concert đung đưa thành sóng, tới nhịp là đồng loạt nảy lên.", "accent": "#A877FF", "preview": "previews/lightstick-ocean.webp", "path": "skins/lightstick-ocean.hlsl"}, {"file": "disco-fever.hlsl", "name": "Disco Fever", "author": "MusicBar", "category": "visualizer", "downloads": 133, "desc": "Đốm sáng quả cầu disco lướt khắp thanh taskbar, tới nhịp là bừng sáng lấp lánh cả lên.", "accent": "#C77DFF", "preview": "previews/disco-fever.webp", "path": "skins/disco-fever.hlsl"}, {"file": "rainy-lo-fi-sanctuary.hlsl", "name": "Rainy Lo-fi Sanctuary", "author": "Rinz", "category": "visualizer", "downloads": 129, "desc": "Căn phòng anime lo-fi ấm cúng bên cửa sổ mưa đêm mờ ánh đèn thành phố, đèn bàn LED chữ L, dàn PC & loa 2 tầng đổi màu theo nhạc, mèo tam thể sưởi ấm và bể thủy sinh hòn non bộ bonsai cùng đàn cá Neon Tetra.", "accent": "#B48CFF", "preview": "previews/rainy-lo-fi-sanctuary.webp", "path": "skins/rainy-lo-fi-sanctuary.hlsl"}, {"file": "chuyen-tau-bac-nam.hlsl", "name": "Chuyến tàu Bắc Nam", "author": "Rinz", "category": "progress", "downloads": 124, "desc": "Cửa sổ tàu cao tốc xuyên Việt qua bốn miền từ bình minh đồng bằng Bắc Bộ, bờ biển miền Trung, hoàng hôn Tây Nguyên đến đêm mưa TP.HCM, đồng bộ âm thanh 3 dải êm dịu.", "accent": "#FF6B6B", "preview": "previews/chuyen-tau-bac-nam.webp", "path": "skins/chuyen-tau-bac-nam.hlsl"}, {"file": "galaxy-of-universes.hlsl", "name": "Galaxy of Universes", "author": "Zu Phạm", "category": "visualizer", "downloads": 116, "desc": "Just a small explosion somewhere.", "accent": "#A98BFF", "preview": "previews/galaxy-of-universes.webp", "path": "skins/galaxy-of-universes.hlsl"}, {"file": "snow.hlsl", "name": "Snow", "author": "Nguyễn Ngọc Tuấn", "category": "progress", "downloads": 109, "desc": "Vô Tuyết", "accent": "#7FB8E6", "preview": "previews/snow.webp", "path": "skins/snow.hlsl"}, {"file": "lava-lamp.hlsl", "name": "Lava Lamp", "author": "MusicBar", "category": "visualizer", "downloads": 98, "desc": "Mấy cục sáp mềm nổi lên từ đáy đèn, dính vào nhau rồi phồng to khi nhạc lớn.", "accent": "#FF7A3D", "preview": "previews/lava-lamp.webp", "path": "skins/lava-lamp.hlsl"}, {"file": "flower.hlsl", "name": "Flower", "author": "Nguyễn Ngọc Tuấn", "category": "progress", "downloads": 94, "desc": "Mình em là bông hoa", "accent": "#F49AC1", "preview": "previews/flower.webp", "path": "skins/flower.hlsl"}, {"file": "dino-no-internet.hlsl", "name": "Dino No Internet", "author": "Rinz", "category": "progress", "downloads": 90, "desc": "Chrome Dino with constant real-time speed for long playlists, still scene on pause, long-uptime safe, optimized Monument Valley mesas and horizon EQ", "accent": "#FF8A3D", "preview": "previews/dino-no-internet.webp", "path": "skins/dino-no-internet.hlsl"}, {"file": "wildfire.hlsl", "name": "Wildfire", "author": "MusicBar", "category": "progress", "downloads": 88, "desc": "Lửa cháy thật dọc phần đã phát, bùng cao nhất ở chỗ đang phát rồi lụi dần thành than hồng phía sau, bass càng mạnh lửa càng bốc cao, tới nhịp là tàn lửa bay lên.", "accent": "#FF5A1F", "preview": "previews/wildfire.webp", "path": "skins/wildfire.hlsl"}, {"file": "blossom-branch.hlsl", "name": "Blossom Branch", "author": "MusicBar", "category": "progress", "downloads": 85, "desc": "Cành đào ngày Tết mọc tới chỗ đang phát, hoa năm cánh nở dần, cánh hoa bay lả tả theo gió và rụng nhiều hơn mỗi khi tới nhịp, đổi sang màu vàng là thành cành mai.", "accent": "#FF6FA5", "preview": "previews/blossom-branch.webp", "path": "skins/blossom-branch.hlsl"}, {"file": "pixel-dash.hlsl", "name": "Pixel Dash", "author": "MusicBar", "category": "progress", "downloads": 79, "desc": "Nhóc pixel trùm mũ quàng khăn dài chạy speedrun tới chỗ đang phát, đi tới đâu đắp đất tới đó, nhảy qua thùng gỗ với bẫy gai, có nhịp là bật lên.", "accent": "#FF4F5E", "preview": "previews/pixel-dash.webp", "path": "skins/pixel-dash.hlsl"}, {"file": "sod-roll.hlsl", "name": "Sod Roll", "author": "TaiDev", "category": "progress", "downloads": 79, "desc": "Plz", "accent": "#4CAF3A", "preview": "previews/sod-roll.webp", "path": "skins/sod-roll.hlsl"}, {"file": "night-train.hlsl", "name": "Night Train", "author": "MusicBar", "category": "progress", "downloads": 75, "desc": "Đoàn tàu đêm chạy trên cầu cạn tới chỗ đang phát, đèn pha rọi đường ray phía trước, cửa sổ ấm áp đầy hành khách, cột điện vụt qua, tới nhịp là cần lấy điện tóe lửa.", "accent": "#FF5A36", "preview": "previews/night-train.webp", "path": "skins/night-train.hlsl"}, {"file": "rhythm-lane.hlsl", "name": "Rhythm Lane", "author": "MusicBar", "category": "progress", "downloads": 74, "desc": "Nốt nhạc trượt vào vòng ở chỗ đang phát rồi nổ lấp lánh y như game nhịp điệu, nhạc càng to thì nốt càng dày.", "accent": "#FF3D8B", "preview": "previews/rhythm-lane.webp", "path": "skins/rhythm-lane.hlsl"}, {"file": "oscilloscope.hlsl", "name": "Oscilloscope", "author": "MusicBar", "category": "visualizer", "downloads": 72, "desc": "Màn hình máy hiện sóng CRT vẽ thẳng sóng âm thành vệt lân quang xanh phát sáng, có lưới đo, vệt mờ lưu lại và scanline.", "accent": "#39FF6A", "preview": "previews/oscilloscope.webp", "path": "skins/oscilloscope.hlsl"}, {"file": "rainy-window.hlsl", "name": "Rainy Window", "author": "MusicBar", "category": "visualizer", "downloads": 65, "desc": "Giọt mưa trượt trên kính, phía sau là đèn phố nhòe ấm áp, nghe lo-fi buổi tối là hợp.", "accent": "#FFB36B", "preview": "previews/rainy-window.webp", "path": "skins/rainy-window.hlsl"}, {"file": "neon-city.hlsl", "name": "Neon City", "author": "Zu Phạm", "category": "visualizer", "downloads": 63, "desc": "A glittering neon city at night, a butterfly scattering stardust, and something hidden in the city. Can you spot it?", "accent": "#47A9FF", "preview": "previews/neon-city.webp", "path": "skins/neon-city.hlsl"}, {"file": "waveform-scrub.hlsl", "name": "Waveform", "author": "MusicBar", "category": "progress", "downloads": 63, "desc": "Cả bài hiện thành dạng sóng y như mấy app nghe nhạc, phần đã phát lên màu, mấy cột gần con trỏ thì phập phồng theo nhạc.", "accent": "#FF4D8D", "preview": "previews/waveform-scrub.webp", "path": "skins/waveform-scrub.hlsl"}, {"file": "katana-forge.hlsl", "name": "Katana Forge", "author": "MusicBar", "category": "visualizer", "downloads": 59, "desc": "Thanh cyber katana nằm vắt trên taskbar, lửa rèn bốc lên từ sống kiếm theo từng dải tần: bass ở chuôi, treble ở mũi, cam lò rèn ngả dần sang hồng plasma. Rãnh kiếm sáng dần theo bài, tới nhịp là tóe lửa, và lửa cháy tràn lên khỏi taskbar.", "accent": "#FF7A1A", "preview": "previews/katana-forge.webp", "path": "skins/katana-forge.hlsl"}, {"file": "blue-comet-2-0.hlsl", "name": "Blue Comet 2.0", "author": "K-Kein", "category": "progress", "downloads": 55, "desc": "Bản nâng cấp của Blue Comet. Sao chổi xanh bay ngang thành phố đêm.", "accent": "#FF5F6D", "preview": "previews/blue-comet-2-0.webp", "path": "skins/blue-comet-2-0.hlsl"}, {"file": "kiem-vuc.hlsl", "name": "Kiếm Vực", "author": "Rinz", "category": "visualizer", "downloads": 55, "desc": "Kiếm chủ vươn khỏi thanh taskbar cùng kiếm linh phát sáng, hào quang Thiên Luân tròn và 2 luồng kiếm khí quét qua 32 phi kiếm theo điệu nhạc.", "accent": "#47A9FF", "preview": "previews/kiem-vuc.webp", "path": "skins/kiem-vuc.hlsl"}, {"file": "nightless-metropolis-for-2-0.hlsl", "name": "Nightless Metropolis (for 2.0+)", "author": "Zu Phạm", "category": "visualizer", "downloads": 53, "desc": "Một đêm dài không hồi kết giữa đô thị nhộn nhịp, từng giai điệu đánh thức những ánh đèn, mỗi ô cửa sổ sáng lên theo nhịp đập của bài hát, và phổ âm nhuộm màu đô thị thành một bức tranh đầy màu sắc 🌃🌈 (for2.0+)", "accent": "#47A9FF", "preview": "previews/nightless-metropolis-for-2-0.webp", "path": "skins/nightless-metropolis-for-2-0.hlsl"}, {"file": "liquid-chrome.hlsl", "name": "Iridescent Liquid Chrome", "author": "MusicBar", "category": "progress", "downloads": 23, "desc": "Dòng thủy ngân ngũ sắc chảy mượt trong rãnh kính tới chỗ đang phát, phía trước chỉ còn sợi chrome mảnh, giọt chrome bắn lên khỏi taskbar.", "accent": "#B9C6FF", "preview": "previews/liquid-chrome.webp", "path": "skins/liquid-chrome.hlsl"}, {"file": "comet.hlsl", "name": "Comet", "author": "MusicBar", "category": "progress", "downloads": null, "desc": "Sao chổi lao tới chỗ đang phát giữa bầu sao, đuôi lấp lánh theo nhạc", "accent": "#888", "preview": "previews/comet.webp", "path": "skins/comet.hlsl"}, {"file": "plasma.hlsl", "name": "Plasma", "author": "MusicBar", "category": "visualizer", "downloads": null, "desc": "Ánh sáng lỏng trôi chậm theo bảng màu, thở theo độ to của nhạc", "accent": "#888", "preview": "previews/plasma.webp", "path": "skins/plasma.hlsl"}, {"file": "synthwave.hlsl", "name": "Synthwave", "author": "MusicBar", "category": "visualizer", "downloads": null, "desc": "Lưới neon lao về phía bạn, dưới dải núi dựng từ chính bản nhạc", "accent": "#888", "preview": "previews/synthwave.webp", "path": "skins/synthwave.hlsl"}];
+const CAT = {progress:"Thanh tiến trình", visualizer:"Visualizer", preset:"Preset"};
+const grid = document.getElementById("grid"), empty = document.getElementById("empty");
+const q = document.getElementById("q"), sortSel = document.getElementById("sort");
+let cat = "all";
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+function esc(s){return (s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function download(item, btn){
+  btn.disabled = true; btn.textContent = "Đang tải...";
+  try{
+    const r = await fetch("https://raw.githubusercontent.com/tuantao/music-bar/main/" + item.path);
+    if(!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = item.file; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    btn.textContent = "Đã tải";
+  }catch(e){
+    window.open("https://github.com/tuantao/music-bar/blob/main/" + item.path, "_blank");
+    btn.textContent = "Tải file";
+  }
+  btn.disabled = false;
+}
+function render(){
+  const needle = norm(q.value.trim());
+  let list = DATA.filter(x =>
+    (cat==="all" || x.category===cat) &&
+    (!needle || norm(x.name+" "+x.author+" "+x.desc).includes(needle)));
+  list = [...list].sort(sortSel.value==="name"
+    ? (a,b)=>a.name.localeCompare(b.name,"vi")
+    : (a,b)=>(b.downloads||0)-(a.downloads||0));
+  grid.innerHTML = list.map((x,i)=>`
+    <div class="card">
+      <img src="${x.preview}" alt="${esc(x.name)}" loading="lazy">
+      <div class="body">
+        <div class="name">${esc(x.name)}</div>
+        <div class="meta">${esc(x.author)}${x.downloads!=null ? " · " + x.downloads + " lượt tải" : ""}</div>
+        ${x.desc ? `<div class="desc">${esc(x.desc)}</div>` : ""}
+        <div class="row"><span class="badge">${CAT[x.category]||x.category}</span>
+        <button class="dl" data-i="${DATA.indexOf(x)}">Tải file</button></div>
+      </div>
+    </div>`).join("");
+  empty.hidden = list.length > 0;
+  grid.querySelectorAll(".dl").forEach(b=>b.onclick=()=>download(DATA[+b.dataset.i], b));
+}
+document.getElementById("chips").addEventListener("click", e=>{
+  if(!e.target.dataset.cat) return;
+  cat = e.target.dataset.cat;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c===e.target));
+  render();
+});
+q.addEventListener("input", render);
+sortSel.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
