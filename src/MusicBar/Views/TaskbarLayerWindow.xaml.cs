@@ -59,6 +59,19 @@ public partial class TaskbarLayerWindow : Window
     }
 
     /// <param name="background">The background to paint, with Auto already resolved to Dark or Light.</param>
+    /// <summary>
+    /// Just the style's intensity and the whole bar's fade. Cheap enough to run on every tick
+    /// of a slider drag, where re-applying the whole appearance made the drag feel sticky.
+    /// </summary>
+    internal void ApplyOpacity(AppSettings s) => ApplyOpacity(s, _styled.Over);
+
+    void ApplyOpacity(AppSettings s, bool over)
+    {
+        Seek.Intensity = over ? Math.Min(s.FillOpacity, OverFillCap) : s.FillOpacity;
+        Seek.Opacity = s.BarOpacity;
+        SkinHost.Opacity = s.BarOpacity;
+    }
+
     internal void ApplyStyle(AppSettings s, bool over, TaskbarEdge edge, BarBackground background)
     {
         _surfaceOpacity = over ? Math.Min(s.BackgroundOpacity, OverSurfaceCap) : s.BackgroundOpacity;
@@ -81,9 +94,7 @@ public partial class TaskbarLayerWindow : Window
         Seek.Look = s.SeekStyle;
         Seek.Direction = s.SeekDirection;
         Seek.IdleMotion = s.SeekIdleMotion;
-        Seek.Intensity = over ? Math.Min(s.FillOpacity, OverFillCap) : s.FillOpacity;
-        Seek.Opacity = s.BarOpacity;
-        SkinHost.Opacity = s.BarOpacity;
+        ApplyOpacity(s, over);
 
         // A skin that compiled paints instead of the style; one that didn't leaves the style on. Drawing on the
         // CPU only (hardware acceleration off), a skin's pixel shader can't run: the style stands in.

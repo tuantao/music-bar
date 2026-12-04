@@ -1320,6 +1320,9 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
                 ApplyAppearance();
                 Watch();
                 break;
+            case nameof(AppSettings.FillOpacity) or nameof(AppSettings.BarOpacity):
+                _layer.ApplyOpacity(_s);
+                break;
             case nameof(AppSettings.HideWhenIdle) or nameof(AppSettings.AudioReactive) or nameof(AppSettings.SkinOverWindows):
                 Watch();
                 break;
@@ -1343,7 +1346,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
                 or nameof(AppSettings.FocusMinutes) or nameof(AppSettings.BreakMinutes) or nameof(AppSettings.LyricsFromNetEase):
                 break;
             default:
-                ApplyAppearance();
+                QueueAppearance();
                 break;
         }
     }
@@ -1428,6 +1431,23 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _windowsLight = light;
         Log.Info($"Windows taskbar mode: {(light ? "light" : "dark")}");
         ApplyAppearance();
+    }
+
+    bool _appearanceQueued;
+
+    /// <summary>
+    /// ApplyAppearance, but at most once a frame: a slider drag fires dozens of changes a
+    /// second, and re-applying everything on each one made dragging feel sticky.
+    /// </summary>
+    void QueueAppearance()
+    {
+        if (_appearanceQueued) return;
+        _appearanceQueued = true;
+        _layer.Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
+        {
+            _appearanceQueued = false;
+            ApplyAppearance();
+        });
     }
 
     void ApplyAppearance()

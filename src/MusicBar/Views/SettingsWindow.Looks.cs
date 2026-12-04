@@ -261,7 +261,17 @@ public partial class SettingsWindow
 
     void FilterLooks()
     {
-        foreach (var look in _looks) look.Tile.Visibility = Matches(look) ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var look in _looks)
+        {
+            bool show = Matches(look);
+            look.Tile.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            // Hidden tiles skip the slider updates (there are dozens), so catch up when shown.
+            if (show)
+            {
+                look.Engine.Intensity = _s.FillOpacity;
+                look.Engine.Opacity = _s.BarOpacity;
+            }
+        }
     }
 
     bool Matches(Look look)

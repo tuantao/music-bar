@@ -379,9 +379,11 @@ public partial class SettingsWindow : Window
         }
         if (e.PropertyName is nameof(AppSettings.SeekStyle) or nameof(AppSettings.Skin) or nameof(AppSettings.Palettes)) RefreshLooks();
         if (e.PropertyName == nameof(AppSettings.FillOpacity))
-            foreach (var look in _looks) look.Engine.Intensity = _s.FillOpacity;
+            foreach (var look in _looks)
+                if (look.Tile.Visibility == Visibility.Visible) look.Engine.Intensity = _s.FillOpacity;
         if (e.PropertyName == nameof(AppSettings.BarOpacity))
-            foreach (var look in _looks) look.Engine.Opacity = _s.BarOpacity;
+            foreach (var look in _looks)
+                if (look.Tile.Visibility == Visibility.Visible) look.Engine.Opacity = _s.BarOpacity;
         if (e.PropertyName == nameof(AppSettings.SeekDirection))
             foreach (var look in _looks) look.Engine.Direction = _s.SeekDirection;
         if (e.PropertyName == nameof(AppSettings.PlayerMode)) PlayerParts.IsEnabled = _s.PlayerMode == PlayerMode.Full;
