@@ -440,6 +440,7 @@ public static class SkinLibrary
             stream.CopyTo(file);
             added++;
         }
+        if (added > 0) Log.Info($"Sample skins installed: {added}");
         return added;
     }
 
@@ -500,7 +501,10 @@ public static class SkinLibrary
             try
             {
                 if (!File.Exists(file)) continue;
-                var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))).ToLowerInvariant();
+                // The samples were written from a Windows checkout, so their line endings may be
+                // CRLF where the checksum was taken from the LF original: compare without them.
+                var text = File.ReadAllText(file).Replace("\r\n", "\n");
+                var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
                 if (hash == sha) File.Delete(file);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

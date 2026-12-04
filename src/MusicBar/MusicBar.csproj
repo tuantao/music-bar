@@ -29,18 +29,9 @@
     <None Include="Assets\Fonts\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Pinyin readings for the romanizer, from the Unicode Unihan database (kMandarin); its license ships too. -->
     <EmbeddedResource Include="Assets\Data\pinyin.txt.gz" LogicalName="MusicBar.pinyin.txt.gz" />
-    <!-- The sample skins built into the app (the repo's skins folder holds more, served by the
-         online gallery instead; keeping the built-in set small keeps the Skins tab fast). -->
-    <EmbeddedResource Include="..\..\skins\comet.hlsl" LogicalName="MusicBar.Skins.comet.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\plasma.hlsl" LogicalName="MusicBar.Skins.plasma.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\synthwave.hlsl" LogicalName="MusicBar.Skins.synthwave.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\night-city.hlsl" LogicalName="MusicBar.Skins.night-city.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\ho-den.hlsl" LogicalName="MusicBar.Skins.ho-den.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\vapor-sunset.hlsl" LogicalName="MusicBar.Skins.vapor-sunset.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\heartbeat.hlsl" LogicalName="MusicBar.Skins.heartbeat.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\piano-keys.hlsl" LogicalName="MusicBar.Skins.piano-keys.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\turbo-lane.hlsl" LogicalName="MusicBar.Skins.turbo-lane.hlsl" Visible="false" />
-    <EmbeddedResource Include="..\..\skins\shallow-lotus-stream.hlsl" LogicalName="MusicBar.Skins.shallow-lotus-stream.hlsl" Visible="false" />
+    <!-- The sample skins built into the app: the ten in skins/builtin. The repo's skins folder
+         holds more, served by the online gallery instead; a small built-in set keeps the Skins tab fast. -->
+    <EmbeddedResource Include="..\..\skins\builtin\*.hlsl" LogicalName="MusicBar.Skins.%(Filename)%(Extension)" Visible="false" />
 <EmbeddedResource Include="\..\..\presets\*.json" LogicalName="MusicBar.Presets.%(Filename)%(Extension)" Visible="false" />
     <None Include="Assets\Data\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
