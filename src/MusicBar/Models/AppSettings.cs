@@ -362,6 +362,10 @@ public sealed class AppSettings : ObservableObject
     bool _lyricsEnabled = true;
     public bool LyricsEnabled { get => _lyricsEnabled; set => Set(ref _lyricsEnabled, value); }
 
+    /// <summary>Show the song title and artist in the lyrics area when there are no lyrics to show.</summary>
+    bool _showTitle = true;
+    public bool ShowTitle { get => _showTitle; set => Set(ref _showTitle, value); }
+
     LyricEffect _lyricEffect = LyricEffect.SlideUp;
     public LyricEffect LyricEffect { get => _lyricEffect; set => Set(ref _lyricEffect, value); }
 
