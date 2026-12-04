@@ -9,6 +9,7 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 
 - **Kho skin trên GitHub Pages:** xem 50 skin mẫu kèm ảnh xem trước tại tuantao.github.io/music-bar, tìm kiếm và lọc theo loại, tải từng file về cài tay.
 - **Gói 85 skin + 9 preset còn lại:** tải 1 file zip ngay trên trang kho skin, copy vào thư mục Skins và Presets là dùng, kèm hướng dẫn cài trong zip.
+- **Tách bật/tắt lời và tên bài:** thêm nút Hiện tên bài hát trong Cài đặt; tắt đi thì khi không có lời, vùng lời để trống thay vì hiện tên bài, hợp khi nghe web không có lời như SoundCloud hay Facebook.
 
 ## 2.0.4 · 03/12/2026
 
