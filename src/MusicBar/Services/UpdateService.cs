@@ -6,7 +6,6 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -26,7 +25,8 @@ public sealed record ReleaseInfo(Version Version, string Tag, string Notes, stri
 /// </summary>
 public sealed class UpdateService
 {
-    const string LatestRelease = "https://api.github.com/repos/tuantao/music-bar/releases/latest";
+    const string LatestReleasePage = "https://github.com/tuantao/music-bar/releases/latest";
+    const string ChangelogRaw = "https://raw.githubusercontent.com/tuantao/music-bar/main/CHANGELOG.md";
 
     readonly AppSettings _settings;
 
@@ -45,9 +45,9 @@ public sealed class UpdateService
     /// <summary>Installed by the installer (its uninstaller sits beside the app), rather than unzipped.</summary>
     public static bool IsInstalled => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
 
-    HttpClient Client(TimeSpan timeout)
+    HttpClient Client(TimeSpan timeout, bool redirect = true)
     {
-        var handler = new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All };
+        var handler = new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All, AllowAutoRedirect = redirect };
         if (!string.IsNullOrWhiteSpace(_settings.ProxyUrl))
         {
             handler.Proxy = new WebProxy(_settings.ProxyUrl);
@@ -72,40 +72,39 @@ public sealed class UpdateService
     {
         try
         {
-            using var http = Client(TimeSpan.FromSeconds(20));
-            using var response = await http.GetAsync(LatestRelease, ct);
-            if (!response.IsSuccessStatusCode)
+            // Not api.github.com: its unauthenticated rate limit (60/hour per IP) is easily
+            // exhausted on shared-IP networks, and then every check silently finds nothing.
+            // github.com itself answers /releases/latest with a redirect to the newest
+            // published release's tag, and is not rate-limited that way.
+            using var http = Client(TimeSpan.FromSeconds(20), redirect: false);
+            using var response = await http.GetAsync(LatestReleasePage, ct);
+            string? location = response.Headers.Location?.ToString();
+            var match = Regex.Match(location ?? "", @"/releases/tag/(v?[\d.]+)$");
+            if (!match.Success)
             {
                 Log.Info($"Update check: GitHub answered {(int)response.StatusCode}");
                 return null;
             }
 
-            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            var root = doc.RootElement;
-            string tag = root.GetProperty("tag_name").GetString() ?? "";
-            if (root.TryGetProperty("draft", out var draft) && draft.GetBoolean()) return null;
-            if (root.TryGetProperty("prerelease", out var pre) && pre.GetBoolean()) return null;
+            string tag = match.Groups[1].Value;
             if (!Version.TryParse(tag.TrimStart('v', 'V'), out var version)) return null;
             version = new Version(version.Major, version.Minor, Math.Max(0, version.Build));
             if (version <= Current) return null;
-            Uri? setup = null;
-            long size = 0;
-            string? sha = null;
-            foreach (var asset in root.GetProperty("assets").EnumerateArray())
+
+            // The installer's name follows the build script's convention. Offer the update
+            // only once that file is actually up: a release page can exist before its files do.
+            var setup = new Uri($"https://github.com/tuantao/music-bar/releases/download/{tag}/MusicBar-{version.ToString(3)}-Setup.exe");
+            using var head = await http.SendAsync(new HttpRequestMessage(HttpMethod.Head, setup), ct);
+            if (head.StatusCode == HttpStatusCode.NotFound)
             {
-                string name = asset.GetProperty("name").GetString() ?? "";
-                if (!name.EndsWith("-Setup.exe", StringComparison.OrdinalIgnoreCase)) continue;
-                setup = new Uri(asset.GetProperty("browser_download_url").GetString() ?? "");
-                size = asset.GetProperty("size").GetInt64();
-                // GitHub publishes each asset's digest ("sha256:…"); check the download against it when there is one.
-                if (asset.TryGetProperty("digest", out var digest) && digest.GetString() is { } d && d.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                    sha = d[7..];
+                Log.Info($"Update check: {tag} is out but its installer is not up yet");
+                return null;
             }
 
-            string notes = root.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
-            string page = root.GetProperty("html_url").GetString() ?? "https://github.com/tuantao/music-bar/releases/latest";
+            string notes = await FetchNotesAsync(version, ct);
+            string page = $"https://github.com/tuantao/music-bar/releases/tag/{tag}";
             Log.Info($"Update check: {tag} is out (this is {Current})");
-            return new ReleaseInfo(version, tag, notes, page, setup, size, sha);
+            return new ReleaseInfo(version, tag, notes, page, setup, 0, null);
         }
         catch (OperationCanceledException)
         {
@@ -115,6 +114,25 @@ public sealed class UpdateService
         {
             Log.Error("Update check failed", ex);
             return null;
+        }
+    }
+
+    /// <summary>The version's section of CHANGELOG.md, as the release notes; empty when unreachable.</summary>
+    async Task<string> FetchNotesAsync(Version version, CancellationToken ct)
+    {
+        try
+        {
+            using var http = Client(TimeSpan.FromSeconds(20));
+            string changelog = await http.GetStringAsync(ChangelogRaw, ct);
+            var section = Regex.Match(changelog.Replace("\r\n", "\n"),
+                $@"^## {Regex.Escape(version.ToString(3))}\b.*?(?=^## |\z)",
+                RegexOptions.Multiline | RegexOptions.Singleline);
+            return section.Success ? section.Value.Trim() : "";
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Info($"Update check: notes unreachable ({ex.Message})");
+            return "";
         }
     }
 
