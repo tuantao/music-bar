@@ -21,6 +21,7 @@ của repo này — kho giao diện trực tuyến đã tắt trong bản fork n
 **2.0.5** · 04/12/2026
 - [x] Kho skin trên GitHub Pages: xem 50 skin mẫu kèm ảnh xem trước, tìm kiếm, lọc theo loại, tải từng file
 - [x] Gói 85 skin + 9 preset còn lại tải ngay trên trang kho skin
+- [x] Tách bật/tắt lời và tên bài: tắt Hiện tên bài hát thì vùng lời để trống khi không có lời
 
 **2.0.4** · 03/12/2026
 - [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm
