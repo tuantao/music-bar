@@ -7,9 +7,10 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 
 **Mới**
 
-- **Kho skin trên GitHub Pages:** xem 50 skin mẫu kèm ảnh xem trước tại tuantao.github.io/music-bar, tìm kiếm và lọc theo loại, tải từng file về cài tay.
-- **Gói 85 skin + 9 preset còn lại:** tải 1 file zip ngay trên trang kho skin, copy vào thư mục Skins và Presets là dùng, kèm hướng dẫn cài trong zip.
+- **Kho trực tuyến ngay trong app:** mục Kho trực tuyến hiện 134 skin và preset kèm ảnh xem trước, lọc theo loại, bấm một cái là cài luôn như bản gốc. App chỉ giữ 10 skin mẫu sẵn cho nhẹ, còn lại lấy từ kho khi cần; kho cũng xem được trên web tại tuantao.github.io/music-bar.
+- **Độ mờ và Độ đậm kiểu kéo là thấy ngay:** thanh Độ mờ làm mờ toàn bộ thanh kể cả skin, thanh Độ đậm kiểu riêng chỉnh độ đậm của kiểu có sẵn và cả skin. Trước đây kéo hai thanh này khi dùng skin gần như không thay đổi gì.
 - **Tách bật/tắt lời và tên bài:** thêm nút Hiện tên bài hát trong Cài đặt; tắt đi thì khi không có lời, vùng lời để trống thay vì hiện tên bài, hợp khi nghe web không có lời như SoundCloud hay Facebook.
+- **Mượt hơn:** kéo thanh trượt trong Cài đặt không còn giật, tab Skins chỉ chạy hiệu ứng cho ô đang hiện trên màn hình nên mở nhanh và cuộn nhẹ.
 
 ## 2.0.4 · 03/12/2026
 
