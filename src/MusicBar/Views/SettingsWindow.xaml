@@ -958,6 +958,9 @@
                     <v:SettingCard Glyph="&#xE8D6;" Header="{l:Tr Set_LyricsEnabled}" Description="{l:Tr Set_LyricsEnabled_Desc}">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsEnabled}" />
                     </v:SettingCard>
+                    <v:SettingCard Glyph="&#xE8D2;" Header="{l:Tr Set_ShowTitle}" Description="{l:Tr Set_ShowTitle_Desc}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowTitle}" />
+                    </v:SettingCard>
                     <v:SettingCard Glyph="&#xE774;" Header="{l:Tr Set_FetchOnline}" Description="{l:Tr Set_FetchOnline_Desc}">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FetchOnline}" />
                     </v:SettingCard>
