@@ -301,7 +301,8 @@ public static partial class Strings
         d.Add("Pal_Mono", ("Silver", "Bạc"));
         d.Add("Set_SeekDirection", ("Direction", "Hướng chạy"));
         d.Add("Set_SeekDirection_Desc", ("Which way the progress grows along the taskbar.", "Thanh tiến trình chạy theo hướng nào dọc taskbar."));
-        d.Add("Set_FillOpacity", ("Opacity", "Độ đậm"));
+        d.Add("Set_BarOpacity", ("Opacity", "Độ mờ"));
+        d.Add("Set_BarOpacity_Desc", ("Fades the whole bar into the taskbar, skins and visualizers included.", "Làm mờ toàn bộ thanh vào taskbar, kể cả skin và cột sóng nhạc."));
         d.Add("Set_AudioReactive", ("Move with the music", "Nhảy theo nhạc"));
         d.Add("Set_AudioReactive_Desc", ("Listens to the sound going to your speakers so styles like Spectrum, Waveform and Aurora move with the music. Processed only on this PC.", "Đọc âm thanh đang phát ra loa để các kiểu như Phổ âm, Dạng sóng, Cực quang chuyển động theo nhạc. Chỉ xử lý trong máy."));
         d.Add("Set_Progress_GroupColor", ("Color", "Màu"));

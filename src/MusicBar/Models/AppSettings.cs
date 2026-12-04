@@ -258,6 +258,14 @@ public sealed class AppSettings : ObservableObject
     double _fillOpacity = 0.9;
     public double FillOpacity { get => _fillOpacity; set => Set(ref _fillOpacity, Math.Clamp(value, 0.05, 1)); }
 
+    /// <summary>
+    /// How solid the whole bar is, style or skin alike: 1 as drawn, lower fades it into the
+    /// taskbar. Separate from <see cref="FillOpacity"/>, which is a style's own intensity
+    /// (what presets carry) and which skins never see.
+    /// </summary>
+    double _barOpacity = 1;
+    public double BarOpacity { get => _barOpacity; set => Set(ref _barOpacity, Math.Clamp(value, 0.05, 1)); }
+
     bool _showAlbumArt = true;
     public bool ShowAlbumArt { get => _showAlbumArt; set => Set(ref _showAlbumArt, value); }
 
