@@ -6,8 +6,8 @@ Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
 > **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến và banner đã tắt; skin lấy từ thư mục `skins/` trong repo.
 
-**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-Setup.exe)
-hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-portable.zip)
+**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
+hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
 (Windows 10 2004 trở lên hoặc Windows 11, 64-bit, không cần cài .NET).
 
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
@@ -17,6 +17,10 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 của repo này — kho giao diện trực tuyến đã tắt trong bản fork này.
 
 **Có gì mới**
+
+**2.0.5** · 04/12/2026
+- [x] Kho skin trên GitHub Pages: xem 50 skin mẫu kèm ảnh xem trước, tìm kiếm, lọc theo loại, tải từng file
+- [x] Gói 85 skin + 9 preset còn lại tải ngay trên trang kho skin
 
 **2.0.4** · 03/12/2026
 - [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm
