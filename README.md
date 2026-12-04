@@ -13,7 +13,7 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
 đặt và phần hỏi đáp.
 
-**Giao diện:** xem 50 skin mẫu trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
+**Giao diện:** xem 50 skin mẫu tại [kho skin](https://tuantao.github.io/music-bar/) hoặc trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
 của repo này — kho giao diện trực tuyến đã tắt trong bản fork này.
 
 **Có gì mới**

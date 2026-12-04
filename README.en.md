@@ -10,7 +10,7 @@ The taskbar has sat still for thirty years. Let it sing.
 or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
-**Skins:** see the 50 sample skins in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder — the online gallery is off in this fork.
+**Skins:** browse the 50 sample skins in the [skin gallery](https://tuantao.github.io/music-bar/) or in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder.
 
 **What's new**
 
