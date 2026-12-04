@@ -398,8 +398,14 @@ public partial class SettingsWindow
                 _nearLooksStale = true;
                 continue;
             }
-            if (look.Tile.TransformToAncestor(PageScroll).TransformBounds(new Rect(look.Tile.RenderSize)).IntersectsWith(view))
-                _nearLooks.Add(look.Tile);
+            if (!look.Tile.TransformToAncestor(PageScroll).TransformBounds(new Rect(look.Tile.RenderSize)).IntersectsWith(view)) continue;
+            if (_nearLooks.Add(look.Tile))
+            {
+                // Newly on screen: catch up with the sliders, which only update tiles already near.
+                look.Engine.Intensity = _s.FillOpacity;
+                look.Engine.Opacity = _s.BarOpacity;
+                if (look.Shader != null) look.Shader.Opacity = _s.BarOpacity;
+            }
         }
     }
 

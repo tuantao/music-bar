@@ -380,10 +380,10 @@ public partial class SettingsWindow : Window
         if (e.PropertyName is nameof(AppSettings.SeekStyle) or nameof(AppSettings.Skin) or nameof(AppSettings.Palettes)) RefreshLooks();
         if (e.PropertyName == nameof(AppSettings.FillOpacity))
             foreach (var look in _looks)
-                if (look.Tile.Visibility == Visibility.Visible) look.Engine.Intensity = _s.FillOpacity;
+                if (_nearLooks.Contains(look.Tile)) look.Engine.Intensity = _s.FillOpacity;
         if (e.PropertyName == nameof(AppSettings.BarOpacity))
             foreach (var look in _looks)
-                if (look.Tile.Visibility == Visibility.Visible)
+                if (_nearLooks.Contains(look.Tile))
                 {
                     look.Engine.Opacity = _s.BarOpacity;
                     if (look.Shader != null) look.Shader.Opacity = _s.BarOpacity;
