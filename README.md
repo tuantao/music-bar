@@ -4,7 +4,7 @@
 
 Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
-> **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến và banner đã tắt; skin lấy từ thư mục `skins/` trong repo.
+> **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến chạy trên trang tĩnh của repo này.
 
 **Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
 hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
@@ -13,15 +13,15 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
 đặt và phần hỏi đáp.
 
-**Giao diện:** xem 50 skin mẫu tại [kho skin](https://tuantao.github.io/music-bar/) hoặc trong thư mục [skins/](https://github.com/tuantao/music-bar/tree/main/skins)
-của repo này — kho giao diện trực tuyến đã tắt trong bản fork này.
+**Giao diện:** 10 skin mẫu có sẵn trong app, thêm 134 skin và preset trong mục Kho trực tuyến của Cài đặt, bấm là cài; kho cũng xem được tại [trang kho skin](https://tuantao.github.io/music-bar/).
 
 **Có gì mới**
 
 **2.0.5** · 04/12/2026
-- [x] Kho skin trên GitHub Pages: xem 50 skin mẫu kèm ảnh xem trước, tìm kiếm, lọc theo loại, tải từng file
-- [x] Gói 85 skin + 9 preset còn lại tải ngay trên trang kho skin
+- [x] Kho trực tuyến ngay trong app: 134 skin và preset kèm ảnh xem trước, bấm là cài; app giữ 10 skin mẫu sẵn cho nhẹ
+- [x] Độ mờ và Độ đậm kiểu kéo là thấy ngay, kể cả khi dùng skin
 - [x] Tách bật/tắt lời và tên bài: tắt Hiện tên bài hát thì vùng lời để trống khi không có lời
+- [x] Kéo thanh trượt và tab Skins mượt hơn
 
 **2.0.4** · 03/12/2026
 - [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm

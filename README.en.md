@@ -4,20 +4,21 @@
 
 The taskbar has sat still for thirty years. Let it sing.
 
-> **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, the online gallery and banners are off, and skins come from the repo's `skins/` folder.
+> **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, and the online gallery runs on this repo's static site.
 
 **Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
 or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
-**Skins:** browse the 50 sample skins in the [skin gallery](https://tuantao.github.io/music-bar/) or in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder.
+**Skins:** 10 sample skins are built into the app, with 134 more skins and presets in Settings' Online gallery, one click to install; the gallery is also on the [web](https://tuantao.github.io/music-bar/).
 
 **What's new**
 
 **2.0.5** · 4 Dec 2026
-- [x] Skin gallery on GitHub Pages: browse the 50 sample skins with previews, search, filter by kind, download individual files
-- [x] Pack of the remaining 85 skins + 9 presets, downloadable from the gallery page
+- [x] Online gallery in the app: 134 skins and presets with previews, one click to install; 10 sample skins stay built in to keep it light
+- [x] Opacity and Style intensity sliders take effect right away, skins included
 - [x] Separate lyrics and title toggles: turn off Show song title and the lyrics area stays empty when there are no lyrics
+- [x] Smoother slider drags and Skins tab
 
 **2.0.4** · 3 Dec 2026
 - [x] 50 sample skins built into the app; they install themselves on first run
