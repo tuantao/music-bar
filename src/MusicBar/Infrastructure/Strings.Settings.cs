@@ -350,7 +350,9 @@ public static partial class Strings
         d.Add("Set_StrokeRadius_Desc", ("Small gives a crisp outline around the text, large a soft glow.", "Nhỏ là viền sắc quanh chữ, lớn là quầng sáng mềm."));
         d.Add("Set_Lyr_GroupSource", ("Source and storage", "Nguồn và bộ nhớ"));
         d.Add("Set_LyricsEnabled", ("Find lyrics for songs", "Tìm lời cho bài đang phát"));
-        d.Add("Set_LyricsEnabled_Desc", ("Off: the lyrics area shows the song title and artist instead.", "Tắt thì vùng lời chỉ hiện tên bài và ca sĩ."));
+        d.Add("Set_LyricsEnabled_Desc", ("Off: no lyrics are fetched; the lyrics area shows the song title instead (see Show song title).", "Tắt thì không tìm lời; vùng lời hiện tên bài thay thế (xem mục Hiện tên bài hát)."));
+        d.Add("Set_ShowTitle", ("Show song title", "Hiện tên bài hát"));
+        d.Add("Set_ShowTitle_Desc", ("When there are no lyrics to show, the lyrics area shows the song title and artist. Off: it stays empty, e.g. for sites without lyrics like SoundCloud.", "Khi không có lời để hiện, vùng lời hiện tên bài và ca sĩ. Tắt thì vùng lời để trống, hợp khi nghe web không có lời như SoundCloud."));
         d.Add("Set_FetchOnline", ("Download lyrics from LRCLIB", "Tải lời từ LRCLIB"));
         d.Add("Set_FetchOnline_Desc", ("Turn off to use only .lrc files already on this PC.", "Tắt để chỉ dùng file .lrc có sẵn trong máy."));
         d.Add("Set_Proxy", ("Proxy", "Proxy"));
