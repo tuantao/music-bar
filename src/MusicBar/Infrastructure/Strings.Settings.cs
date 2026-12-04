@@ -304,7 +304,7 @@ public static partial class Strings
         d.Add("Set_BarOpacity", ("Opacity", "Độ mờ"));
         d.Add("Set_BarOpacity_Desc", ("Fades the whole bar into the taskbar, skins and visualizers included.", "Làm mờ toàn bộ thanh vào taskbar, kể cả skin và cột sóng nhạc."));
         d.Add("Set_FillOpacity", ("Style intensity", "Độ đậm kiểu"));
-        d.Add("Set_FillOpacity_Desc", ("How strong the built-in styles glow. Presets carry their own; skins ignore it.", "Vệt sáng của kiểu có sẵn đậm tới đâu. Preset mang theo thông số riêng, skin không dùng thông số này."));
+        d.Add("Set_FillOpacity_Desc", ("How strong the built-in styles glow. Presets carry their own; skins that read it follow along.", "Vệt sáng của kiểu có sẵn đậm tới đâu. Preset mang theo thông số riêng, skin nào đọc thông số này thì đậm nhạt theo."));
         d.Add("Set_AudioReactive", ("Move with the music", "Nhảy theo nhạc"));
         d.Add("Set_AudioReactive_Desc", ("Listens to the sound going to your speakers so styles like Spectrum, Waveform and Aurora move with the music. Processed only on this PC.", "Đọc âm thanh đang phát ra loa để các kiểu như Phổ âm, Dạng sóng, Cực quang chuyển động theo nhạc. Chỉ xử lý trong máy."));
         d.Add("Set_Progress_GroupColor", ("Color", "Màu"));
