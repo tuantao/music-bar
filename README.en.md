@@ -6,13 +6,17 @@ The taskbar has sat still for thirty years. Let it sing.
 
 > **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, the online gallery and banners are off, and skins come from the repo's `skins/` folder.
 
-**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-Setup.exe)
-or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.4-portable.zip)
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
 **Skins:** browse the 50 sample skins in the [skin gallery](https://tuantao.github.io/music-bar/) or in the repo's [skins/](https://github.com/tuantao/music-bar/tree/main/skins) folder.
 
 **What's new**
+
+**2.0.5** · 4 Dec 2026
+- [x] Skin gallery on GitHub Pages: browse the 50 sample skins with previews, search, filter by kind, download individual files
+- [x] Pack of the remaining 85 skins + 9 presets, downloadable from the gallery page
 
 **2.0.4** · 3 Dec 2026
 - [x] 50 sample skins built into the app; they install themselves on first run
