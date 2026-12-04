@@ -387,7 +387,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _lyricsCts?.Cancel();
         _lyricsResult = result;
         _lyricsStatus = result.Status;
-        if (result.Status == LyricsStatus.Instrumental) ShowLyricsMessage(_media.Title, Loc.T("Msg_Instrumental"));
+        if (result.Status == LyricsStatus.Instrumental) ShowTitleMessage(_media.Title, Loc.T("Msg_Instrumental"));
         else if (result.Lyrics == null) ShowTrackMessage();
         PresentLyrics();
     }
@@ -989,6 +989,11 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         ActiveLyrics.ShowMessage(title, artist);
     }
 
+    // The title message in the lyrics area, unless titles are turned off:
+    // then the area stays empty when there are no lyrics to show.
+    void ShowTitleMessage(string title, string artist)
+        => ShowLyricsMessage(_s.ShowTitle ? title : "", _s.ShowTitle ? artist : "");
+
     void ShowSyncedLyrics(SyncedLyrics lyrics)
     {
         _stagedLyrics = lyrics;
@@ -1318,7 +1323,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             case nameof(AppSettings.HideWhenIdle) or nameof(AppSettings.AudioReactive) or nameof(AppSettings.SkinOverWindows):
                 Watch();
                 break;
-            case nameof(AppSettings.LyricsEnabled) or nameof(AppSettings.FetchOnline) or nameof(AppSettings.LyricsFolder):
+            case nameof(AppSettings.LyricsEnabled) or nameof(AppSettings.FetchOnline) or nameof(AppSettings.LyricsFolder)
+                or nameof(AppSettings.ShowTitle):
                 if (_media.HasSession)
                 {
                     ShowTrackMessage();
@@ -1575,7 +1581,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     void OnLanguageChanged()
     {
         if (!_media.HasSession) ShowLyricsMessage(Loc.T("Msg_NothingPlaying"), "");
-        else if (_lyricsStatus == LyricsStatus.Instrumental) ShowLyricsMessage(_media.Title, Loc.T("Msg_Instrumental"));
+        else if (_lyricsStatus == LyricsStatus.Instrumental) ShowTitleMessage(_media.Title, Loc.T("Msg_Instrumental"));
         if (_popup.IsOpen) _popup.SetContent(BuildCard());
         _controlCenter?.RefreshText();
     }
@@ -1585,7 +1591,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         var title = _media.Title.Length > 0 ? _media.Title : _media.AppName;
         var artist = _media.Artist.Length > 0 ? _media.Artist : _media.Title.Length > 0 ? _media.AppName : "";
         _trackMessageApp = _media.AppId;
-        ShowLyricsMessage(title, artist);
+        ShowTitleMessage(title, artist);
     }
 
     // The player whose song the message on the bar was made for.
@@ -1614,7 +1620,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             _lyricsResult = result;
             _lyricsStatus = result.Status;
             if (result.Status == LyricsStatus.Instrumental)
-                ShowLyricsMessage(_media.Title, Loc.T("Msg_Instrumental"));
+                ShowTitleMessage(_media.Title, Loc.T("Msg_Instrumental"));
             PresentLyrics();
             Log.Info($"Lyrics for '{_media.Artist} - {_media.Title}': {result.Status} ({result.Source})");
 
