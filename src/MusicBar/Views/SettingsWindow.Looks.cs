@@ -30,6 +30,10 @@ public partial class SettingsWindow
     }
 
     readonly List<Look> _looks = [];
+    // Only the tiles on screen (or about to be) animate, as in the gallery: fifty live skin
+    // shaders at once made the whole page, slider drags included, feel sticky.
+    readonly HashSet<Border> _nearLooks = [];
+    bool _nearLooksStale = true;
     readonly List<(LookGroup Group, Border Tab, TextBlock Dot)> _lookTabs = [];
     readonly List<(string Value, Border Chip)> _paletteChips = [];
     LookGroup _lookGroup;
@@ -38,6 +42,8 @@ public partial class SettingsWindow
 
     void BuildLooks()
     {
+        PageScroll.ScrollChanged += (_, _) => _nearLooksStale = true;
+        PageScroll.SizeChanged += (_, _) => _nearLooksStale = true;
         var (primary, secondary, art) = Overlay?.PreviewPalette() ?? DemoPalette();
         (_songA, _songB) = (primary, secondary);
         foreach (var option in SettingsOptions.SeekStyles) SeekGallery.Children.Add(StyleTile(LookGroup.Progress, option, art));
@@ -273,6 +279,7 @@ public partial class SettingsWindow
                 if (look.Shader != null) look.Shader.Opacity = _s.BarOpacity;
             }
         }
+        _nearLooksStale = true;
     }
 
     bool Matches(Look look)
@@ -364,12 +371,35 @@ public partial class SettingsWindow
     /// <summary>Keeps the previews in the open tab moving while the page is on screen, with made-up music.</summary>
     void TickLooks(double progress)
     {
+        if (_nearLooksStale) FindNearLooks();
         foreach (var look in _looks)
         {
             if (look.Group != _lookGroup || look.Tile.Visibility != Visibility.Visible) continue;
+            if (!_nearLooks.Contains(look.Tile)) continue;
             look.Engine.SetState(progress, timeline: true, playing: true);
             look.Engine.Tick();
             look.Shader?.Update(look.Engine);
+        }
+    }
+
+    /// <summary>The look tiles in the page's view or close to it, worked out again when the page scrolls, resizes or refilters.</summary>
+    void FindNearLooks()
+    {
+        _nearLooksStale = false;
+        _nearLooks.Clear();
+        var view = new Rect(PageScroll.RenderSize);
+        view.Inflate(0, 160);
+        foreach (var look in _looks)
+        {
+            if (look.Tile.Visibility != Visibility.Visible) continue;
+            // Not laid out yet: ask again next frame rather than guess (a guess would start every preview).
+            if (!look.Tile.IsArrangeValid || look.Tile.RenderSize.Height == 0)
+            {
+                _nearLooksStale = true;
+                continue;
+            }
+            if (look.Tile.TransformToAncestor(PageScroll).TransformBounds(new Rect(look.Tile.RenderSize)).IntersectsWith(view))
+                _nearLooks.Add(look.Tile);
         }
     }
 
