@@ -33,6 +33,7 @@ public sealed partial class SkinEffect : ShaderEffect
     public static readonly DependencyProperty SpanProperty = Constant("Span", new Point(0, 1), 10);
     // Read only by skins with headroom: where the bar is in this part, and the headroom on screen (SkinLibrary.HeadroomPrelude).
     public static readonly DependencyProperty BarProperty = Constant("Bar", new System.Windows.Media.Media3D.Point4D(0, 1, 0, 0), 11);
+    public static readonly DependencyProperty IntensityProperty = Constant("Intensity", 0.9, 14);
 
     static DependencyProperty Constant(string name, object initial, int register)
         => DependencyProperty.Register(name, initial.GetType(), typeof(SkinEffect), new UIPropertyMetadata(initial, PixelShaderConstantCallback(register)));
@@ -43,7 +44,7 @@ public sealed partial class SkinEffect : ShaderEffect
         shader.SetStreamSource(new MemoryStream(bytecode));
         PixelShader = shader;
         foreach (var p in new[] { InputProperty, AudioProperty, TimeProperty, ProgressProperty, LevelProperty, PlayingProperty, SizeProperty,
-                     ColorAProperty, ColorBProperty, ColorCProperty, BeatProperty, BottomEdgeProperty, SpanProperty, BarProperty })
+                     ColorAProperty, ColorBProperty, ColorCProperty, BeatProperty, BottomEdgeProperty, SpanProperty, BarProperty, IntensityProperty })
             UpdateShaderValue(p);
     }
 }
@@ -247,6 +248,7 @@ public sealed class SkinView : Border
             ColorB = SkinInputs.From(b),
             ColorC = SkinInputs.From(c),
             BottomEdge = engine.EdgeAtTop ? 1 : 0,
+            Intensity = (float)engine.Intensity,
             Bar = bar,
             Engine = new System.Numerics.Vector4((float)dt, 1, SkinGpu.CoverAspect, SkinGpu.HasCover ? 1 : 0),
         };
@@ -287,6 +289,7 @@ public sealed class SkinView : Border
             e.BottomEdge = inputs.BottomEdge;
             e.Span = new Point(inputs.Span.X, inputs.Span.Y);
             e.Bar = new System.Windows.Media.Media3D.Point4D(bar.X, bar.Y, bar.Z, bar.W);
+            e.Intensity = inputs.Intensity;
         }
         if (!OnGpu) _audio.WritePixels(new Int32Rect(0, 0, 256, 2), _pixels, 256 * 4, 0);
     }
@@ -364,5 +367,6 @@ public partial class SkinEffect
     public double BottomEdge { get => (double)GetValue(BottomEdgeProperty); set => SetValue(BottomEdgeProperty, value); }
     public Point Span { get => (Point)GetValue(SpanProperty); set => SetValue(SpanProperty, value); }
     public System.Windows.Media.Media3D.Point4D Bar { get => (System.Windows.Media.Media3D.Point4D)GetValue(BarProperty); set => SetValue(BarProperty, value); }
+    public double Intensity { get => (double)GetValue(IntensityProperty); set => SetValue(IntensityProperty, value); }
     public Brush Audio { get => (Brush)GetValue(AudioProperty); set => SetValue(AudioProperty, value); }
 }
