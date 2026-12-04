@@ -97,7 +97,7 @@ public partial class SettingsWindow
             // The engine keeps time and makes up music for the preview; the skin paints over it.
             var engine = new SeekRenderer { Look = skin.Visualizer ? SeekStyle.Equalizer : SeekStyle.Classic, Skinned = true, Visibility = Visibility.Hidden };
             engine.SetEdge(true);
-            var shader = new SkinView();
+            var shader = new SkinView { Opacity = _s.BarOpacity };
             shader.SetSkin(skin.Works ? skin : null);
             var stage = new Grid();
             stage.Children.Add(engine);
@@ -270,6 +270,7 @@ public partial class SettingsWindow
             {
                 look.Engine.Intensity = _s.FillOpacity;
                 look.Engine.Opacity = _s.BarOpacity;
+                if (look.Shader != null) look.Shader.Opacity = _s.BarOpacity;
             }
         }
     }
