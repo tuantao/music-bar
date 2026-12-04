@@ -52,7 +52,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
 | `playing` | `float` | 1 khi đang phát, 0 khi tạm dừng. |
 | `colorA`, `colorB`, `colorC` | `float4` | Ba màu của bảng màu: màu chính, màu phụ, màu nhấn. Lấy theo bài hát, hoặc bảng màu người dùng chọn cho skin. Dùng `.rgb`. |
 | `bottomEdge` | `float` | 1 khi mép màn hình ở dưới thanh (taskbar nằm dưới), 0 khi ở trên. Thường chỉ cần `rise(uv)`. |
-| `intensity` | `float` | Thanh trượt "Độ đậm kiểu" trong Cài đặt, mặc định 0,9. Hàm `paint()` đã tự áp dụng nó (kéo xuống là skin nhạt dần), skin chỉ cần đọc khi muốn hiệu ứng riêng theo độ đậm. |
+| `intensity` | `float` | Thanh trượt "Độ đậm kiểu" trong Cài đặt, mặc định 0,9. Hàm `paint()` đã tự áp dụng nó như kiểu có sẵn (kéo xuống skin dịu đi nhưng không mờ hẳn như Độ mờ), skin chỉ cần đọc khi muốn hiệu ứng riêng theo độ đậm. |
 
 ## Hàm có sẵn
 
