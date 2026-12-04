@@ -702,6 +702,14 @@
                             <TextBlock Style="{StaticResource Value}" Text="{Binding BarOpacity, StringFormat={}{0:P0}}" />
                         </StackPanel>
                     </v:SettingCard>
+                    <v:SettingCard Glyph="&#xE793;" Header="{l:Tr Set_FillOpacity}" Description="{l:Tr Set_FillOpacity_Desc}">
+                        <StackPanel Orientation="Horizontal">
+                            <Slider Width="220" Minimum="0.08" Maximum="0.9" SmallChange="0.02" LargeChange="0.1"
+                                    Value="{Binding FillOpacity}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            <TextBlock Style="{StaticResource Value}" Text="{Binding FillOpacity, StringFormat={}{0:P0}}" />
+                        </StackPanel>
+                    </v:SettingCard>
                     <v:SettingCard Glyph="&#xE768;" Header="{l:Tr Set_IdleMotion}" Description="{l:Tr Set_IdleMotion_Desc}">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding SeekIdleMotion}" />
                     </v:SettingCard>
