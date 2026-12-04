@@ -17,6 +17,7 @@ or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/
 **2.0.5** · 4 Dec 2026
 - [x] Skin gallery on GitHub Pages: browse the 50 sample skins with previews, search, filter by kind, download individual files
 - [x] Pack of the remaining 85 skins + 9 presets, downloadable from the gallery page
+- [x] Separate lyrics and title toggles: turn off Show song title and the lyrics area stays empty when there are no lyrics
 
 **2.0.4** · 3 Dec 2026
 - [x] 50 sample skins built into the app; they install themselves on first run
