@@ -146,7 +146,7 @@ public static class SkinLibrary
         float spectrum(float x) { return tex2D(audioTexture, float2(saturate(x), 0.25)).r; }
         float wave(float x) { return tex2D(audioTexture, float2(saturate(x), 0.75)).r * 2 - 1; }
         float rise(float2 uv) { return bottomEdge > 0.5 ? 1 - uv.y : uv.y; }
-        float4 paint(float3 rgb, float alpha) { alpha = saturate(alpha); return float4(saturate(rgb) * alpha, alpha); }
+        float4 paint(float3 rgb, float alpha) { alpha = saturate(alpha) * saturate(intensity / 0.9); return float4(saturate(rgb) * alpha, alpha); }
 
         """;
 
@@ -175,7 +175,7 @@ public static class SkinLibrary
         float spectrum(float x) { return musicbarAudio.SampleLevel(musicbarAudioSampler, float2(saturate(x), 0.25), 0).r; }
         float wave(float x) { return musicbarAudio.SampleLevel(musicbarAudioSampler, float2(saturate(x), 0.75), 0).r * 2 - 1; }
         float rise(float2 uv) { return bottomEdge > 0.5 ? 1 - uv.y : uv.y; }
-        float4 paint(float3 rgb, float alpha) { alpha = saturate(alpha); return float4(saturate(rgb) * alpha, alpha); }
+        float4 paint(float3 rgb, float alpha) { alpha = saturate(alpha) * saturate(intensity / 0.9); return float4(saturate(rgb) * alpha, alpha); }
 
         """;
 
