@@ -767,6 +767,7 @@
                     <UniformGrid x:Name="PresetGrid" Columns="4" Margin="0,0,-8,0" />
 
                     <!-- Sharing finishes in the browser with a Google account, whose display name the gallery shows: no nickname here. -->
+                    <StackPanel x:Name="ShareSection">
                     <TextBlock Text="{l:Tr Set_Gal_GroupShare}" Style="{StaticResource Group}" />
                     <v:SettingCard Glyph="&#xE898;" Header="{l:Tr Set_Gal_Share}" Description="{l:Tr Set_Gal_Share_Desc}">
                         <ComboBox x:Name="ShareWhat" MinWidth="260" DisplayMemberPath="Label"
@@ -789,6 +790,7 @@
                         <Button x:Name="ShareButton" Grid.Column="2" VerticalAlignment="Bottom" Content="{l:Tr Set_Gal_ShareSend}" Padding="16,5" Click="Share_Click" />
                     </Grid>
                     <TextBlock x:Name="ShareStatus" FontSize="12" Opacity="0.85" TextWrapping="Wrap" Margin="4,4,0,8" Visibility="Collapsed" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Lyrics -->

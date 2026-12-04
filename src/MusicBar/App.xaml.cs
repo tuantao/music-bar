@@ -164,6 +164,7 @@ public partial class App : Application
         };
         bool direct3D = renderer != SkinRenderer.Wpf && settings.HardwareAcceleration && SkinGpu.Start();
         SkinLibrary.UseRenderer(renderer, direct3D ? SkinGpu.Shared!.PixelTarget : null);
+        SkinLibrary.RemoveRetiredSamples();
         _ = SkinLibrary.InstallSamples();
         _ = LookPresets.InstallSamples();
         // A shader the card turns down at draw time (too big for it) would throw on every frame: say so once, and the

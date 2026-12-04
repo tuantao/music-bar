@@ -56,6 +56,8 @@ public partial class SettingsWindow
             PageScroll.ScrollChanged += (_, _) => _nearStale = true;
         }
         BuildPresetTiles();
+        // Sharing needs a real gallery server to receive the skin; the static catalog has none.
+        ShareSection.Visibility = Community.IsStatic ? Visibility.Collapsed : Visibility.Visible;
         BuildShareChoices();
         if (!_galleryAsked) LoadGallery();
         _nearStale = true;
@@ -383,7 +385,8 @@ public partial class SettingsWindow
 
     void GalleryRefresh_Click(object sender, RoutedEventArgs e) => LoadGallery();
 
-    void GalleryWeb_Click(object sender, RoutedEventArgs e) => Open(Community.Server + "/gallery");
+    void GalleryWeb_Click(object sender, RoutedEventArgs e) =>
+        Open(Community.IsStatic ? Community.StaticGallery : Community.Server + "/gallery");
 
     // ------------------------------------------------------------------ presets kept here
 
