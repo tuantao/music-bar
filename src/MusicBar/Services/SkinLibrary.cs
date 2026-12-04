@@ -142,6 +142,7 @@ public static class SkinLibrary
         float beat : register(c8);
         float bottomEdge : register(c9);
         float2 musicbarSpan : register(c10);
+        float intensity : register(c14);
         float spectrum(float x) { return tex2D(audioTexture, float2(saturate(x), 0.25)).r; }
         float wave(float x) { return tex2D(audioTexture, float2(saturate(x), 0.75)).r * 2 - 1; }
         float rise(float2 uv) { return bottomEdge > 0.5 ? 1 - uv.y : uv.y; }
@@ -167,6 +168,7 @@ public static class SkinLibrary
             float beat : packoffset(c8);
             float bottomEdge : packoffset(c9);
             float2 musicbarSpan : packoffset(c10);
+            float intensity : packoffset(c14);
         };
         Texture2D musicbarAudio : register(t1);
         SamplerState musicbarAudioSampler : register(s1);
