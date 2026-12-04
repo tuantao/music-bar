@@ -82,6 +82,8 @@ public partial class TaskbarLayerWindow : Window
         Seek.Direction = s.SeekDirection;
         Seek.IdleMotion = s.SeekIdleMotion;
         Seek.Intensity = over ? Math.Min(s.FillOpacity, OverFillCap) : s.FillOpacity;
+        Seek.Opacity = s.BarOpacity;
+        SkinHost.Opacity = s.BarOpacity;
 
         // A skin that compiled paints instead of the style; one that didn't leaves the style on. Drawing on the
         // CPU only (hardware acceleration off), a skin's pixel shader can't run: the style stands in.

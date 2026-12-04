@@ -64,7 +64,7 @@ public partial class SettingsWindow
 
     Border StyleTile(LookGroup group, SeekStyleOption option, BitmapSource? art)
     {
-        var engine = new SeekRenderer { Look = option.Value, ClipToBounds = true, Intensity = _s.FillOpacity, Direction = _s.SeekDirection };
+        var engine = new SeekRenderer { Look = option.Value, ClipToBounds = true, Intensity = _s.FillOpacity, Direction = _s.SeekDirection, Opacity = _s.BarOpacity };
         engine.SetEdge(true);
         engine.SetArt(art);
         engine.SetTrack(option.Label);
