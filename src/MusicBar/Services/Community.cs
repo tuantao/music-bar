@@ -32,17 +32,28 @@ public sealed record AdBanner(int Id, string Title, string Alt, string ImageUrl,
 public sealed record SubmitResult(bool Ok, string Message, IReadOnlyList<string> Findings, string? FinishUrl = null);
 
 /// <summary>
-/// The online gallery (browse, install, share) and the banners shown in the settings, all off in this
-/// fork: the server is empty unless MUSICBAR_SERVER points at a gallery server. Skins and presets come
-/// from the local skins folder in this repo instead. Every file installed from a gallery is checked
-/// against the SHA-256 that gallery lists, and a skin must compile before it is kept.
+/// The online gallery (browse, install) and the banners shown in the settings. In this fork the
+/// gallery is a static catalog on the project's GitHub Pages site: the same JSON shape the original
+/// server answered, published as plain files, so browsing and one-click install work with no server
+/// to run. MUSICBAR_SERVER can still point at a real gallery server instead; sharing needs one.
+/// Every file installed from a gallery is checked against the SHA-256 that gallery lists, and a
+/// skin must compile before it is kept.
 /// </summary>
 public sealed class Community(AppSettings settings)
 {
-    public static string Server { get; } = (Environment.GetEnvironmentVariable("MUSICBAR_SERVER") ?? "").TrimEnd('/');
+    static readonly string? EnvServer = Environment.GetEnvironmentVariable("MUSICBAR_SERVER")?.TrimEnd('/');
 
-    /// <summary>True when a gallery server is set (MUSICBAR_SERVER); without one the gallery, sharing and banners are off.</summary>
+    /// <summary>Where the gallery lives: a real server from MUSICBAR_SERVER, else this fork's static catalog.</summary>
+    public static string Server { get; } = string.IsNullOrWhiteSpace(EnvServer) ? StaticGallery.TrimEnd('/') : EnvServer;
+
+    /// <summary>True when a gallery answers at <see cref="Server"/> (the static catalog counts).</summary>
     public static bool HasServer => !string.IsNullOrWhiteSpace(Server);
+
+    /// <summary>True for the static catalog: browse and install work, sharing and banners do not.</summary>
+    public static bool IsStatic => string.IsNullOrWhiteSpace(EnvServer);
+
+    /// <summary>The fork's skin gallery on the web: the same catalog, browsable in a browser.</summary>
+    public const string StaticGallery = "https://tuantao.github.io/music-bar/";
 
     static string CacheFolder => Path.Combine(AppPaths.DataDir, "Cache", "Community");
 
@@ -86,13 +97,30 @@ public sealed class Community(AppSettings settings)
         response.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
         var items = doc.RootElement.GetProperty("items").EnumerateArray().Select(Item).ToList();
-        return (items, doc.RootElement.GetProperty("total").GetInt32());
+        if (!IsStatic) return (items, doc.RootElement.GetProperty("total").GetInt32());
+        // The static catalog is one file with everything in it: filter, sort and page here instead.
+        var filtered = items
+            .Where(i => category.Length == 0 || i.Category == category)
+            .OrderByDescending(i => i.Downloads)
+            .ToList();
+        return (filtered.Skip((page - 1) * 30).Take(30).ToList(), filtered.Count);
     }
 
     /// <summary>One item by its slug (a musicbar:// link names it so); null when the gallery has no such item.</summary>
     public async Task<GalleryItem?> ItemAsync(string slug, CancellationToken ct)
     {
         if (!HasServer) return null;
+        if (IsStatic)
+        {
+            var (items, _) = await GalleryAsync("", "popular", 1, ct);
+            var all = items.ToList();
+            for (int page = 2; all.Count < 1000 && items.Count == 30; page++)
+            {
+                (items, _) = await GalleryAsync("", "popular", page, ct);
+                all.AddRange(items);
+            }
+            return all.FirstOrDefault(i => i.Slug == slug);
+        }
         using var http = Client(TimeSpan.FromSeconds(15));
         using var response = await http.GetAsync($"{Server}/api/v1/items/{Uri.EscapeDataString(slug)}", ct);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
@@ -300,7 +328,7 @@ public sealed class Community(AppSettings settings)
 
     public async Task<(IReadOnlyList<AdBanner> Ads, double Seconds)> AdsAsync(CancellationToken ct)
     {
-        if (!HasServer) return ([], 8);
+        if (!HasServer || IsStatic) return ([], 8);
         try
         {
             using var http = Client(TimeSpan.FromSeconds(10));

@@ -443,6 +443,73 @@ public static class SkinLibrary
         return added;
     }
 
+    /// <summary>
+    /// Sample skins that used to be built in and now live in the online gallery: an unmodified copy
+    /// left in the skins folder by an older version is removed, so the Skins tab stays small. A copy
+    /// the user edited (different checksum) is theirs and stays.
+    /// </summary>
+    static readonly Dictionary<string, string> RetiredSamples = new()
+    {
+        ["blossom-branch.hlsl"] = "c7dd314bea8cedb7adad7a45d3911dfe72b9ad7e095b3ca4935c8c43dbac38d9",
+        ["blue-comet-2-0.hlsl"] = "88d80c3a25ec85a16244a9df9394305508db94b26b96e5886ce8df5196215550",
+        ["chuyen-tau-bac-nam.hlsl"] = "af15055f98d29cc190a4e777094b0a83d71093cbd0021d230847e3eb77bc247e",
+        ["code-rain.hlsl"] = "84141dc2fe87a340ab8fa8e34013fcd972f99e02a42d939c9a62a1a830a17332",
+        ["dadelion.hlsl"] = "4d85714e7fae0efd242c8b105cd5229e96891707021f27a277db8a0db25e44e3",
+        ["dino-no-internet.hlsl"] = "6f04c36a59fb4d0b83493c8e986e567d2b04740acef3a858798944f8662d46b2",
+        ["disco-fever.hlsl"] = "64a26b157e2bea8e1464487a5b4bb94479aff6067e05a54b19ba49b614a207ec",
+        ["fireflies.hlsl"] = "a6238d335bc4c31b5a0ddd43476c201b7130c60c418c19b3c097b326a99b713e",
+        ["fireworks.hlsl"] = "a64a3df1c0d23bbffff89f5aff3cc823042d01b835f8d9d4a7e44a5b50792653",
+        ["flower.hlsl"] = "2cbc798a6182facf96d9c72acaf86ab3ef1cc23f07c3e7ac4400688d8ec16d4f",
+        ["galaxy-mind.hlsl"] = "b9376d83948267443d99b188fd6aecbd875de902146f7f976f6e0c7d27ebc300",
+        ["galaxy-of-universes.hlsl"] = "5fc344c3638c614d9805d252e4ec38e96731ec41a515d45414c8449094046986",
+        ["jellyfish.hlsl"] = "8b47e22f68edce1edb39ab3bf07037565b3dce31dddf1cfd9cc422ae56b06ae6",
+        ["katana-forge.hlsl"] = "4ca4967dd34b3812730067d4b30a638a47c03af6d5d1a5aeebe36ad16057d9b7",
+        ["kiem-vuc.hlsl"] = "29b7d2fb1868893d7a73dc262bab454d2ccda7cefe6aa629d0a4ed2a59cdc1c3",
+        ["koi-pond.hlsl"] = "26d5e7393fc85ab446a3de7502cd293095520f77941fde7921afe7b0ff1b6661",
+        ["lava-lamp.hlsl"] = "d2d5069f071efbfef58dee64b5f25cfbf85bdbf6b3ac2b120ffef05a01c003f3",
+        ["led-spectrum.hlsl"] = "b12224214c3f43ddd19729c99e4741e74585158174cf3c017bdef384574207f3",
+        ["lightstick-ocean.hlsl"] = "43a3378bde2791fadffbdfbfef809ac5a4953e72a2d30f1d913453b5a89fa242",
+        ["liquid-chrome.hlsl"] = "36c9ffcde6e6d27f45cc4a9244efdd8c5293a415389ad0e2a129605936303683",
+        ["liquid-fill.hlsl"] = "13d1738e1dcda750601a8ee797b842cdca5c8c9933be92256d73e5bf23d69256",
+        ["minecraft-note.hlsl"] = "4c3bc7625d1f35465bbc7b99bc7dc8c4d6db94bc3649cb471871a30e291252a4",
+        ["musical-notation-dance.hlsl"] = "78d99549092fedd2c1a016c1ce4a92961b0474aa35f02b7652dbafa9a66603cf",
+        ["neon-city.hlsl"] = "427905e5dc218045654fd784081e8c283c6eb82ec6b119b890c855eec177c37f",
+        ["neon-pursuit-sunset-cyan.hlsl"] = "fee8f63af200a9f340e54395320b3c8bfb9ed05fbb62ae0d5467df98f1b493af",
+        ["night-train.hlsl"] = "d964aa873b2ca92d688fb188ce166600770e7e17542292173bcf87eb3639d664",
+        ["nightless-metropolis-for-2-0.hlsl"] = "a4e7c8e2fdb7eb3c90ef06d614aa6a877f4658ed35d278f5877fd2d8ff0c2a8c",
+        ["northern-curtains.hlsl"] = "16beef44dd2e480c1379937e0482cc7609f5b84042776fce1962e210f5c3f56f",
+        ["oscilloscope.hlsl"] = "6efcdbc47da34d3d3a07a9a85b1a10f11fa00c2f7c6cac6a8524c67f50b26186",
+        ["phosphor-vu.hlsl"] = "b331d901daab3fa4e74882490a59f8333a96db9d81d3f81b8afe15bb7c542b6e",
+        ["pixel-dash.hlsl"] = "f793554eada912cec6e8352ca794a2d59774cb33344a5c2b1e547fcedb0fa6fc",
+        ["pixel-inferno.hlsl"] = "e2abb59b74af35d45c53ceb6091be8bd89f5cd127ce522b72ab2073a89ce55b0",
+        ["pixel-rainbow-run.hlsl"] = "58a67b7bb0b5b8c4fa875861a1b4a4a1b3ffca2d08a9c1f3486057fd433d2030",
+        ["rainy-lo-fi-sanctuary.hlsl"] = "96f3ac32f834790efc37e2f91a297a9471da1c5a1c506c8f2b4c53a06ce765c9",
+        ["rainy-window.hlsl"] = "dc00305ea7dc7ca9eaa34b6718018c1a7e30af73837c0e428feaf711bd84c20d",
+        ["rhythm-lane.hlsl"] = "9bd0eef3acd5ab83bc208fe3181c83b3781ba9fb966fd3a4cbf347ab08619cc4",
+        ["snow.hlsl"] = "7e69828ed7eee23d7c0808c95343110f5e4b5da42f82cd9453f0505008dd7279",
+        ["sod-roll.hlsl"] = "81363d3674f4f76816f38d500fd9e62e480223a0a59162c86554be2035baf248",
+        ["waveform-scrub.hlsl"] = "17977bfff1141839d36c0045e7c01e7d1d2c6ccf87f089a80df7b1aea81735cc",
+        ["wildfire.hlsl"] = "651d2bae84c19ab2e6efd027d3c78264b1debe4558b2fa04626f0e757794d1af"
+    };
+
+    public static void RemoveRetiredSamples()
+    {
+        foreach (var (name, sha) in RetiredSamples)
+        {
+            var file = Path.Combine(Folder, name);
+            try
+            {
+                if (!File.Exists(file)) continue;
+                var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))).ToLowerInvariant();
+                if (hash == sha) File.Delete(file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Info($"Retired sample skin {name} not removed: {ex.Message}");
+            }
+        }
+    }
+
     /// <summary>Reads the header ("//! name: ...") and compiles the shader (null when it isn't kept and <paramref name="compile"/> is false).</summary>
     static SkinInfo? Read(string file, string source, bool compile = true)
     {
