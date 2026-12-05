@@ -16,7 +16,7 @@ public static class StartupService
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true)
                             ?? Registry.CurrentUser.CreateSubKey(RunKey);
             if (enabled && Environment.ProcessPath is { } exe)
-                key.SetValue(ValueName, $"\"{exe}\"");
+                key.SetValue(ValueName, $"\"{exe}\" --startup");
             else
                 key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
