@@ -25,6 +25,7 @@ public partial class App : Application
     EventWaitHandle? _exitSignal;
     EventWaitHandle? _linkSignal;
     volatile bool _exiting;
+    bool _showSettingsPending;
 
     SettingsService? _settings;
     MediaService? _media;
@@ -103,7 +104,12 @@ public partial class App : Application
             {
                 int which = WaitHandle.WaitAny(handles);
                 if (_exiting) break;
-                if (which == 0) Dispatcher.BeginInvoke(() => ShowSettings());
+                if (which == 0) Dispatcher.BeginInvoke(() =>
+                {
+                    // Still in the sign-in wait: open the settings once startup finishes.
+                    if (_settings == null) _showSettingsPending = true;
+                    else ShowSettings();
+                });
                 else if (which == 1) Dispatcher.BeginInvoke(ExitApp);
                 else Dispatcher.BeginInvoke(OpenPendingLink);
             }
@@ -132,6 +138,16 @@ public partial class App : Application
             Log.Error("Unobserved task exception", ex.Exception);
             ex.SetObserved();
         };
+
+        // Opened by Windows at sign-in: wait half a minute before doing anything heavy, so the
+        // sign-in itself stays light (Task Manager counted the old instant start as high impact).
+        // A launch by hand has no --startup and opens at once.
+        if (e.Args.Any(a => a.Equals("--startup", StringComparison.OrdinalIgnoreCase)))
+        {
+            Log.Info("Started with Windows: waiting 30 seconds before opening");
+            await Task.Delay(TimeSpan.FromSeconds(30));
+            if (_exiting) return;
+        }
 
         Log.Info($"MusicBar starting ({string.Join(" ", e.Args)})");
         if (PackageIdentity.Wanted)
@@ -164,9 +180,14 @@ public partial class App : Application
         };
         bool direct3D = renderer != SkinRenderer.Wpf && settings.HardwareAcceleration && SkinGpu.Start();
         SkinLibrary.UseRenderer(renderer, direct3D ? SkinGpu.Shared!.PixelTarget : null);
-        SkinLibrary.RemoveRetiredSamples();
-        _ = SkinLibrary.InstallSamples();
-        _ = LookPresets.InstallSamples();
+        // Sample skins and presets install themselves, and retired samples are cleared, off the
+        // startup path: file work only, and everything already installed is already in place.
+        _ = Task.Run(() =>
+        {
+            SkinLibrary.RemoveRetiredSamples();
+            SkinLibrary.InstallSamples();
+            LookPresets.InstallSamples();
+        });
         // A shader the card turns down at draw time (too big for it) would throw on every frame: say so once, and the
         // skin just doesn't show, the style it stands on staying where it is.
         System.Windows.Media.Effects.PixelShader.InvalidPixelShaderEncountered += (_, _) =>
@@ -179,8 +200,9 @@ public partial class App : Application
         SystemSnapshot.TakeOnce(settings.WindowsModeBefore);
         Loc.Instance.Language = settings.Language;
         // The default lyric font is Windows 11's; on Windows 10 use the Segoe UI it does have.
-        if (settings.FontFamily == "Segoe UI Variable Text"
-            && !System.Windows.Media.Fonts.SystemFontFamilies.Any(f => f.Source == settings.FontFamily))
+        // By Windows build rather than enumerating every font family, which is slow at startup:
+        // Segoe UI Variable Text ships with Windows 11 (build 22000 and up).
+        if (settings.FontFamily == "Segoe UI Variable Text" && Environment.OSVersion.Version.Build < 22000)
             settings.FontFamily = "Segoe UI";
         if (settings.StartWithWindows) StartupService.Apply(true);
         settings.PropertyChanged += (_, ev) =>
@@ -226,6 +248,7 @@ public partial class App : Application
         GalleryLinks.Register();
         if (link != null) OpenLink(link);
         StartUpdateChecks(settings);
+        if (_showSettingsPending) ShowSettings();
         StartMemoryLog();
         StallLog.Start(Dispatcher);
         StartRecapChecks(settings, now: e.Args.Any(a => a.Equals("--recap", StringComparison.OrdinalIgnoreCase)));
