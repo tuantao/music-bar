@@ -19,6 +19,7 @@ or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/
 - [x] Opacity and Style intensity sliders take effect right away, skins included
 - [x] Separate lyrics and title toggles: turn off Show song title and the lyrics area stays empty when there are no lyrics
 - [x] Smoother slider drags and Skins tab
+- [x] Lighter sign-in: starting with Windows waits 30 seconds before the bar appears; opening by hand is instant
 
 **2.0.4** · 3 Dec 2026
 - [x] 50 sample skins built into the app; they install themselves on first run
