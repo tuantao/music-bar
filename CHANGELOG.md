@@ -11,6 +11,7 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 - **Độ mờ và Độ đậm kiểu kéo là thấy ngay:** thanh Độ mờ làm mờ toàn bộ thanh kể cả skin, thanh Độ đậm kiểu riêng chỉnh độ đậm của kiểu có sẵn và cả skin. Trước đây kéo hai thanh này khi dùng skin gần như không thay đổi gì.
 - **Tách bật/tắt lời và tên bài:** thêm nút Hiện tên bài hát trong Cài đặt; tắt đi thì khi không có lời, vùng lời để trống thay vì hiện tên bài, hợp khi nghe web không có lời như SoundCloud hay Facebook.
 - **Mượt hơn:** kéo thanh trượt trong Cài đặt không còn giật, tab Skins chỉ chạy hiệu ứng cho ô đang hiện trên màn hình nên mở nhanh và cuộn nhẹ.
+- **Khởi động nhẹ hơn:** mở cùng Windows thì MusicBar chờ 30 giây mới hiện thanh, đăng nhập vào máy nhẹ hơn hẳn; mở tay vẫn hiện ngay.
 
 ## 2.0.4 · 03/12/2026
 
