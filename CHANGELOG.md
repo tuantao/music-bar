@@ -12,6 +12,7 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 - **Tách bật/tắt lời và tên bài:** thêm nút Hiện tên bài hát trong Cài đặt; tắt đi thì khi không có lời, vùng lời để trống thay vì hiện tên bài, hợp khi nghe web không có lời như SoundCloud hay Facebook.
 - **Mượt hơn:** kéo thanh trượt trong Cài đặt không còn giật, tab Skins chỉ chạy hiệu ứng cho ô đang hiện trên màn hình nên mở nhanh và cuộn nhẹ.
 - **Khởi động nhẹ hơn:** mở cùng Windows thì MusicBar chờ 30 giây mới hiện thanh, đăng nhập vào máy nhẹ hơn hẳn; mở tay vẫn hiện ngay.
+- **Ẩn khi toàn màn hình:** xem phim toàn màn hình hay chơi game borderless, thanh nhạc và nút bấm tự ẩn hết, không đè lên hình, không bấm nhầm.
 
 ## 2.0.4 · 03/12/2026
 

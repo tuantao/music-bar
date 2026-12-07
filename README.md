@@ -23,6 +23,7 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 - [x] Tách bật/tắt lời và tên bài: tắt Hiện tên bài hát thì vùng lời để trống khi không có lời
 - [x] Kéo thanh trượt và tab Skins mượt hơn
 - [x] Khởi động nhẹ hơn: mở cùng Windows chờ 30 giây mới hiện thanh, mở tay hiện ngay
+- [x] Ẩn khi toàn màn hình: xem phim hay chơi game borderless, thanh và nút bấm tự ẩn hết
 
 **2.0.4** · 03/12/2026
 - [x] 50 skin mẫu có sẵn trong app, mở app là tự có, không cần tải thêm
