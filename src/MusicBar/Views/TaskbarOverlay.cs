@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -1126,10 +1126,16 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         if (Native.MonitorFromWindow(fg, Native.MONITOR_DEFAULTTONULL) != monitor.Handle) return false;
         if (!Native.GetWindowRect(fg, out var r)) return false;
         var b = monitor.Bounds;
-        if (r.Left > b.Left || r.Top > b.Top || r.Right < b.Right || r.Bottom < b.Bottom) return false;
-        // Windows lowers the taskbar under a full-screen window; while the taskbar stays on top
-        // (a screen-sized window that isn't full screen to Windows), it is still in sight.
-        bool covered = _tracker.Handle == IntPtr.Zero || !Native.IsAbove(_tracker.Handle, fg);
+        // Fills the screen, allowing a couple of pixels of slack some games leave.
+        if (r.Left > b.Left + 2 || r.Top > b.Top + 2 || r.Right < b.Right - 2 || r.Bottom < b.Bottom - 2) return false;
+        // Windows lowers the taskbar under a true full-screen window. A borderless game or a
+        // full-screen video can fill the screen while the taskbar stays on top, though, and the
+        // bar and its buttons then sit over the picture where clicks land by mistake; a window
+        // with no caption and no resize frame filling the screen counts as full screen too. A
+        // maximized ordinary app keeps its caption, so it never hides the bar this way.
+        long style = Native.GetWindowLongPtr(fg, -16 /* GWL_STYLE */).ToInt64();
+        bool borderless = (style & 0x00C00000 /* WS_CAPTION */) == 0 && (style & 0x00040000 /* WS_THICKFRAME */) == 0;
+        bool covered = borderless || _tracker.Handle == IntPtr.Zero || !Native.IsAbove(_tracker.Handle, fg);
         if (covered && fg != _coveredWindow)
         {
             _coveredWindow = fg;
