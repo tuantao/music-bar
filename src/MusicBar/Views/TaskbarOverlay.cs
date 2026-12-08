@@ -758,6 +758,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     /// <param name="taken">What else is on the taskbar: the face may wander up to it, not over it.</param>
     void PlaceFace(Native.RECT? rect, params Native.RECT?[] taken)
     {
+        // Never over a full-screen window, whatever path asked for the face.
+        if (_fullscreen) rect = null;
         if (rect is not { } r || _tracker.Monitor == null)
         {
             if (_faceShown) _face.Hide();
@@ -1099,6 +1101,9 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         // Listen to the speakers only while a music-driven style is actually on screen and playing.
         _audio.Want(this, _s.AudioReactive && _layerShown && _media.IsPlaying && (SeekRenderer.UsesAudio(_s.SeekStyle) || _layer.Skinned));
         UpdateFramePace();
+        // Belt and braces: while a full-screen window covers the taskbar, nothing of
+        // MusicBar's stays up, the face included, even if a path re-showed it.
+        if (fullscreen && (_layerShown || _widgetShown || _faceShown)) HideAll();
         if (idle != _idle || fullscreen != _fullscreen || (_layerShown && IsOverMode != _styledOver))
         {
             _idle = idle;
