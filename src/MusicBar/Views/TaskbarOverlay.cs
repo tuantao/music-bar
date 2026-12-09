@@ -654,6 +654,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     // What covered the taskbar last, for the log: the window's class and its program.
     string _coveredBy = "";
     IntPtr _coveredWindow;
+    IntPtr _loggedNotCovered;
 
     /// <summary>
     /// The strip of desktop beside the taskbar a skin with headroom draws in, shown while nothing else is there
@@ -1131,16 +1132,30 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         if (Native.MonitorFromWindow(fg, Native.MONITOR_DEFAULTTONULL) != monitor.Handle) return false;
         if (!Native.GetWindowRect(fg, out var r)) return false;
         var b = monitor.Bounds;
-        // Fills the screen, allowing a couple of pixels of slack some games leave.
-        if (r.Left > b.Left + 2 || r.Top > b.Top + 2 || r.Right < b.Right - 2 || r.Bottom < b.Bottom - 2) return false;
+        // Fills the screen, allowing a little slack some games leave around the edges.
+        if (r.Left > b.Left + 16 || r.Top > b.Top + 16 || r.Right < b.Right - 16 || r.Bottom < b.Bottom - 16) return false;
         // Windows lowers the taskbar under a true full-screen window. A borderless game or a
         // full-screen video can fill the screen while the taskbar stays on top, though, and the
-        // bar and its buttons then sit over the picture where clicks land by mistake; a window
-        // with no caption and no resize frame filling the screen counts as full screen too. A
-        // maximized ordinary app keeps its caption, so it never hides the bar this way.
+        // bar and its buttons then sit over the picture where clicks land by mistake. So a
+        // screen-filling window counts as full screen when it has no caption and no resize
+        // frame, or when it covers the taskbar's own strip: a maximized ordinary app stops at
+        // the strip, so it never hides the bar this way. With an auto-hiding taskbar a
+        // maximized app does cover the strip, so there the strip alone is not enough.
         long style = Native.GetWindowLongPtr(fg, -16 /* GWL_STYLE */).ToInt64();
         bool borderless = (style & 0x00C00000 /* WS_CAPTION */) == 0 && (style & 0x00040000 /* WS_THICKFRAME */) == 0;
-        bool covered = borderless || _tracker.Handle == IntPtr.Zero || !Native.IsAbove(_tracker.Handle, fg);
+        var t = _tracker.Rect;
+        int overlapW = Math.Max(0, Math.Min(r.Right, t.Right) - Math.Max(r.Left, t.Left));
+        int overlapH = Math.Max(0, Math.Min(r.Bottom, t.Bottom) - Math.Max(r.Top, t.Top));
+        bool coversStrip = t.Width > 0 && t.Height > 0
+            && (long)overlapW * overlapH >= (long)t.Width * t.Height * 9 / 10;
+        bool covered = borderless || _tracker.Handle == IntPtr.Zero || !Native.IsAbove(_tracker.Handle, fg)
+            || (coversStrip && !_tracker.AutoHides);
+        if (!covered && fg != _loggedNotCovered)
+        {
+            // Said once per window, so a game the bar still sits over can be traced from the log.
+            _loggedNotCovered = fg;
+            Log.Info($"Screen-filling window not counted as full screen: {Native.ClassName(fg)} rect {r} screen {b} style 0x{style:X} coversStrip {coversStrip} autoHides {_tracker.AutoHides}");
+        }
         if (covered && fg != _coveredWindow)
         {
             _coveredWindow = fg;
