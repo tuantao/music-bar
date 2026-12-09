@@ -1122,18 +1122,64 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     bool TaskbarCovered()
     {
         var monitor = _tracker.Monitor;
-        var fg = Native.GetForegroundWindow();
-        if (fg == IntPtr.Zero || monitor == null) return false;
-        Native.GetWindowThreadProcessId(fg, out var pid);
-        if (pid == Environment.ProcessId) return false;
-        // Start, Search and other shell surfaces are screen-sized but are not fullscreen apps.
-        if (Native.ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd"
-            or "Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow") return false;
-        if (Native.MonitorFromWindow(fg, Native.MONITOR_DEFAULTTONULL) != monitor.Handle) return false;
-        if (!Native.GetWindowRect(fg, out var r)) return false;
+        if (monitor == null) return false;
         var b = monitor.Bounds;
+        // Not just the foreground window: with two screens, clicking the other one leaves the
+        // game full screen on this one while the foreground moves away, and the bar came back
+        // over the game. Walk this screen's windows from the top: the first big one decides.
+        // A screen-filling full-screen-like window means covered; a maximized ordinary app
+        // over it means the game is behind ordinary work and the bar belongs back.
+        IntPtr coveredBy = IntPtr.Zero;
+        Native.EnumWindowsProc callback = (fg, _) =>
+        {
+            if (!Native.IsWindowVisible(fg)) return true;
+            if (Native.MonitorFromWindow(fg, Native.MONITOR_DEFAULTTONULL) != monitor.Handle) return true;
+            if (!Native.GetWindowRect(fg, out var r)) return true;
+            // Only windows taking most of the screen decide; small ones float over either way.
+            if (r.Width < b.Width * 4 / 5 || r.Height < b.Height * 4 / 5) return true;
+            Native.GetWindowThreadProcessId(fg, out var pid);
+            if (pid == Environment.ProcessId) return true;
+            // Start, Search and other shell surfaces are screen-sized but are not fullscreen apps.
+            if (Native.ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd"
+                or "Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow") return true;
+            if (CoversTaskbar(fg, r, b)) coveredBy = fg;
+            return false;
+        };
+        Native.EnumWindows(callback, IntPtr.Zero);
+        GC.KeepAlive(callback);
+        if (coveredBy != IntPtr.Zero && coveredBy != _coveredWindow)
+        {
+            _coveredWindow = coveredBy;
+            Native.GetWindowThreadProcessId(coveredBy, out var pid);
+            string program;
+            try
+            {
+                using var p = System.Diagnostics.Process.GetProcessById((int)pid);
+                program = p.ProcessName;
+            }
+            catch (Exception)
+            {
+                program = "?";
+            }
+            _coveredBy = $"{Native.ClassName(coveredBy)} ({program})";
+        }
+        return coveredBy != IntPtr.Zero;
+    }
+
+    /// <summary>One big window on this screen: does it fill the screen like a game or a video?</summary>
+    bool CoversTaskbar(IntPtr fg, Native.RECT r, Native.RECT b)
+    {
         // Fills the screen, allowing a little slack some games leave around the edges.
-        if (r.Left > b.Left + 16 || r.Top > b.Top + 16 || r.Right < b.Right - 16 || r.Bottom < b.Bottom - 16) return false;
+        if (r.Left > b.Left + 16 || r.Top > b.Top + 16 || r.Right < b.Right - 16 || r.Bottom < b.Bottom - 16)
+        {
+            if (fg != _loggedNotCovered)
+            {
+                // Said once per window, so a game the bar still sits over can be traced from the log.
+                _loggedNotCovered = fg;
+                Log.Info($"Big window not counted as full screen: {Native.ClassName(fg)} rect {r} screen {b}");
+            }
+            return false;
+        }
         // Windows lowers the taskbar under a true full-screen window. A borderless game or a
         // full-screen video can fill the screen while the taskbar stays on top, though, and the
         // bar and its buttons then sit over the picture where clicks land by mistake. So a
@@ -1152,24 +1198,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             || (coversStrip && !_tracker.AutoHides);
         if (!covered && fg != _loggedNotCovered)
         {
-            // Said once per window, so a game the bar still sits over can be traced from the log.
             _loggedNotCovered = fg;
             Log.Info($"Screen-filling window not counted as full screen: {Native.ClassName(fg)} rect {r} screen {b} style 0x{style:X} coversStrip {coversStrip} autoHides {_tracker.AutoHides}");
-        }
-        if (covered && fg != _coveredWindow)
-        {
-            _coveredWindow = fg;
-            string program;
-            try
-            {
-                using var p = System.Diagnostics.Process.GetProcessById((int)pid);
-                program = p.ProcessName;
-            }
-            catch (Exception)
-            {
-                program = "?";
-            }
-            _coveredBy = $"{Native.ClassName(fg)} ({program})";
         }
         return covered;
     }
