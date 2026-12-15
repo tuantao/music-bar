@@ -71,6 +71,8 @@ MusicBar đọc thẳng VLC. Không có nhạc thì nó lặn mất, taskbar v�
   và 10 hiệu ứng **dải LED RGB** như dải LED gaming dán dưới màn hình. Mỗi kiểu nhớ bảng màu
   riêng, và tự làm skin được (chi tiết ở dưới). Trong cài đặt chúng nằm gọn trong 4 tab: Thanh
   tiến trình, Visualizer, Dải LED RGB, Skin; rê chuột lên ô nào thì dòng bên dưới tả ô đó.
+- **Hoặc một skin trang trí:** không mở nhạc vẫn đẹp, tắt nhạc vẫn ở lại. Skin biết giờ thật nên sáng, trưa,
+  chiều, tối theo đúng đồng hồ máy bạn. Lấy ở tab Skin trong Kho giao diện.
 - **Taskbar nằm đâu cũng chạy:** dưới, trên, hay dựng dọc bên trái / bên phải. Taskbar dọc thì
   thanh tiến trình chạy từ dưới lên, ảnh bìa và nút ⏮ ⏯ ⏭ xếp chồng, lời bài hát hiện mỗi chữ
   một dòng, còn thẻ bài hát và Control Center mở sang bên cạnh.
@@ -198,6 +200,10 @@ sau phần shader vẽ, có thể làm luôn thanh tiến độ (một nhân v�
 Synthwave); **Nhập skin…** để thêm file của bạn. Không biết viết shader thì dán
 [hướng dẫn skin](docs/skins.md) cho ChatGPT / Claude / Gemini kèm mô tả thứ bạn muốn: trong đó có
 sẵn câu lệnh để dán.
+
+Dòng `//! kind` đầu file cho skin vào đúng tab: `progress` (thanh tiến trình), `visualizer`, `led`
+(dải LED) hay `skin`, loại trang trí chạy cả khi không có nhạc. Thêm `//! daytime` là skin đọc được giờ
+trên máy (`daytime()`), để tự chuyển ngày đêm theo đồng hồ thật.
 
 **Bộ vẽ skin** (Cài đặt → Chung): mặc định **Tự động**, skin nào vừa với pixel shader 3.0 thì vẽ bằng
 hiệu ứng của WPF như trước (nhẹ nhất), skin quá lớn so với nó thì tự chuyển sang **Direct3D 11** (shader
