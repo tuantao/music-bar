@@ -65,7 +65,8 @@ public partial class SettingsWindow
 
     void BuildGalleryTabs()
     {
-        foreach (var (category, key) in new[] { ("", "Set_Gal_All"), ("visualizer", "Set_Progress_GroupVisualizer"), ("progress", "Set_Progress_TabProgress"), ("led", "Set_Progress_GroupLed") })
+        foreach (var (category, key) in new[] { ("", "Set_Gal_All"), ("visualizer", "Set_Progress_GroupVisualizer"), ("progress", "Set_Progress_TabProgress"),
+                                                ("led", "Set_Progress_GroupLed"), ("skin", "Set_Progress_TabSkins") })
         {
             var tab = new Border { Padding = new Thickness(12, 6, 13, 6), CornerRadius = new CornerRadius(7), Cursor = Cursors.Hand,
                 Child = new TextBlock { Text = Loc.T(key), FontSize = 12.5 } };
@@ -132,7 +133,7 @@ public partial class SettingsWindow
         UIElement preview = engine;
         if (item.IsSkin)
         {
-            engine.Look = item.Category == "visualizer" ? SeekStyle.Equalizer : SeekStyle.Classic;
+            engine.Look = item.Category is "visualizer" or "led" ? SeekStyle.Equalizer : SeekStyle.Classic;
             engine.Skinned = true;
             engine.Visibility = Visibility.Hidden;
             shader = new SkinView();
@@ -171,7 +172,7 @@ public partial class SettingsWindow
         {
             var bytecode = await Hub.PreviewShaderAsync(item, ct);
             if (bytecode != null && !ct.IsCancellationRequested)
-                shader.SetSkin(new SkinInfo("gallery:" + item.Slug, item.Name, item.Author, item.Description, item.Category == "visualizer", bytecode, null));
+                shader.SetSkin(new SkinInfo("gallery:" + item.Slug, item.Name, item.Author, item.Description, SkinLibrary.ParseKind(item.Category), bytecode, null));
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or OperationCanceledException or InvalidDataException or DecoderFallbackException or IOException)
         {
@@ -468,7 +469,13 @@ public partial class SettingsWindow
                 }
                 layers = found;
             }
-            category = skin.Visualizer ? "visualizer" : "progress";
+            category = skin.Kind switch
+            {
+                SkinKind.Visualizer => "visualizer",
+                SkinKind.Led => "led",
+                SkinKind.Decor => "skin",
+                _ => "progress",
+            };
             ShareButton.IsEnabled = false;
             ShowShare(Loc.T("Set_Gal_Preparing"), true);
             (picture, clip) = await SkinPreviewAsync(skin);
