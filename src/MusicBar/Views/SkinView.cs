@@ -33,7 +33,7 @@ public sealed partial class SkinEffect : ShaderEffect
     public static readonly DependencyProperty SpanProperty = Constant("Span", new Point(0, 1), 10);
     // Read only by skins with headroom: where the bar is in this part, and the headroom on screen (SkinLibrary.HeadroomPrelude).
     public static readonly DependencyProperty BarProperty = Constant("Bar", new System.Windows.Media.Media3D.Point4D(0, 1, 0, 0), 11);
-    public static readonly DependencyProperty IntensityProperty = Constant("Intensity", 0.9, 14);
+    public static readonly DependencyProperty IntensityProperty = Constant("Intensity", 0.9, 15);
 
     static DependencyProperty Constant(string name, object initial, int register)
         => DependencyProperty.Register(name, initial.GetType(), typeof(SkinEffect), new UIPropertyMetadata(initial, PixelShaderConstantCallback(register)));
@@ -251,6 +251,7 @@ public sealed class SkinView : Border
             Intensity = (float)engine.Intensity,
             Bar = bar,
             Engine = new System.Numerics.Vector4((float)dt, 1, SkinGpu.CoverAspect, SkinGpu.HasCover ? 1 : 0),
+            Clock = LocalClock(),
         };
         var dpi = VisualTreeHelper.GetDpi(this);
         // The skin's layers (SkinLayers.cs), drawn once a frame into pictures spanning the bar and its headroom, which
@@ -292,6 +293,14 @@ public sealed class SkinView : Border
             e.Intensity = inputs.Intensity;
         }
         if (!OnGpu) _audio.WritePixels(new Int32Rect(0, 0, 256, 2), _pixels, 256 * 4, 0);
+    }
+
+    /// <summary>The PC's local clock for a skin (SkinInputs.Clock): the hour with its fraction, the day of the year, the weekend.</summary>
+    static System.Numerics.Vector4 LocalClock()
+    {
+        var now = DateTime.Now;
+        return new System.Numerics.Vector4((float)now.TimeOfDay.TotalHours, now.DayOfYear,
+            now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? 1 : 0, 0);
     }
 
     void Put(int i, byte value)
