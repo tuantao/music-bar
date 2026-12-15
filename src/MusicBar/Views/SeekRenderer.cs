@@ -363,7 +363,8 @@ public sealed partial class SeekRenderer : FrameworkElement
         _lastTick = now;
         // Playing, the styles move with the wall clock; paused, they ease down to a slow drift (or
         // to a stop without idle motion) over about half a second, and back up when it plays again.
-        double pace = _playing ? 1 : IdleMotion && IsAnimated(_style) ? IdleSpeed : 0;
+        // A skin counts as animated whatever style was left under it (with Classic there it froze when paused, upstream 2.0.4).
+        double pace = _playing ? 1 : IdleMotion && (IsAnimated(_style) || Skinned) ? IdleSpeed : 0;
         _pace += (pace - _pace) * (1 - Math.Exp(-dt * 5));
         _lag += dt * (1 - _pace);
 
