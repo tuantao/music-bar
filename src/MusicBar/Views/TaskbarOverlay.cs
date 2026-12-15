@@ -1226,9 +1226,11 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
 
     void UpdateFramePace()
     {
-        bool moving = _media.IsPlaying && (_s.SeekStyle != SeekStyle.Classic || _s.LyricsExpanded);
+        // A skin moves whatever style was left under it (with Classic there it got 4 frames a second, upstream 2.0.4).
+        bool animated = _layer.Skinned || _s.SeekStyle != SeekStyle.Classic;
+        bool moving = _media.IsPlaying && (animated || _s.LyricsExpanded);
         // Paused, an animated style drifts slowly in place: half the frame rate is smooth enough.
-        bool drifting = !_media.IsPlaying && _media.HasSession && _layerShown && _s.SeekIdleMotion && _s.SeekStyle != SeekStyle.Classic;
+        bool drifting = !_media.IsPlaying && _media.HasSession && _layerShown && _s.SeekIdleMotion && animated;
         // Bars jumping with the beat stutter at the timer's pace, which also drifts against the display's.
         // That costs about twice the CPU, so a laptop on its battery keeps the timer's 30 fps.
         bool beatDriven = SeekRenderer.WantsEveryFrame(_s.SeekStyle) || _layer.Skinned;
