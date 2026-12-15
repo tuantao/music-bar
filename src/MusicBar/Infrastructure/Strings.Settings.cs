@@ -263,8 +263,8 @@ public static partial class Strings
         d.Add("Set_Palette_Desc", ("Each style keeps its own: the song's colors, a palette, or three of your own.", "Mỗi kiểu nhớ màu riêng: theo bài hát, một bảng phối sẵn, hoặc ba màu của bạn."));
         d.Add("Set_Palette_For", ("for {0}", "cho {0}"));
         d.Add("Set_Progress_GroupSkins", ("Your skins", "Skin của bạn"));
-        d.Add("Set_Progress_SkinsHint", ("A skin is a small shader file (.hlsl) that paints the bar on the graphics card. Make one yourself or ask an AI: the guide has everything it needs.",
-            "Skin là một file shader nhỏ (.hlsl) vẽ thanh bằng card đồ họa. Tự viết, hoặc nhờ AI viết: trong hướng dẫn có đủ những gì nó cần."));
+        d.Add("Set_Progress_SkinsHint", ("Decorations for the taskbar: they look good with no music at all, and stay on when nothing plays. Get more in the gallery, or make your own: the guide has everything an AI needs too.",
+            "Đồ trang trí cho taskbar: không mở nhạc vẫn đẹp, tắt nhạc vẫn ở lại. Lấy thêm ở Kho giao diện, hoặc tự làm: hướng dẫn có đủ để nhờ AI viết giùm."));
         d.Add("Set_Progress_FileSkinsHint", ("Skins from files (.hlsl) sit with the looks of their kind: progress, visualizer, LED strip or decoration.",
             "Skin dạng file (.hlsl) nằm chung với các kiểu cùng loại: thanh tiến trình, visualizer, dải LED hay trang trí."));
         d.Add("Set_Skin_Import", ("Import a skin…", "Nhập skin…"));
