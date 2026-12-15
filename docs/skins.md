@@ -34,7 +34,11 @@ float4 main(float2 uv : TEXCOORD) : COLOR
 - Mấy dòng `//!` ở đầu là phần giới thiệu skin:
   - `name`: tên hiện trong thư viện.
   - `author`: tác giả.
-  - `kind`: `progress` (thanh tiến trình) hoặc `visualizer` (chỉ nhảy theo nhạc).
+  - `kind`: skin thuộc loại nào, quyết định nó nằm ở tab nào trong Cài đặt → Thanh tiến trình:
+    - `progress`: thanh tiến trình (cũng là mặc định khi không ghi kind).
+    - `visualizer`: nhảy theo nhạc.
+    - `led`: dải LED RGB (nằm chung tab với các dải LED có sẵn).
+    - `skin`: đồ trang trí, nằm ở tab Skin.
   - `description`: một câu mô tả.
 - Hàm `main` chạy cho **từng điểm ảnh** và trả về màu của điểm đó.
 - MusicBar tự thêm phần khai báo đầu vào ở trên file, bạn không cần viết lại.
@@ -263,7 +267,7 @@ Dán **toàn bộ file này** vào ChatGPT, Claude, Gemini…, kèm câu lệnh 
 Đây là tài liệu skin của MusicBar. Hãy viết cho tôi một skin MusicBar (một file .hlsl
 đúng theo tài liệu) với mô tả: [mô tả của bạn, ví dụ: "những giọt mưa neon rơi xuống,
 rơi nhanh hơn khi nhạc to, mỗi nhịp trống làm mặt nước gợn sóng"].
-Kiểu: [progress hoặc visualizer].
+Kiểu: [progress, visualizer, led, hoặc skin nếu là đồ trang trí].
 Yêu cầu: có đủ dòng //! name, kind, description; chỉ dùng các đầu vào và hàm trong tài liệu;
 trả về bằng paint(); không đặt tên biến trùng từ khóa HLSL; chừa chỗ tối cho lyrics dễ đọc.
 Chỉ trả về nội dung file .hlsl.

@@ -13,13 +13,29 @@ using MusicBar.Models;
 namespace MusicBar.Services;
 
 /// <summary>
+/// What a skin is for, from "//! kind: ...": it decides the tab it is listed under.
+/// <list type="bullet">
+/// <item>progress (also no kind, or one not known): shows where the song is.</item>
+/// <item>visualizer: moves with the music.</item>
+/// <item>led: an RGB LED strip (listed with the built-in strips).</item>
+/// <item>skin (also decor): a decoration, made to look good with no music at all.</item>
+/// </list>
+/// </summary>
+public enum SkinKind { Progress, Visualizer, Led, Decor }
+
+/// <summary>
 /// A skin as MusicBar knows it: what its header says, and its compiled shader (or why it didn't compile).
 /// <paramref name="Headroom"/>: how far (DIPs) it may draw above the taskbar, from "//! headroom: N"; 0 for most.
 /// </summary>
-public sealed record SkinInfo(string File, string Name, string Author, string Description, bool Visualizer, byte[]? Bytecode, string? Error, int Headroom = 0,
+public sealed record SkinInfo(string File, string Name, string Author, string Description, SkinKind Kind, byte[]? Bytecode, string? Error, int Headroom = 0,
                               SkinFeatures? Features = null)
 {
     public bool Works => Bytecode != null;
+
+    /// <summary>Moves with the music rather than showing progress (a visualizer or an LED strip): its previews get made-up music.</summary>
+    public bool Visualizer => Kind is SkinKind.Visualizer or SkinKind.Led;
+
+    public bool Decor => Kind == SkinKind.Decor;
 }
 
 /// <summary>
@@ -384,7 +400,7 @@ public static class SkinLibrary
         }
         catch (IOException ex)
         {
-            return new SkinInfo(Path.GetFileName(path), Path.GetFileNameWithoutExtension(path), "", "", false, null, ex.Message);
+            return new SkinInfo(Path.GetFileName(path), Path.GetFileNameWithoutExtension(path), "", "", SkinKind.Progress, null, ex.Message);
         }
         var info = Read(Path.GetFileName(path), source, compile);
         if (info == null) return null;
@@ -518,7 +534,6 @@ public static class SkinLibrary
     static SkinInfo? Read(string file, string source, bool compile = true)
     {
         string name = Path.GetFileNameWithoutExtension(file), author = "", description = "";
-        bool visualizer = false;
         foreach (var raw in source.Split('\n').Take(40))
         {
             var line = raw.Trim();
@@ -532,13 +547,52 @@ public static class SkinLibrary
                 case "name": name = value; break;
                 case "author": author = value; break;
                 case "description": description = value; break;
-                case "kind": visualizer = value.Equals("visualizer", StringComparison.OrdinalIgnoreCase); break;
             }
         }
         string? error = null;
         var bytecode = Kept(source) ?? (compile ? CompileKept(source, out error) : null);
         if (bytecode == null && !compile) return null;
-        return new SkinInfo(file, name, author, description, visualizer, bytecode, error, HeadroomOf(source), FeaturesOf(source));
+        return new SkinInfo(file, name, author, description, KindOf(source), bytecode, error, HeadroomOf(source), FeaturesOf(source));
+    }
+
+    /// <summary>What a skin is for, from its header's "//! kind: ..." (progress when it has none or one not known).</summary>
+    public static SkinKind KindOf(string source)
+    {
+        foreach (var raw in source.Split('\n').Take(40))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith("//!", StringComparison.Ordinal)) continue;
+            int colon = line.IndexOf(':');
+            if (colon < 0 || !line[3..colon].Trim().Equals("kind", StringComparison.OrdinalIgnoreCase)) continue;
+            return ParseKind(line[(colon + 1)..]);
+        }
+        return SkinKind.Progress;
+    }
+
+    public static SkinKind ParseKind(string? value) => (value ?? "").Trim().ToLowerInvariant() switch
+    {
+        "visualizer" => SkinKind.Visualizer,
+        "led" => SkinKind.Led,
+        "skin" or "decor" or "decoration" => SkinKind.Decor,
+        _ => SkinKind.Progress,
+    };
+
+    /// <summary>The kind of a skin in the folder, read from its header alone (no compiling); progress when it can't be read.</summary>
+    public static SkinKind KindOfFile(string file)
+    {
+        try
+        {
+            var path = Path.Combine(Folder, Path.GetFileName(file));
+            if (!File.Exists(path)) return SkinKind.Progress;
+            using var reader = new StreamReader(path);
+            var head = new System.Text.StringBuilder();
+            for (int i = 0; i < 40 && reader.ReadLine() is { } line; i++) head.Append(line).Append('\n');
+            return KindOf(head.ToString());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return SkinKind.Progress;
+        }
     }
 
     static string KeptFolder => Path.Combine(AppPaths.DataDir, "Cache", "Skins");

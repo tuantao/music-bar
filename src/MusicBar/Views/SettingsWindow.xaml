@@ -652,6 +652,10 @@
                     <StackPanel x:Name="SkinPane" Visibility="Collapsed">
                         <UniformGrid x:Name="SkinGallery" Columns="4" Margin="0,0,-8,0" />
                         <TextBlock x:Name="SkinEmpty" Text="{l:Tr Set_Skin_None}" FontSize="12" Opacity="0.55" Margin="2,0,0,8" Visibility="Collapsed" />
+                    </StackPanel>
+                    <!-- The skin tools on every tab: a skin file sits with the looks of its kind (2.0.4). -->
+                    <StackPanel>
+                        <TextBlock x:Name="SkinToolsHint" Text="{l:Tr Set_Progress_FileSkinsHint}" FontSize="12" Opacity="0.55" Margin="2,4,0,6" TextWrapping="Wrap" />
                         <WrapPanel Margin="0,2,0,2">
                             <Button Content="{l:Tr Set_Skin_Import}" Padding="14,5" Margin="0,0,8,6" Click="SkinImport_Click" />
                             <Button Content="{l:Tr Set_Skin_Samples}" Padding="14,5" Margin="0,0,8,6" Click="SkinSamples_Click" />

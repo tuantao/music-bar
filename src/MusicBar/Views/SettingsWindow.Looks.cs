@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -15,9 +16,10 @@ using MusicBar.Services;
 namespace MusicBar.Views;
 
 /// <summary>
-/// The progress page's looks: the progress styles, the visualizers, the RGB LED strip and the skins
-/// as small live tiles, one group at a time behind tabs, and the colors of the look that's on (the
-/// song's, a preset, or three picked by hand).
+/// The progress page's looks: the progress styles, the visualizers, the RGB LED strip and the decorations (skins made
+/// to look good with no music) as small live tiles, one group at a time behind tabs, and the colors of the look that's
+/// on (the song's, a preset, or three picked by hand). A skin file sits in the group its "//! kind:" names, after the
+/// built-in looks of that group (2.0.4; before, every skin file sat in the skins tab).
 /// </summary>
 public partial class SettingsWindow
 {
@@ -63,10 +65,41 @@ public partial class SettingsWindow
     }
 
     LookGroup CurrentLookGroup() =>
-        _s.Skin.Length > 0 ? LookGroup.Skin
+        _s.Skin.Length > 0 ? SkinGroup(_s.Skin)
         : SeekRenderer.IsLedStrip(_s.SeekStyle) ? LookGroup.Led
         : SeekRenderer.IsVisualizer(_s.SeekStyle) ? LookGroup.Visualizer
         : LookGroup.Progress;
+
+    static LookGroup GroupOf(SkinKind kind) => kind switch
+    {
+        SkinKind.Visualizer => LookGroup.Visualizer,
+        SkinKind.Led => LookGroup.Led,
+        SkinKind.Decor => LookGroup.Skin,
+        _ => LookGroup.Progress,
+    };
+
+    string _groupFile = "";
+    LookGroup _groupOfFile;
+
+    /// <summary>The group a skin file sits in: from its tile when it's listed, else read from its header once.</summary>
+    LookGroup SkinGroup(string file)
+    {
+        if (_looks.FirstOrDefault(l => l.Skin?.File == file) is { } look) return look.Group;
+        if (file != _groupFile)
+        {
+            _groupFile = file;
+            _groupOfFile = GroupOf(SkinLibrary.KindOfFile(file));
+        }
+        return _groupOfFile;
+    }
+
+    UniformGrid GalleryOf(LookGroup group) => group switch
+    {
+        LookGroup.Visualizer => VisualizerGallery,
+        LookGroup.Led => LedGallery,
+        LookGroup.Skin => SkinGallery,
+        _ => SeekGallery,
+    };
 
     Border StyleTile(LookGroup group, SeekStyleOption option, BitmapSource? art)
     {
@@ -96,10 +129,14 @@ public partial class SettingsWindow
         var skins = await System.Threading.Tasks.Task.Run(() => SkinLibrary.List());
         // Listed again meanwhile (a skin deleted or brought in): that listing is the one to show.
         if (listing != _skinListing) return;
-        foreach (var look in _looks.Where(l => l.Skin != null).ToList()) _looks.Remove(look);
-        SkinGallery.Children.Clear();
+        foreach (var look in _looks.Where(l => l.Skin != null).ToList())
+        {
+            _looks.Remove(look);
+            GalleryOf(look.Group).Children.Remove(look.Tile);
+        }
         foreach (var skin in skins)
         {
+            var group = GroupOf(skin.Kind);
             // The engine keeps time and makes up music for the preview; the skin paints over it.
             var engine = new SeekRenderer { Look = skin.Visualizer ? SeekStyle.Equalizer : SeekStyle.Classic, Skinned = true, Visibility = Visibility.Hidden };
             engine.SetEdge(true);
@@ -110,7 +147,13 @@ public partial class SettingsWindow
             stage.Children.Add(shader);
             var file = skin.File;
             string description = skin.Works
-                ? (skin.Description.Length > 0 ? skin.Description : Loc.T(skin.Visualizer ? "Set_Skin_KindVisualizer" : "Set_Skin_KindProgress"))
+                ? (skin.Description.Length > 0 ? skin.Description : Loc.T(skin.Kind switch
+                {
+                    SkinKind.Visualizer => "Set_Skin_KindVisualizer",
+                    SkinKind.Led => "Set_Skin_KindLed",
+                    SkinKind.Decor => "Set_Skin_KindDecor",
+                    _ => "Set_Skin_KindProgress",
+                }))
                   + (skin.Author.Length > 0 ? " · " + skin.Author : "")
                 : Loc.T("Set_Skin_Broken", skin.Error ?? "");
             var tile = Tile(stage, skin.Name, () =>
@@ -119,8 +162,8 @@ public partial class SettingsWindow
             });
             AddDeleteButton(tile, skin);
             if (!skin.Works) tile.Opacity = 0.75;
-            _looks.Add(new Look(LookGroup.Skin, SeekStyle.Classic, skin, tile, engine, shader, skin.Name, description));
-            SkinGallery.Children.Add(tile);
+            _looks.Add(new Look(group, SeekStyle.Classic, skin, tile, engine, shader, skin.Name, description));
+            GalleryOf(group).Children.Add(tile);
         }
         SkinEmpty.Visibility = SkinGallery.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         FilterLooks();
@@ -231,6 +274,8 @@ public partial class SettingsWindow
             LookGroup.Skin => "Set_Progress_SkinsHint",
             _ => "Set_Progress_StyleHint",
         }) : Loc.T("Set_Look_NoMatch", LookSearch.Text.Trim());
+        // Where skin files go now: said under the tools on the tabs that aren't the decorations'.
+        SkinToolsHint.Visibility = group == LookGroup.Skin ? Visibility.Collapsed : Visibility.Visible;
         _hovered = null;
         PaintLookTabs();
         ShowLookDetail();
