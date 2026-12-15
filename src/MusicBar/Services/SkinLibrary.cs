@@ -18,7 +18,8 @@ namespace MusicBar.Services;
 /// <item>progress (also no kind, or one not known): shows where the song is.</item>
 /// <item>visualizer: moves with the music.</item>
 /// <item>led: an RGB LED strip (listed with the built-in strips).</item>
-/// <item>skin (also decor): a decoration, made to look good with no music at all.</item>
+/// <item>skin (also decor): a decoration, made to look good with no music at all. It stays on when nothing plays (even
+/// with "hide when no music is playing"), and its clock and frames keep their full pace then (upstream 2.0.4).</item>
 /// </list>
 /// </summary>
 public enum SkinKind { Progress, Visualizer, Led, Decor }
@@ -43,12 +44,14 @@ public sealed record SkinInfo(string File, string Name, string Author, string De
 /// "//! feedback" (it reads its own previous frame), "//! feedback: state" (two passes a frame: one works out the
 /// state it keeps, one paints the picture from it), "//! cover" (the song's cover as a picture to sample),
 /// "//! bloom: strength [threshold]" (a soft glow round what is bright, several passes on the card),
-/// "//! layer: ..." (a picture laid over or under what the shader paints; see <see cref="SkinLayerSpec"/>).
+/// "//! layer: ..." (a picture laid over or under what the shader paints; see <see cref="SkinLayerSpec"/>),
+/// "//! daytime" (upstream 2.0.4: the PC's local clock, daytime() in hours, so a scene can follow the real day; every
+/// engine skin gets it, this line asks for the engine when nothing else does).
 /// </summary>
 public sealed record SkinFeatures(bool Feedback, bool StatePass, bool Cover, float Bloom, float BloomThreshold,
-                                  IReadOnlyList<SkinLayerSpec>? Layers = null)
+                                  IReadOnlyList<SkinLayerSpec>? Layers = null, bool Daytime = false)
 {
-    public bool Any => Feedback || Cover || Bloom > 0 || HasLayers;
+    public bool Any => Feedback || Cover || Bloom > 0 || HasLayers || Daytime;
     public bool HasLayers => Layers is { Count: > 0 };
 }
 
@@ -158,7 +161,7 @@ public static class SkinLibrary
         float beat : register(c8);
         float bottomEdge : register(c9);
         float2 musicbarSpan : register(c10);
-        float intensity : register(c14);
+        float intensity : register(c15);
         float spectrum(float x) { return tex2D(audioTexture, float2(saturate(x), 0.25)).r; }
         float wave(float x) { return tex2D(audioTexture, float2(saturate(x), 0.75)).r * 2 - 1; }
         float rise(float2 uv) { return bottomEdge > 0.5 ? 1 - uv.y : uv.y; }
@@ -184,7 +187,7 @@ public static class SkinLibrary
             float beat : packoffset(c8);
             float bottomEdge : packoffset(c9);
             float2 musicbarSpan : packoffset(c10);
-            float intensity : packoffset(c14);
+            float intensity : packoffset(c15);
         };
         Texture2D musicbarAudio : register(t1);
         SamplerState musicbarAudioSampler : register(s1);
@@ -222,7 +225,11 @@ public static class SkinLibrary
     /// </summary>
     static readonly string EnginePrelude11 = Prelude11.Replace(
         "float2 musicbarSpan : packoffset(c10);",
-        "float2 musicbarSpan : packoffset(c10);\n    float4 musicbarBar : packoffset(c11);\n    float4 musicbarV2 : packoffset(c12);\n    float4 musicbarLayers : packoffset(c13);") + """
+        "float2 musicbarSpan : packoffset(c10);\n    float4 musicbarBar : packoffset(c11);\n    float4 musicbarV2 : packoffset(c12);\n    float4 musicbarLayers : packoffset(c13);\n    float4 musicbarClock : packoffset(c14);") + """
+        #define MUSICBAR_DAYTIME 1
+        float daytime() { return musicbarClock.x; }
+        float yearday() { return musicbarClock.y; }
+        bool weekend() { return musicbarClock.z > 0.5; }
         Texture2D musicbarPrev : register(t2);
         Texture2D musicbarCover : register(t3);
         Texture2D musicbarLayerBack : register(t4);
@@ -244,8 +251,11 @@ public static class SkinLibrary
 
         """;
 
-    /// <summary>The same names on WPF (no previous frame, no cover, no second pass), so such a skin still compiles there.</summary>
+    /// <summary>The same names on WPF (no previous frame, no cover, no second pass, no clock: mid afternoon), so such a skin still compiles there.</summary>
     static readonly string EnginePrelude = HeadroomPrelude + """
+        float daytime() { return 15.0; }
+        float yearday() { return 180.0; }
+        bool weekend() { return false; }
         float4 previous(float2 uv) { return float4(0, 0, 0, 0); }
         bool statePass() { return false; }
         float frameDelta() { return 1.0 / 60.0; }
@@ -264,7 +274,7 @@ public static class SkinLibrary
     /// <summary>What the header asks of the 2.0 engine (null when nothing).</summary>
     public static SkinFeatures? FeaturesOf(string source)
     {
-        bool feedback = false, state = false, cover = false;
+        bool feedback = false, state = false, cover = false, daytime = false;
         float bloom = 0, threshold = 0.6f;
         List<SkinLayerSpec>? layers = null;
         foreach (var raw in source.Split('\n').Take(40))
@@ -288,6 +298,9 @@ public static class SkinLibrary
                 case "cover":
                     cover = value is not ("off" or "no" or "0");
                     break;
+                case "daytime":
+                    daytime = value is not ("off" or "no" or "0");
+                    break;
                 case "bloom":
                     var parts = value.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
                     if (parts.Length > 0 && float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var b)) bloom = Math.Clamp(b, 0, 4);
@@ -295,7 +308,7 @@ public static class SkinLibrary
                     break;
             }
         }
-        var f = new SkinFeatures(feedback, feedback && state, cover, bloom, threshold, layers);
+        var f = new SkinFeatures(feedback, feedback && state, cover, bloom, threshold, layers, daytime);
         return f.Any ? f : null;
     }
 
