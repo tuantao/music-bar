@@ -3,6 +3,16 @@
 Mới nhất ở trên. Bản cài và bản portable của từng bản có ở trang
 [Releases](https://github.com/tuantao/music-bar/releases).
 
+## 2.1.0 · 15/12/2026
+
+**Mới**
+
+- **Skin trang trí chạy cả khi không có nhạc:** loại skin mới nằm ở tab Skins, tắt nhạc vẫn hiện và chạy đều trên taskbar như một bức tranh sống; xem phim hay chơi game toàn màn hình thì vẫn tự ẩn như thường.
+- **Skin vào đúng tab theo loại:** skin tiến trình, skin nhảy theo nhạc và skin LED tự nằm ở tab của mình trong Cài đặt, không còn dồn hết vào một tab Skins; nút nhập skin hiện ở mọi tab.
+- **Cảnh theo giờ thật:** skin trang trí đọc đồng hồ của máy, sáng hồng, trưa trong, hoàng hôn chiều xuống, tối lên đèn. Kho trực tuyến có sẵn 4 skin trang trí mới: Cá Voi Mây, Phố Cổ Tí Hon, Bình Minh Từ Quỹ Đạo và Đồng Cỏ Đom Đóm, tổng kho 138 skin và preset.
+- **Kho trực tuyến hết ô đen:** ô skin hiện ngay ảnh xem trước trong lúc hiệu ứng sống đang tải, mở kho là thấy hình luôn.
+- **Sửa lỗi:** skin phủ trên kiểu Classic không còn đứng hình hay giật khi tạm dừng nhạc; rê chuột vào tranh nhô lên phía màn hình nền thì tranh mờ đi cho dễ nhìn, rê trên taskbar thì không mờ nữa.
+
 ## 2.0.5 · 04/12/2026
 
 **Mới**
