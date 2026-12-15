@@ -109,6 +109,8 @@ public partial class TaskbarLayerWindow : Window
         SkinHost.Visibility = skinned ? Visibility.Visible : Visibility.Collapsed;
         Seek.Visibility = skinned ? Visibility.Hidden : Visibility.Visible;
         Seek.Skinned = skinned;
+        // A decoration keeps its clock at full pace with no music: it is made to be looked at then too.
+        Seek.KeepsPace = skinned && skin!.Decor;
         // A skin is a pixel shader only the graphics card runs; everything else draws on the CPU. Drawn with Direct3D 11,
         // a skin comes to the window as a bitmap, so the window stays on the CPU too.
         CpuRendering.Set(this, !skinned || SkinLibrary.IsDirect3D11(skin?.Bytecode));
@@ -196,6 +198,9 @@ public partial class TaskbarLayerWindow : Window
 
     /// <summary>A skin is on: it wants a frame for every display frame, like the visualizers.</summary>
     public bool Skinned => Seek.Skinned;
+
+    /// <summary>The skin on is a decoration (kind: skin): it stays on and keeps moving with no music.</summary>
+    public bool Decor => Seek.Skinned && SkinHost.Skin is { Decor: true };
 
     /// <summary>The skin on, when it asks to draw above the taskbar too (SkinInfo.Headroom); else null.</summary>
     public SkinInfo? HeadroomSkin => Seek.Skinned && SkinHost.Skin is { Headroom: > 0 } skin ? skin : null;

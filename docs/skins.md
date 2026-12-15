@@ -38,7 +38,8 @@ float4 main(float2 uv : TEXCOORD) : COLOR
     - `progress`: thanh tiến trình (cũng là mặc định khi không ghi kind).
     - `visualizer`: nhảy theo nhạc.
     - `led`: dải LED RGB (nằm chung tab với các dải LED có sẵn).
-    - `skin`: đồ trang trí, nằm ở tab Skin.
+    - `skin`: **đồ trang trí**, làm ra để đẹp cả khi không có nhạc, nằm ở tab Skin. Xem
+      [Skin trang trí](#skin-trang-trí-kind-skin).
   - `description`: một câu mô tả.
 - Hàm `main` chạy cho **từng điểm ảnh** và trả về màu của điểm đó.
 - MusicBar tự thêm phần khai báo đầu vào ở trên file, bạn không cần viết lại.
@@ -86,6 +87,23 @@ Ngoài ra dùng được mọi hàm của HLSL: `sin`, `cos`, `frac`, `floor`, `
 6. Phần chữ lyrics nằm trên thanh: MusicBar tự làm mờ skin dưới chữ, nhưng skin nên để chừa nhiều
    chỗ tối hoặc trong suốt. Một dải màu đặc kín cả thanh sẽ khó nhìn.
 7. Kiểu `progress` nên thể hiện được `progress`. Kiểu `visualizer` thì không bắt buộc.
+
+## Skin trang trí (kind: skin)
+
+`//! kind: skin` là đồ trang trí cho taskbar: một con mèo nằm ngủ, mái hiên phủ tuyết, bể cá.
+Nó khác các loại kia ở chỗ không cần nhạc:
+
+- **Không có nhạc vẫn hiện**, kể cả khi bật "Ẩn khi không có nhạc". (Game hay phim toàn màn hình thì vẫn ẩn
+  như mọi kiểu khác.)
+- **`time` chạy đủ tốc độ** khi không phát nhạc (các loại khác chạy chậm lại hoặc đứng yên), và thanh vẽ khoảng
+  32 khung một giây thay vì 4.
+- Nằm ở tab **Skin** trong Cài đặt và trong Kho giao diện.
+
+Khi không có nhạc, skin nhận `playing` = 0, `progress` = 0, `level` khoảng 0,16 (nhịp thở chậm), `beat` gần 0,
+`spectrum()` khoảng 0,1 đến 0,2. Cảnh phải đẹp và sống động ngay trong trạng thái đó: đó là lúc người ta nhìn nó
+nhiều nhất. Nhạc chỉ là gia vị (đèn nháy theo phổ, bong bóng theo nhịp), đừng để cả khung nhảy theo nhạc. Skin nằm
+trên màn hình cả ngày, nên chuyển động êm, vòng lặp không lộ chỗ nối, không nháy nhanh, và nhẹ máy (nó chạy cả lúc
+không có nhạc).
 
 ## Vẽ tràn lên trên taskbar (headroom)
 
@@ -137,6 +155,30 @@ vẫn có nhưng trả giá trị thay thế, nên skin vẫn dịch được.
 - Bloom chạy sau skin, trên cả phần phía trên taskbar: hình được giữ ở dạng số thực nên chỗ sáng hơn 1 vẫn tỏa quầng.
 - Đọc `previous` lệch ra một điểm ảnh mỗi khung là cách làm chất lỏng, vệt sáng, khói đọng. Đọc lại nhiều lần thì
   hình nhòe dần: lọc Catmull-Rom rồi kẹp trong 4 điểm ảnh gần nhất giữ nét được hàng phút.
+
+### Giờ thật trong ngày
+
+`//! daytime` cho skin biết đồng hồ của máy, để cảnh đi theo một ngày thật: sáng hồng, trưa trong, hoàng hôn lúc
+chiều xuống, lên đèn khi tối. Mọi skin dùng engine 2.0 đều có, dòng này xin engine khi skin không dùng gì khác.
+
+- `daytime()`: giờ trong ngày, 0 đến 24, có phần lẻ (14,5 là 14 giờ 30).
+- `yearday()`: ngày thứ mấy trong năm, 1 đến 366. `weekend()`: đúng vào thứ Bảy, Chủ nhật.
+- Có các hàm này thì `MUSICBAR_DAYTIME` được định nghĩa. Bản cũ hơn và WPF không có đồng hồ: dùng `#ifdef` để chọn
+  một giờ đẹp thay thế, skin vẫn chạy được ở đó.
+
+```hlsl
+float hourNow()
+{
+#ifdef MUSICBAR_DAYTIME
+    return daytime();
+#else
+    return 16.5;   // bản cũ: giờ đẹp nhất của cảnh
+#endif
+}
+```
+
+Hoàng hôn thật kéo dài cả tiếng: chuyển màu êm theo từng phút, đừng nhảy cảnh. Chuyển động của skin vẫn theo `time`,
+đồng hồ chỉ đổi ánh sáng và màu.
 
 ## Layer: Lottie, SVG, ảnh
 

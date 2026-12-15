@@ -1082,7 +1082,9 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
 
         CheckTheme();
         CheckClearing();
-        bool idle = _s.HideWhenIdle && _noSessionSince != DateTime.MinValue
+        // A decoration skin is the one look made for no music: "hide when no music is playing" leaves it on.
+        // Full-screen hiding below is separate and still hides it (a game or film covers the whole bar).
+        bool idle = _s.HideWhenIdle && !_layer.Decor && _noSessionSince != DateTime.MinValue
                     && (DateTime.Now - _noSessionSince).TotalSeconds > 2;
         bool fullscreen = TaskbarCovered();
         // A skin drawing above the taskbar steps back onto it while anything but the desktop is in its way; and a
@@ -1228,13 +1230,17 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     {
         // A skin moves whatever style was left under it (with Classic there it got 4 frames a second, upstream 2.0.4).
         bool animated = _layer.Skinned || _s.SeekStyle != SeekStyle.Classic;
-        bool moving = _media.IsPlaying && (animated || _s.LyricsExpanded);
+        // A decoration moves with no music at all, so it keeps the moving pace whenever it is on screen.
+        bool decor = _layerShown && _layer.Decor;
+        bool musicMoving = _media.IsPlaying && (animated || _s.LyricsExpanded);
+        bool moving = musicMoving || decor;
         // Paused, an animated style drifts slowly in place: half the frame rate is smooth enough.
         bool drifting = !_media.IsPlaying && _media.HasSession && _layerShown && _s.SeekIdleMotion && animated;
         // Bars jumping with the beat stutter at the timer's pace, which also drifts against the display's.
         // That costs about twice the CPU, so a laptop on its battery keeps the timer's 30 fps.
         bool beatDriven = SeekRenderer.WantsEveryFrame(_s.SeekStyle) || _layer.Skinned;
-        bool everyFrame = _rendering && moving && _layerShown && beatDriven && _s.AudioReactive && !SystemSense.OnBattery;
+        // A decoration with nothing playing stays on the timer (about 32 fps): every display frame would cost a core.
+        bool everyFrame = _rendering && musicMoving && _layerShown && beatDriven && _s.AudioReactive && !SystemSense.OnBattery;
         if (everyFrame != _everyFrame)
         {
             _everyFrame = everyFrame;

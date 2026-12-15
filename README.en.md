@@ -70,6 +70,8 @@ the next, fading out at the edges of icons.
 and 10 **RGB LED strip** effects, like a gaming LED strip under the screen. Each style remembers
 its own palette, and you can make your own skin (below). In Settings they sit in 4 tabs:
 Progress bar, Visualizer, RGB LED strip, Skin; hovering over a box describes it below.
+- **Or a decoration skin:** it stays pretty with no music playing and stays put when you stop it. Skins know
+  the real time, so morning, noon, evening and night follow your PC's clock. Get them in the gallery's Skin tab.
 - **The taskbar wherever it is:** bottom, top, or vertical on the left / right. On a vertical
 taskbar the progress bar runs bottom to top, the cover and the ⏮ ⏯ ⏭ buttons stack, the lyrics
 show one word per line, and the song card and Control Center open to the side.
@@ -200,6 +202,10 @@ progress bar itself (a character flying along with the song; needs Direct3D 11).
 gives you 4 skins (Liquid Chrome, Comet, Plasma, Synthwave); **Import skin…** adds one of yours.
 Don't know how to write a shader? Paste the [skin guide](docs/skins.md) into ChatGPT / Claude / Gemini
 with a description of what you want: it has a ready-made prompt to paste.
+
+The `//! kind` line at the top of the file puts a skin in its tab: `progress`, `visualizer`, `led` (the
+LED strip) or `skin`, a decoration that runs with no music too. Add `//! daytime` and the skin can read the
+PC's time of day (`daytime()`), to turn day into night with the real clock.
 
 **Skin renderer** (Settings → General): **Auto** by default — skins that fit pixel shader 3.0 are
 drawn with WPF effects as before (lightest), skins too big for that switch to **Direct3D 11** on their

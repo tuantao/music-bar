@@ -15,7 +15,7 @@ using MapFlags = Vortice.Direct3D11.MapFlags;
 namespace MusicBar.Views;
 
 /// <summary>What a skin is told for one frame, laid out register by register as WPF fills them (see SkinLibrary.Prelude11).</summary>
-[StructLayout(LayoutKind.Explicit, Size = 240)]
+[StructLayout(LayoutKind.Explicit, Size = 256)]
 public struct SkinInputs
 {
     /// <summary>The 2.0 engine's inputs (c12): x the seconds since the last frame, y the pass (0 the state pass, 1 the
@@ -37,8 +37,12 @@ public struct SkinInputs
     [FieldOffset(160)] public Vector2 Span;
     /// <summary>Where the bar is in the part drawn (x start, y height, as shares of it) and the headroom shown (z).</summary>
     [FieldOffset(176)] public Vector4 Bar;
-    /// <summary>The style-intensity slider (c14), 0.05 to 1: skins that read it glow as strong as the user set.</summary>
-    [FieldOffset(224)] public float Intensity;
+    /// <summary>The local clock (c14, upstream 2.0.4, for skins with "//! daytime"): x the hour of the day (0 to 24,
+    /// with its fraction), y the day of the year (1 to 366), z 1 on a weekend, w unused.</summary>
+    [FieldOffset(224)] public Vector4 Clock;
+    /// <summary>The style-intensity slider (c15; c14 before the clock arrived), 0.05 to 1: skins that read it glow as
+    /// strong as the user set.</summary>
+    [FieldOffset(240)] public float Intensity;
 
     /// <summary>A color as WPF hands it to a shader: its sRGB channels from 0 to 1, as they are (measured).</summary>
     public static Vector4 From(Color c) => new(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f);
