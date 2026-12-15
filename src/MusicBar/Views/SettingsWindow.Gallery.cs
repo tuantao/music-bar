@@ -43,6 +43,11 @@ public partial class SettingsWindow
     // time it comes near: a page of 30 live skins, all compiled at once, froze weaker PCs (#17).
     readonly HashSet<Border> _nearTiles = [];
     readonly Dictionary<Border, Func<Task>> _pendingPreviews = [];
+    // A skin tile's still preview picture from the catalog, shown at once under the live shader: on a
+    // cold shader cache the compile queue takes a while, and the tile used to sit black until it got
+    // there (or for good, when the skin failed to compile). Decoded once per address, kept for the
+    // window's life; the bytes themselves are already disk-cached by Community.ImageAsync.
+    readonly Dictionary<string, Task<BitmapImage?>> _previewImages = [];
     bool _nearStale = true;
 
     // ------------------------------------------------------------------ browsing
@@ -130,6 +135,7 @@ public partial class SettingsWindow
         if (colors.Length == 3) engine.SetColors(colors[0], colors[1], animate: false, colors[2]);
         else engine.SetColors(_songA, _songB, animate: false);
         SkinView? shader = null;
+        Image? stillImage = null;
         UIElement preview = engine;
         if (item.IsSkin)
         {
@@ -138,9 +144,12 @@ public partial class SettingsWindow
             engine.Visibility = Visibility.Hidden;
             shader = new SkinView();
             var stage = new Grid();
+            var still = stillImage = new Image { Stretch = Stretch.UniformToFill };
+            stage.Children.Add(still);
             stage.Children.Add(engine);
             stage.Children.Add(shader);
             preview = stage;
+            _ = LoadPreviewImageAsync(item, still, ct);
         }
         else
         {
@@ -149,7 +158,7 @@ public partial class SettingsWindow
 
         var get = new Button { Padding = new Thickness(12, 3, 12, 3), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         var tile = GalleryCard(preview, item.Name, $"{Loc.T("Set_Gal_By")} {item.Author} · {Loc.T("Set_Gal_Downloads", item.Downloads)}", get);
-        if (shader is { } view) _pendingPreviews[tile] = () => PreviewSkinAsync(item, view, ct);
+        if (shader is { } view) _pendingPreviews[tile] = () => PreviewSkinAsync(item, view, stillImage, ct);
         var entry = new GalleryTile(item, tile, engine, shader, get);
         PaintGet(entry);
         get.Click += async (_, e) =>
@@ -165,17 +174,68 @@ public partial class SettingsWindow
         return tile;
     }
 
-    /// <summary>A skin's preview: its code fetched and compiled off the UI thread, then running in the tile.</summary>
-    async Task PreviewSkinAsync(GalleryItem item, SkinView shader, CancellationToken ct)
+    /// <summary>A skin's preview: its code fetched and compiled off the UI thread, then running in the tile.
+    /// The still picture under it fades away once the shader is on; when the shader never comes (offline,
+    /// doesn't compile) the picture stays, so the tile is never just black.</summary>
+    async Task PreviewSkinAsync(GalleryItem item, SkinView shader, Image? still, CancellationToken ct)
     {
         try
         {
             var bytecode = await Hub.PreviewShaderAsync(item, ct);
             if (bytecode != null && !ct.IsCancellationRequested)
+            {
                 shader.SetSkin(new SkinInfo("gallery:" + item.Slug, item.Name, item.Author, item.Description, SkinLibrary.ParseKind(item.Category), bytecode, null));
+                if (still != null)
+                {
+                    var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
+                    fade.Completed += (_, _) => still.Visibility = Visibility.Collapsed;
+                    still.BeginAnimation(OpacityProperty, fade);
+                }
+            }
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or OperationCanceledException or InvalidDataException or DecoderFallbackException or IOException)
         {
+        }
+    }
+
+    /// <summary>The catalog's still preview picture for a skin tile, fetched and decoded off the UI thread.
+    /// No picture (or it can't be fetched or decoded) leaves the tile as it was.</summary>
+    async Task LoadPreviewImageAsync(GalleryItem item, Image still, CancellationToken ct)
+    {
+        if (item.PreviewUrl is not { Length: > 0 } url) return;
+        try
+        {
+            if (!_previewImages.TryGetValue(url, out var loading))
+                _previewImages[url] = loading = FetchPreviewImageAsync(url);
+            if (await loading is { } image && !ct.IsCancellationRequested) still.Source = image;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    async Task<BitmapImage?> FetchPreviewImageAsync(string url)
+    {
+        // No cancellation token: the picture is shared by every tile of this item and kept in
+        // _previewImages, so one page change shouldn't kill a fetch the next page still wants.
+        if (await Hub.ImageAsync(url, CancellationToken.None) is not { } bytes) return null;
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 640;
+                image.StreamSource = new MemoryStream(bytes);
+                image.EndInit();
+                image.Freeze();
+                return image;
+            });
+        }
+        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or InvalidOperationException)
+        {
+            return null;
         }
     }
 
