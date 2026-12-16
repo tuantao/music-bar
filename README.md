@@ -6,16 +6,23 @@ Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
 > **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến chạy trên trang tĩnh của repo này.
 
-**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
-hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
+**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-Setup.exe)
+hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-portable.zip)
 (Windows 10 2004 trở lên hoặc Windows 11, 64-bit, không cần cài .NET).
 
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
 đặt và phần hỏi đáp.
 
-**Giao diện:** 10 skin mẫu có sẵn trong app, thêm 134 skin và preset trong mục Kho trực tuyến của Cài đặt, bấm là cài; kho cũng xem được tại [trang kho skin](https://tuantao.github.io/music-bar/).
+**Giao diện:** 10 skin mẫu có sẵn trong app, thêm 138 skin và preset trong mục Kho trực tuyến của Cài đặt, bấm là cài; kho cũng xem được tại [trang kho skin](https://tuantao.github.io/music-bar/).
 
 **Có gì mới**
+
+**2.1.0** · 15/12/2026
+- [x] Skin trang trí chạy cả khi không có nhạc, tắt nhạc vẫn hiện như tranh sống trên taskbar; toàn màn hình vẫn tự ẩn
+- [x] Skin vào đúng tab theo loại (tiến trình, nhảy theo nhạc, LED, trang trí), kho có 4 skin trang trí mới, tổng 138 skin và preset
+- [x] Skin trang trí đổi cảnh theo giờ thật của máy: sáng, trưa, hoàng hôn, tối lên đèn
+- [x] Kho trực tuyến hết ô đen trong lúc chờ hiệu ứng sống tải
+- [x] Sửa lỗi skin trên kiểu Classic đứng hình khi tạm dừng nhạc
 
 **2.0.5** · 04/12/2026
 - [x] Kho trực tuyến ngay trong app: 134 skin và preset kèm ảnh xem trước, bấm là cài; app giữ 10 skin mẫu sẵn cho nhẹ

@@ -6,13 +6,20 @@ The taskbar has sat still for thirty years. Let it sing.
 
 > **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, and the online gallery runs on this repo's static site.
 
-**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-Setup.exe)
-or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.0.5-portable.zip)
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
-**Skins:** 10 sample skins are built into the app, with 134 more skins and presets in Settings' Online gallery, one click to install; the gallery is also on the [web](https://tuantao.github.io/music-bar/).
+**Skins:** 10 sample skins are built into the app, with 138 more skins and presets in Settings' Online gallery, one click to install; the gallery is also on the [web](https://tuantao.github.io/music-bar/).
 
 **What's new**
+
+**2.1.0** · 15 Dec 2026
+- [x] Decor skins run with no music playing, staying on the taskbar like a living picture; still hidden in full screen
+- [x] Skins filed into tabs by kind (progress, visualizer, LED, decor); 4 new decor skins in the gallery, 138 skins and presets in total
+- [x] Decor skins follow your real clock: morning, midday, dusk, lights on at night
+- [x] No more black tiles in the online gallery while live previews load
+- [x] Fixed a skin over Classic freezing when music is paused
 
 **2.0.5** · 4 Dec 2026
 - [x] Online gallery in the app: 134 skins and presets with previews, one click to install; 10 sample skins stay built in to keep it light
