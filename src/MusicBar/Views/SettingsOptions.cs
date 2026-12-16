@@ -89,6 +89,7 @@ public static class SettingsOptions
 
     public static IReadOnlyList<FaceStyleOption> FaceStyles { get; } =
     [
+        new(Face.FaceStyle.TaoF, "Face_TaoF", "Face_TaoF_Desc"),
         new(Face.FaceStyle.Classic, "Face_Classic", "Face_Classic_Desc"),
         new(Face.FaceStyle.ClassicGirl, "Face_ClassicGirl", "Face_ClassicGirl_Desc"),
         new(Face.FaceStyle.AnimeGirl, "Face_AnimeGirl", "Face_AnimeGirl_Desc"),

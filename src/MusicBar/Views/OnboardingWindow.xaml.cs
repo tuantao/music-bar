@@ -345,7 +345,7 @@ public partial class OnboardingWindow : Window
     {
         var grid = new UniformGrid { Columns = 4, Margin = new Thickness(0, 4, -10, 0) };
         int seed = 3;
-        foreach (var style in new[] { FaceStyle.Classic, FaceStyle.Robot, FaceStyle.Cat, FaceStyle.AnimeGirl })
+        foreach (var style in new[] { FaceStyle.TaoF, FaceStyle.Robot, FaceStyle.Cat, FaceStyle.AnimeGirl })
         {
             var face = new FaceView(seed += 7) { Look = style, Accent = _a, Touchable = false, IsHitTestVisible = false, Height = 92 };
             face.Brain.Demo = true;
