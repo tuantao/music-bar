@@ -150,6 +150,8 @@ public static partial class Strings
         d.Add("Opt_Face_Start", ("At the start of the taskbar (left, or top)", "Đầu taskbar (trái, hoặc trên)"));
         d.Add("Opt_Face_BeforeIcons", ("Just before the app icons", "Ngay trước các icon"));
         d.Add("Opt_Face_AfterIcons", ("Just after the app icons", "Ngay sau các icon"));
+        d.Add("Face_TaoF", ("TaoF", "TaoF"));
+        d.Add("Face_TaoF_Desc", ("Antenna, cyan eyes, an equalizer mouth", "Ăng-ten, mắt xanh, miệng cột nhạc"));
         d.Add("Face_Classic", ("Classic", "Cổ điển"));
         d.Add("Face_Classic_Desc", ("The face from the promo film", "Gương mặt trong video giới thiệu"));
         d.Add("Face_ClassicGirl", ("Classic girl", "Cổ điển nữ"));
