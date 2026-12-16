@@ -679,6 +679,11 @@ public static class FaceProps
         fits[(int)FaceStyle.Derp] = new Fit((50, 10.5, 1.05, 1, 10), false, (50, 10.5, 7, 1, 13, 10, false), (29, 10, 1.2, 0, true),
             new EyesFit(new Point(49.25, 29.5), 5.6, 15.3, new Size(11.6, 13.2), new Size(10.2, 10.2)),
             (new Point(12, 28), new Point(84, 32), -4, false), new Point(4, 2.5), mic);
+        // 9. TaoF: the band and antenna sit where a hat would, so hats rest over the band and
+        // the blossom tucks at its left end; glasses sit on the cyan eyes like the classic set.
+        fits[(int)FaceStyle.TaoF] = new Fit((49, 9.5, 1.04, 1, 0), false, (49, 9, 7, 1.04, 13, 0, false), (24, 8, 1.1, -8, false),
+            new EyesFit(new Point(49, 30), 0, 13, new Size(10.5, 11.5), new Size(10.5, 11.5)),
+            (new Point(15, 31), new Point(83, 31), -4, false), new Point(4, 2.5), mic);
         return fits;
     }
 
