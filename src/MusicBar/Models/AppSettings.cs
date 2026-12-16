@@ -307,7 +307,7 @@ public sealed class AppSettings : ObservableObject
     bool _faceEnabled;
     public bool FaceEnabled { get => _faceEnabled; set => Set(ref _faceEnabled, value); }
 
-    Views.Face.FaceStyle _faceStyle = Views.Face.FaceStyle.Classic;
+    Views.Face.FaceStyle _faceStyle = Views.Face.FaceStyle.TaoF;
     public Views.Face.FaceStyle FaceStyle { get => _faceStyle; set => Set(ref _faceStyle, value); }
 
     /// <summary>Moves on whenever the face's pictures change, so every face reads them again.</summary>
