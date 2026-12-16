@@ -184,7 +184,7 @@ public partial class App : Application
         // startup path: file work only, and everything already installed is already in place.
         _ = Task.Run(() =>
         {
-            SkinLibrary.RemoveRetiredSamples();
+            SkinLibrary.RemoveRetiredSamples(settings.Skin);
             SkinLibrary.InstallSamples();
             LookPresets.InstallSamples();
         });

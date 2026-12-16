@@ -522,10 +522,21 @@ public static class SkinLibrary
         ["wildfire.hlsl"] = "651d2bae84c19ab2e6efd027d3c78264b1debe4558b2fa04626f0e757794d1af"
     };
 
-    public static void RemoveRetiredSamples()
+    /// <summary>
+    /// The one-time clearing of the retired samples above. It must run once, not at every start:
+    /// the gallery serves these very files, so a copy the user downloads on purpose is identical
+    /// to the retired sample and a clearing at every start would delete it again (the bar then
+    /// falls back to the style under it, Classic for most). The skin in use is never removed,
+    /// and a note left behind says the clearing is done, so later downloads stay.
+    /// </summary>
+    public static void RemoveRetiredSamples(string? keepFile = null)
     {
+        var done = Path.Combine(AppPaths.DataDir, "Cache", "retired-samples-cleaned.txt");
+        if (File.Exists(done)) return;
+        bool complete = true;
         foreach (var (name, sha) in RetiredSamples)
         {
+            if (keepFile != null && name.Equals(Path.GetFileName(keepFile), StringComparison.OrdinalIgnoreCase)) continue;
             var file = Path.Combine(Folder, name);
             try
             {
@@ -538,8 +549,19 @@ public static class SkinLibrary
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                complete = false;
                 Log.Info($"Retired sample skin {name} not removed: {ex.Message}");
             }
+        }
+        if (!complete) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(done)!);
+            File.WriteAllText(done, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Info($"Retired samples cleared, but the note saying so could not be written: {ex.Message}");
         }
     }
 
