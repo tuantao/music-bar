@@ -30,6 +30,7 @@ public static class FacePainters
             FaceStyle.Robot => new RobotFace(),
             FaceStyle.Cat => new CatFace(),
             FaceStyle.Derp => new DerpFace(),
+            FaceStyle.TaoF => new TaoFFace(),
             _ => new ClassicFace(),
         };
     }
@@ -1583,6 +1584,75 @@ sealed class RobotFace : FaceSet
     {
         double d = Frac(behind) / 0.6;
         return d >= 1 ? 0 : (1 - d) * (1 - d);
+    }
+}
+
+
+/// <summary>
+/// The TaoF face: no head, like the classic set, but its own marks — a coral band over the top
+/// with an antenna ball that pulses with the music, cyan eyes, and a mouth of five equalizer
+/// bars in the icon's colors, bouncing with the level.
+/// </summary>
+sealed class TaoFFace : FaceSet
+{
+    static readonly Brush EyeCyan = Paints.Solid(0x8CEBFF);
+    static readonly Brush Ball = Paints.Solid(0xFF5C6E);
+    static readonly Pen Band = Paints.MakePen(Paints.Rgb(0xFF8A4C), 3.6);
+    static readonly Geometry BandArc = Parse("M13,37 A37,35 0 0 1 85,37");
+    static readonly Brush[] Bars =
+    {
+        Paints.Solid(0xFF5C6E), Paints.Solid(0xFF7A5C), Paints.Solid(0xFF8A4C),
+        Paints.Solid(0xFFA63F), Paints.Solid(0xFFC23F),
+    };
+    static readonly double[] Profile = { 6, 11, 15, 11, 6 };
+
+    public TaoFFace()
+    {
+        Left = new Eye(new Point(36, 30), 9.5, true, Oval(10.5));
+        Right = new Eye(new Point(62, 30), 9.5, false, Oval(10.5));
+        Mouth = new MouthKit(new Point(49, 56));
+        CheekLeft = new Point(26, 44);
+        CheekRight = new Point(72, 44);
+    }
+
+    protected override Brush EyeFill(in FaceFrame f) => EyeCyan;
+
+    protected override void DrawInside(DrawingContext dc, in FaceFrame f, Eye e, Mood mood) => DrawPupil(dc, f, e, mood);
+
+    protected override void DrawBehind(DrawingContext dc, in FaceFrame f)
+    {
+        dc.DrawGeometry(null, Band, BandArc);
+        dc.DrawLine(Band, new Point(49, 3), new Point(49, -5));
+        double pulse = 1 + 0.35 * Clamp01(f.Level) + 0.08 * Math.Sin(f.Time * 4);
+        dc.DrawEllipse(Ball, Rim, new Point(49, -8), 4.4 * pulse, 4.4 * pulse);
+        dc.DrawEllipse(Shine, null, new Point(47.4, -9.6), 1.3, 1.3);
+    }
+
+    protected override void DrawMouth(DrawingContext dc, in FaceFrame f)
+    {
+        if (f.Mouth is MouthShape.Teeth or MouthShape.Cat or MouthShape.Wavy)
+        {
+            Mouth.Draw(dc, f, f.Mouth, LineInk(f));
+            return;
+        }
+        double level = Clamp01(f.Level), open = Clamp01(f.Open);
+        for (int i = 0; i < Bars.Length; i++)
+        {
+            double wave = 0.75 + 0.25 * Math.Sin(f.Time * (7 + i * 1.7) + i * 2.1);
+            double h = f.Mouth switch
+            {
+                MouthShape.Flat => 4,
+                MouthShape.Frown => Profile[4 - i] * 0.55,
+                MouthShape.O => (i == 2 ? 8 + 9 * open : 4),
+                MouthShape.Open or MouthShape.Yawn => Profile[i] * (0.45 + 0.85 * open) * wave,
+                MouthShape.Grin => Profile[i] * (0.8 + 0.5 * level) * wave,
+                _ => Profile[i] * (0.4 + 0.9 * level) * wave,
+            };
+            h = Math.Max(3, h);
+            dc.DrawRoundedRectangle(Bars[i], null, new Rect(31.5 + i * 8.2, 63 - h, 5.6, h), 2.8, 2.8);
+        }
+        if (f.Mouth == MouthShape.Tongue)
+            dc.DrawEllipse(MouthKit.TongueFill, Paints.Stroke(LineInk(f), 1.6), new Point(49, 65.5), 4.6, 3.4);
     }
 }
 
