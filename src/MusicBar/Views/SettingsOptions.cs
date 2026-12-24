@@ -237,6 +237,48 @@ public static class SettingsOptions
     ];
 
     /// <summary>Dark colors for the stroke, plus white for dark text.</summary>
+    public static IReadOnlyList<Option> ChatPalettes { get; } =
+    [
+        new(ChatPalette.Coral, "Opt_Chat_Coral"),
+        new(ChatPalette.Ocean, "Opt_Chat_Ocean"),
+        new(ChatPalette.Mint, "Opt_Chat_Mint"),
+        new(ChatPalette.Sunset, "Opt_Chat_Sunset"),
+        new(ChatPalette.Light, "Opt_Chat_Light"),
+        new(ChatPalette.Cover, "Opt_Chat_Cover"),
+        new(ChatPalette.Custom, "Opt_Chat_Custom"),
+    ];
+
+    /// <summary>Colours to start from for your chat messages, the singer's, and the karaoke's fill.</summary>
+    public static IReadOnlyList<string> ChatMineSwatches { get; } = ["#FF6B6B", "#0A7CFF", "#8E3DFF", "#10B981", "#FF9F0A", "#FF4D8D", "#2C2C2E"];
+
+    public static IReadOnlyList<string> ChatTheirsSwatches { get; } = ["#303238", "#1C1C1E", "#3A2F3F", "#1B2440", "#E9E9EB", "#F2F2F5"];
+
+    public static IReadOnlyList<string> KaraokeSwatches { get; } = ["#3D8BFF", "#FF4D8D", "#FFD23F", "#2ED47A", "#FF6B2C", "#B04DFF"];
+
+    public static IReadOnlyList<Option> FlapColors { get; } =
+    [
+        new(FlapColor.Amber, "Opt_Flap_Amber"),
+        new(FlapColor.Green, "Opt_Flap_Green"),
+        new(FlapColor.White, "Opt_Flap_White"),
+    ];
+
+    public static IReadOnlyList<Option> NeonColors { get; } =
+    [
+        new(NeonColor.Auto, "Opt_Neon_Auto"),
+        new(NeonColor.Pink, "Opt_Neon_Pink"),
+        new(NeonColor.Blue, "Opt_Neon_Blue"),
+        new(NeonColor.Amber, "Opt_Neon_Amber"),
+        new(NeonColor.Red, "Opt_Neon_Red"),
+        new(NeonColor.Violet, "Opt_Neon_Violet"),
+    ];
+
+    public static IReadOnlyList<Option> LedSignColorSets { get; } =
+    [
+        new(LedSignColors.RedAmber, "Opt_Led_RedAmber"),
+        new(LedSignColors.Green, "Opt_Led_Green"),
+        new(LedSignColors.BlueWhite, "Opt_Led_BlueWhite"),
+    ];
+
     public static IReadOnlyList<string> StrokeSwatches { get; } =
     [
         "#000000", "#14141C", "#1B2440", "#2B1B3D", "#3D0C11", "#0B3D2E", "#FFFFFF",

@@ -12,6 +12,7 @@
 
     <Window.Resources>
         <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <v:EnumVisibilityConverter x:Key="IsChosen" />
         <SolidColorBrush x:Key="Accent" Color="{DynamicResource {x:Static SystemColors.AccentColorLight2Key}}" />
 
         <Style TargetType="v:SettingCard">
@@ -164,6 +165,13 @@
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="2,18,0,8" />
+        </Style>
+
+        <Style x:Key="SubGroup" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="4,10,0,6" />
         </Style>
 
         <Style x:Key="Value" TargetType="TextBlock">
@@ -802,72 +810,261 @@
                     <TextBlock Text="{l:Tr Set_Page_Lyrics}" Style="{StaticResource PageTitle}" />
                     <TextBlock Text="{l:Tr Set_Lyr_Subtitle}" Style="{StaticResource PageSubtitle}" />
 
-                    <TextBlock Text="{l:Tr Set_Lyr_GroupPlace}" Style="{StaticResource Group}" />
+                    <!-- The styles: a frame where the chosen one (or the one under the pointer) plays a short demo song over a
+                         made-up desktop and taskbar, a live tile for each, and what the one in the frame is (SettingsWindow.Lyrics.cs). -->
+                    <TextBlock Text="{l:Tr Set_Lyr_GroupStyle}" Style="{StaticResource Group}" />
+                    <TextBlock Text="{l:Tr Set_LyrStyle_Hint}" FontSize="12" Opacity="0.6" Margin="2,-2,0,10" TextWrapping="Wrap" />
+                    <Border x:Name="LyricStage" CornerRadius="10" BorderThickness="1" BorderBrush="#1AFFFFFF" Background="#0B0B0F" Margin="0,0,0,10" />
+                    <UniformGrid x:Name="LyricStyleGrid" Columns="3" Margin="0,0,-8,0" />
+                    <!-- Nine styles a page at most (3 x 3); the arrows show only when there are more. -->
+                    <StackPanel x:Name="LyricStylePager" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed">
+                        <Button x:Name="LyricPagePrev" Tag="-1" Content="&#xE76B;" FontFamily="{StaticResource Icons}" FontSize="11" Padding="11,6"
+                                Click="LyricPage_Click" AutomationProperties.Name="{l:Tr Set_LyrStyle_PagePrev}" />
+                        <TextBlock x:Name="LyricPageText" FontSize="12" Opacity="0.7" VerticalAlignment="Center" Margin="14,0" />
+                        <Button x:Name="LyricPageNext" Tag="1" Content="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="11" Padding="11,6"
+                                Click="LyricPage_Click" AutomationProperties.Name="{l:Tr Set_LyrStyle_PageNext}" />
+                    </StackPanel>
+                    <Border CornerRadius="8" Padding="12,8" Margin="0,0,0,8" Background="#0AFFFFFF">
+                        <TextBlock x:Name="LyricStyleDetail" FontSize="12" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- The chosen style's own options; the taskbar line's for "On the taskbar" (SettingsWindow.Lyrics.cs names the title). -->
+                    <TextBlock x:Name="LyricOptionsTitle" Style="{StaticResource Group}" />
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Off}">
+                        <TextBlock Text="{l:Tr Set_Lyr_SubPlace}" Style="{StaticResource SubGroup}" />
+                        <v:SettingCard Glyph="&#xE8A1;" Header="{l:Tr Set_LyricsPlacement}"
+                                       Description="{l:Tr Set_LyricsPlacement_Desc}">
+                            <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      ItemsSource="{x:Static v:SettingsOptions.LyricsPlacements}" SelectedValue="{Binding LyricsPlacement}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_WidgetMaxWidth}" Description="{l:Tr Set_WidgetMaxWidth_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="240" Maximum="1200" TickFrequency="20" IsSnapToTickEnabled="True"
+                                        Value="{Binding WidgetMaxWidth}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding WidgetMaxWidth, StringFormat={}{0:0} px}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE8E3;" Header="{l:Tr Set_LyricsAlign}">
+                            <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{x:Static v:SettingsOptions.Alignments}"
+                                      SelectedValue="{Binding LyricsAlign}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                        </v:SettingCard>
+                        <TextBlock Text="{l:Tr Set_Lyr_GroupEffects}" Style="{StaticResource SubGroup}" />
+                        <v:SettingCard Glyph="&#xE945;" Header="{l:Tr Set_LyricEffect}">
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{x:Static v:SettingsOptions.LyricEffects}"
+                                          SelectedValue="{Binding LyricEffect}"
+                                          AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <Button Content="{l:Tr Set_Preview}" Margin="8,0,0,0" Padding="14,5" Click="PreviewEffect_Click" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xEC4A;" Header="{l:Tr Set_AnimSpeed}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0.5" Maximum="2" SmallChange="0.1" LargeChange="0.25"
+                                        Value="{Binding AnimationSpeed}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding AnimationSpeed, StringFormat={}{0:0.0}×}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE7E6;" Header="{l:Tr Set_Karaoke}"
+                                       Description="{l:Tr Set_Karaoke_Desc}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Karaoke}" />
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE8FD;" Header="{l:Tr Set_NextLine}" Description="{l:Tr Set_NextLine_Desc}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowNextLine}" />
+                        </v:SettingCard>
+                        <TextBlock Text="{l:Tr Set_Lyr_GroupText}" Style="{StaticResource SubGroup}" />
+                        <v:SettingCard Glyph="&#xE8E9;" Header="{l:Tr Set_LyricScale}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0.6" Maximum="2" SmallChange="0.05" LargeChange="0.1"
+                                        Value="{Binding LyricScale}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricScale, StringFormat={}{0:P0}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_LyricColor}"
+                                       Description="{l:Tr Set_LyricColor_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{x:Static v:SettingsOptions.LyricSwatches}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}"
+                                                    Click="LyricSwatch_Click" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
+                                         Text="{Binding LyricColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
+                                         AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE793;" Header="{l:Tr Set_LyricOpacity}" Description="{l:Tr Set_LyricOpacity_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0.2" Maximum="1" SmallChange="0.02" LargeChange="0.1"
+                                        Value="{Binding LyricOpacity}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricOpacity, StringFormat={}{0:P0}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE8E5;" Header="{l:Tr Set_Stroke}"
+                                       Description="{l:Tr Set_Stroke_Desc}">
+                            <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricStroke}" />
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_StrokeColor}" IsEnabled="{Binding LyricStroke}">
+                            <StackPanel Orientation="Horizontal">
+                                <ItemsControl ItemsSource="{x:Static v:SettingsOptions.StrokeSwatches}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}"
+                                                    Click="StrokeSwatch_Click" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
+                                         Text="{Binding LyricStrokeColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
+                                         AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE793;" Header="{l:Tr Set_StrokeOpacity}" IsEnabled="{Binding LyricStroke}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1"
+                                        Value="{Binding LyricStrokeOpacity}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricStrokeOpacity, StringFormat={}{0:P0}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_StrokeRadius}" IsEnabled="{Binding LyricStroke}"
+                                       Description="{l:Tr Set_StrokeRadius_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="1" Maximum="24" SmallChange="1" LargeChange="2"
+                                        IsSnapToTickEnabled="True" TickFrequency="1"
+                                        Value="{Binding LyricStrokeRadius}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricStrokeRadius, StringFormat={}{0:0} px}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                    </StackPanel>
+                    <v:SettingCard Glyph="&#xE737;" Header="{l:Tr Set_LyricsAboveOverWindows}" Description="{l:Tr Set_LyricsAboveOverWindows_Desc}"
+                                   Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=!Off}">
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsAboveOverWindows}"
+                                  AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                    </v:SettingCard>
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Chat}">
+                            <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_ChatPalette}" Description="{l:Tr Set_ChatPalette_Desc}">
+                                <ComboBox MinWidth="220" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                          ItemsSource="{x:Static v:SettingsOptions.ChatPalettes}" SelectedValue="{Binding LyricsChatPalette}"
+                                          AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            </v:SettingCard>
+                            <v:SettingCard Glyph="&#xE8BD;" Header="{l:Tr Set_ChatMine}"
+                                           Visibility="{Binding LyricsChatPalette, Converter={StaticResource IsChosen}, ConverterParameter=Custom}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ItemsControl ItemsSource="{x:Static v:SettingsOptions.ChatMineSwatches}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}" Click="ChatMineSwatch_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             Text="{Binding LyricsChatMineColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
+                                             AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                </StackPanel>
+                            </v:SettingCard>
+                            <v:SettingCard Glyph="&#xE8BD;" Header="{l:Tr Set_ChatTheirs}"
+                                           Visibility="{Binding LyricsChatPalette, Converter={StaticResource IsChosen}, ConverterParameter=Custom}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ItemsControl ItemsSource="{x:Static v:SettingsOptions.ChatTheirsSwatches}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}" Click="ChatTheirsSwatch_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             Text="{Binding LyricsChatTheirsColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
+                                             AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                </StackPanel>
+                            </v:SettingCard>
+                        </StackPanel>
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Karaoke}">
+                            <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_KaraokeFill}" Description="{l:Tr Set_KaraokeFill_Desc}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ItemsControl ItemsSource="{x:Static v:SettingsOptions.KaraokeSwatches}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}" Click="KaraokeFillSwatch_Click" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
+                                             Text="{Binding LyricsKaraokeFill, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
+                                             AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                </StackPanel>
+                            </v:SettingCard>
+                            <v:SettingCard Glyph="&#xE8A5;" Header="{l:Tr Set_KaraokeTitle}" Description="{l:Tr Set_KaraokeTitle_Desc}">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsKaraokeTitle}"
+                                          AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            </v:SettingCard>
+                            <v:SettingCard Glyph="&#xE916;" Header="{l:Tr Set_KaraokeCountdown}" Description="{l:Tr Set_KaraokeCountdown_Desc}">
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsKaraokeCountdown}"
+                                          AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            </v:SettingCard>
+                        </StackPanel>
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Flap}">
+                        <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_FlapColor}" Description="{l:Tr Set_FlapColor_Desc}">
+                            <ComboBox MinWidth="220" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      ItemsSource="{x:Static v:SettingsOptions.FlapColors}" SelectedValue="{Binding LyricsFlapColor}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                        </v:SettingCard>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Neon}">
+                        <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_NeonColor}" Description="{l:Tr Set_NeonColor_Desc}">
+                            <ComboBox MinWidth="220" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      ItemsSource="{x:Static v:SettingsOptions.NeonColors}" SelectedValue="{Binding LyricsNeonColor}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                        </v:SettingCard>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=LedSign}">
+                        <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_LedSignColors}" Description="{l:Tr Set_LedSignColors_Desc}">
+                            <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      ItemsSource="{x:Static v:SettingsOptions.LedSignColorSets}" SelectedValue="{Binding LyricsLedSignColors}"
+                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                        </v:SettingCard>
+                    </StackPanel>
+
+                    <!-- What every style shares. -->
+                    <TextBlock Text="{l:Tr Set_Lyr_GroupGeneral}" Style="{StaticResource Group}" />
                     <v:SettingCard Glyph="&#xE8FD;" Header="{l:Tr Set_LyricsExpanded}"
                                    Description="{l:Tr Set_LyricsExpanded_Desc}">
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsExpanded}" />
                     </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8A1;" Header="{l:Tr Set_LyricsPlacement}"
-                                   Description="{l:Tr Set_LyricsPlacement_Desc}">
-                        <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  ItemsSource="{x:Static v:SettingsOptions.LyricsPlacements}" SelectedValue="{Binding LyricsPlacement}"
-                                  AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_WidgetMaxWidth}" Description="{l:Tr Set_WidgetMaxWidth_Desc}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="240" Maximum="1200" TickFrequency="20" IsSnapToTickEnabled="True"
-                                    Value="{Binding WidgetMaxWidth}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding WidgetMaxWidth, StringFormat={}{0:0} px}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8E3;" Header="{l:Tr Set_LyricsAlign}">
-                        <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{x:Static v:SettingsOptions.Alignments}"
-                                  SelectedValue="{Binding LyricsAlign}"
-                                  AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                    </v:SettingCard>
-
-                    <TextBlock Text="{l:Tr Set_Lyr_GroupEffects}" Style="{StaticResource Group}" />
-                    <v:SettingCard Glyph="&#xE945;" Header="{l:Tr Set_LyricEffect}">
-                        <StackPanel Orientation="Horizontal">
-                            <ComboBox MinWidth="260" DisplayMemberPath="Label" SelectedValuePath="Value" ItemsSource="{x:Static v:SettingsOptions.LyricEffects}"
-                                      SelectedValue="{Binding LyricEffect}"
-                                      AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <Button Content="{l:Tr Set_Preview}" Margin="8,0,0,0" Padding="14,5" Click="PreviewEffect_Click" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xEC4A;" Header="{l:Tr Set_AnimSpeed}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="0.5" Maximum="2" SmallChange="0.1" LargeChange="0.25"
-                                    Value="{Binding AnimationSpeed}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding AnimationSpeed, StringFormat={}{0:0.0}×}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE7E6;" Header="{l:Tr Set_Karaoke}"
-                                   Description="{l:Tr Set_Karaoke_Desc}">
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Karaoke}" />
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8FD;" Header="{l:Tr Set_NextLine}" Description="{l:Tr Set_NextLine_Desc}">
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding ShowNextLine}" />
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE916;" Header="{l:Tr Set_Offset}"
-                                   Description="{l:Tr Set_Offset_Desc}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="-3000" Maximum="3000" TickFrequency="100" IsSnapToTickEnabled="True"
-                                    Value="{Binding LyricsDelayMs}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsDelayMs, StringFormat={}{0:+0;-0;0} ms}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8C1;" Header="{l:Tr Set_Romanization}" Description="{l:Tr Set_Romanization_Desc}">
-                        <ComboBox MinWidth="200" DisplayMemberPath="Label" SelectedValuePath="Value"
-                                  ItemsSource="{x:Static v:SettingsOptions.Romanizations}" SelectedValue="{Binding Romanization}"
-                                  AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8BC;" Header="{l:Tr Set_LyricsPanel}" Description="{l:Tr Set_LyricsPanel_Desc}" />
-
-                    <TextBlock Text="{l:Tr Set_Lyr_GroupText}" Style="{StaticResource Group}" />
                     <v:SettingCard Glyph="&#xE8D2;" Header="{l:Tr Set_Font}"
                                    Description="{l:Tr Set_Font_Desc}">
                         <ComboBox x:Name="FontCombo" MinWidth="260" SelectedItem="{Binding FontFamily}" MaxDropDownHeight="420"
@@ -888,85 +1085,21 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8E9;" Header="{l:Tr Set_LyricScale}">
+                    <v:SettingCard Glyph="&#xE916;" Header="{l:Tr Set_Offset}"
+                                   Description="{l:Tr Set_Offset_Desc}">
                         <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="0.6" Maximum="2" SmallChange="0.05" LargeChange="0.1"
-                                    Value="{Binding LyricScale}" VerticalAlignment="Center"
+                            <Slider Width="220" Minimum="-3000" Maximum="3000" TickFrequency="100" IsSnapToTickEnabled="True"
+                                    Value="{Binding LyricsDelayMs}" VerticalAlignment="Center"
                                     AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricScale, StringFormat={}{0:P0}}" />
+                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsDelayMs, StringFormat={}{0:+0;-0;0} ms}" />
                         </StackPanel>
                     </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_LyricColor}"
-                                   Description="{l:Tr Set_LyricColor_Desc}">
-                        <StackPanel Orientation="Horizontal">
-                            <ItemsControl ItemsSource="{x:Static v:SettingsOptions.LyricSwatches}" VerticalAlignment="Center">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}"
-                                                Click="LyricSwatch_Click" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
-                                     Text="{Binding LyricColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
-                                     AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                        </StackPanel>
+                    <v:SettingCard Glyph="&#xE8C1;" Header="{l:Tr Set_Romanization}" Description="{l:Tr Set_Romanization_Desc}">
+                        <ComboBox MinWidth="200" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  ItemsSource="{x:Static v:SettingsOptions.Romanizations}" SelectedValue="{Binding Romanization}"
+                                  AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
                     </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE793;" Header="{l:Tr Set_LyricOpacity}" Description="{l:Tr Set_LyricOpacity_Desc}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="0.2" Maximum="1" SmallChange="0.02" LargeChange="0.1"
-                                    Value="{Binding LyricOpacity}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricOpacity, StringFormat={}{0:P0}}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE8E5;" Header="{l:Tr Set_Stroke}"
-                                   Description="{l:Tr Set_Stroke_Desc}">
-                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricStroke}" />
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_StrokeColor}" IsEnabled="{Binding LyricStroke}">
-                        <StackPanel Orientation="Horizontal">
-                            <ItemsControl ItemsSource="{x:Static v:SettingsOptions.StrokeSwatches}" VerticalAlignment="Center">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource Swatch}" Background="{Binding}" Tag="{Binding}"
-                                                Click="StrokeSwatch_Click" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBox Width="92" Margin="6,0,0,0" VerticalAlignment="Center"
-                                     Text="{Binding LyricStrokeColor, UpdateSourceTrigger=LostFocus}" KeyDown="ColorBox_KeyDown"
-                                     AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE793;" Header="{l:Tr Set_StrokeOpacity}" IsEnabled="{Binding LyricStroke}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="0" Maximum="1" SmallChange="0.02" LargeChange="0.1"
-                                    Value="{Binding LyricStrokeOpacity}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricStrokeOpacity, StringFormat={}{0:P0}}" />
-                        </StackPanel>
-                    </v:SettingCard>
-                    <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_StrokeRadius}" IsEnabled="{Binding LyricStroke}"
-                                   Description="{l:Tr Set_StrokeRadius_Desc}">
-                        <StackPanel Orientation="Horizontal">
-                            <Slider Width="220" Minimum="1" Maximum="24" SmallChange="1" LargeChange="2"
-                                    IsSnapToTickEnabled="True" TickFrequency="1"
-                                    Value="{Binding LyricStrokeRadius}" VerticalAlignment="Center"
-                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricStrokeRadius, StringFormat={}{0:0} px}" />
-                        </StackPanel>
-                    </v:SettingCard>
+                    <v:SettingCard Glyph="&#xE8BC;" Header="{l:Tr Set_LyricsPanel}" Description="{l:Tr Set_LyricsPanel_Desc}" />
 
                     <TextBlock Text="{l:Tr Set_Lyr_GroupSource}" Style="{StaticResource Group}" />
                     <v:SettingCard Glyph="&#xE8D6;" Header="{l:Tr Set_LyricsEnabled}" Description="{l:Tr Set_LyricsEnabled_Desc}">

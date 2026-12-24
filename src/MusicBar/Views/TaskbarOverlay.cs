@@ -41,6 +41,21 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     bool _headroomClear = true;
     Native.RECT _headroomArea;
     SkinInfo? _headroomFor;
+    // The lyrics above the taskbar (AppSettings.LyricsAbove: a chat, karaoke...), in a strip of their own. Something it
+    // may not cover hides it at once; the lyrics come back onto the taskbar only once that has lasted (AboveFallback),
+    // so a passing menu or the Start menu doesn't make the player fold and unfold. Every way of showing them gets the
+    // song's lyrics; only the chosen one is in the strip.
+    readonly LyricsAboveWindow _aboveWin = new();
+    readonly System.Collections.Generic.Dictionary<LyricsAbove, IAboveLyrics> _aboveViews = AboveStyles.All
+        .Where(e => e.Make != null).ToDictionary(e => e.Value, e => e.Make!());
+    System.Collections.Generic.IEnumerable<IAboveLyrics> AboveViews => _aboveViews.Values;
+    Color _chatAccent;
+    bool _aboveShown;
+    bool _aboveClear = true;
+    bool _aboveFellBack;
+    long _aboveBlockedSince;
+    Native.RECT _aboveArea;
+    const long AboveFallback = 2000;
     readonly WidgetWindow _widget;
     readonly InfoPopupWindow _popup;
     readonly LyricsBandWindow _band;
@@ -345,7 +360,10 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         new WindowInteropHelper(_popup).EnsureHandle();
         new WindowInteropHelper(_band).EnsureHandle();
         new WindowInteropHelper(_face).EnsureHandle();
+        new WindowInteropHelper(_aboveWin).EnsureHandle();
         ApplyAppearance();
+        _chatAccent = _currentPrimary;
+        ApplyAboveStyle();
         UpdateLyricsSurface(animate: false);
         _widget.SetPlaying(_media.IsPlaying, animate: false);
         OnSessionStateChanged();
@@ -468,6 +486,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _popup.Close();
         _band.Close();
         _face.Close();
+        _aboveWin.Close();
         _lyricsPanel?.Close();
         _bubble?.Close();
     }
@@ -705,11 +724,14 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     /// <see cref="AppSettings.SkinOverWindows"/> app windows don't count, only the shell's own surfaces (a full-screen
     /// app hides the whole bar anyway, see <see cref="TaskbarCovered"/>).
     /// </summary>
-    bool HeadroomClear()
+    bool HeadroomClear() => AreaClear(_headroomArea, _s.SkinOverWindows);
+
+    /// <summary>The lyrics chat's strip is free the same way, with its own switch for app windows.</summary>
+    bool AboveClear() => AreaClear(_aboveArea, _s.LyricsAboveOverWindows);
+
+    bool AreaClear(Native.RECT a, bool overWindows)
     {
-        var a = _headroomArea;
         if (a.Width <= 0 || a.Height <= 0) return true;
-        bool overWindows = _s.SkinOverWindows;
         for (int i = 0; i < 12; i++)
         {
             for (int j = 0; j < 2; j++)
@@ -742,6 +764,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     void HideAll(bool keepFace = false, bool slidAway = false)
     {
         HideHeadroom();
+        HideAbove();
         if (_layerShown) _layer.Hide();
         if (_widgetShown) _widget.Hide();
         if (_faceShown && !keepFace)
@@ -954,7 +977,10 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             Restage();
         }
 
-        bool show = _s.LyricsExpanded && _playerOn;
+        // The chat above the taskbar holds the lyrics while it is shown, and for a moment after something hid it.
+        PlaceAbove();
+        bool chatHolds = AboveWanted(out _) && (_aboveShown || !_aboveFellBack);
+        bool show = _s.LyricsExpanded && _playerOn && !chatHolds;
         if (show != _lyricsShownLogged)
         {
             _lyricsShownLogged = show;
@@ -977,6 +1003,79 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         }
     }
 
+    /// <summary>The way of showing the lyrics above the taskbar that is chosen, or null for none.</summary>
+    IAboveLyrics? AboveView => _aboveViews.TryGetValue(_s.LyricsAbove, out var view) ? view : null;
+
+    /// <summary>Each way's own options from the settings: the chat's colours, the karaoke's fill and cards.</summary>
+    void ApplyAboveStyle()
+    {
+        foreach (var view in AboveViews) AboveStyles.Apply(view, _s, _chatAccent);
+    }
+
+    /// <summary>
+    /// Lyrics above the taskbar are asked for and have something to go over: synced lyrics, the player on, a horizontal
+    /// taskbar, and the lyrics' place on it (the free stretch they use, or else the player) as <paramref name="anchor"/>.
+    /// </summary>
+    bool AboveWanted(out Native.RECT anchor)
+    {
+        anchor = default;
+        if (AboveView is not { HasLyrics: true } || !_s.LyricsExpanded || !_playerOn) return false;
+        if (_tracker.Edge is not (TaskbarEdge.Bottom or TaskbarEdge.Top) || _tracker.Monitor is null) return false;
+        Native.RECT? place = _usingBand ? _bandRect : _widgetShown ? _lastWidgetRect : _bandRect;
+        if (place is not { } p || p.Width <= 0) return false;
+        anchor = p;
+        return true;
+    }
+
+    /// <summary>
+    /// The lyrics' strip above the taskbar (below a taskbar at the top): at the middle of the screen for a view that
+    /// wants it, otherwise lined up with the lyrics' place on the taskbar, from its start on the left half of the
+    /// screen, to its end on the right half. Shown while nothing it may not cover is there (<see cref="AboveClear"/>).
+    /// </summary>
+    void PlaceAbove()
+    {
+        if (!AboveWanted(out var anchor) || AboveView is not { } view)
+        {
+            _aboveArea = default;
+            HideAbove();
+            return;
+        }
+        var rc = _tracker.Rect;
+        double scale = _tracker.Scale;
+        var m = _tracker.Monitor!.Bounds;
+        bool above = _tracker.Edge == TaskbarEdge.Bottom;
+        int w = Math.Min((int)Math.Round(view.Strip.Width * scale), m.Width);
+        int h = (int)Math.Round(view.Strip.Height * scale);
+        int left = view.Centered ? (m.Left + m.Right - w) / 2
+            : (anchor.Left + anchor.Right) / 2 < (m.Left + m.Right) / 2 ? anchor.Left : anchor.Right - w;
+        left = Math.Clamp(left, m.Left, m.Right - w);
+        _aboveArea = above ? new Native.RECT(left, Math.Max(m.Top, rc.Top - h), left + w, rc.Top)
+                          : new Native.RECT(left, rc.Bottom, left + w, Math.Min(m.Bottom, rc.Bottom + h));
+        if (!_aboveClear || _aboveArea.Height <= 0)
+        {
+            HideAbove();
+            return;
+        }
+        view.Configure(above, BundledFonts.Resolve(_s.FontFamily));
+        _aboveWin.SetView(view);
+        if (!_aboveShown)
+        {
+            _aboveWin.Show();
+            _aboveShown = true;
+            Log.Info($"Lyrics above the taskbar ({_s.LyricsAbove}) shown: {_aboveArea}");
+        }
+        var a = _aboveArea;
+        Native.SetWindowPos(_aboveWin.Hwnd, Native.HWND_TOPMOST, a.Left, a.Top, a.Width, a.Height, Native.SWP_NOACTIVATE);
+        EnsureDpi(_aboveWin, _aboveWin.Hwnd, a, scale, "lyrics above");
+    }
+
+    void HideAbove()
+    {
+        if (!_aboveShown) return;
+        _aboveWin.Hide();
+        _aboveShown = false;
+    }
+
     void Restage()
     {
         var target = ActiveLyrics;
@@ -990,6 +1089,10 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _stagedTitle = title;
         _stagedArtist = artist;
         ActiveLyrics.ShowMessage(title, artist);
+        // No lyrics above the taskbar: the message shows where the lyrics usually are.
+        bool had = AboveView is { HasLyrics: true };
+        foreach (var v in AboveViews) v.Clear();
+        if (had) UpdateLyricsSurface(animate: true);
     }
 
     // The title message in the lyrics area, unless titles are turned off:
@@ -1001,6 +1104,12 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     {
         _stagedLyrics = lyrics;
         ActiveLyrics.ShowLyrics(lyrics);
+        foreach (var v in AboveViews)
+        {
+            v.SetTrack(_media.Title, _media.Artist);
+            v.ShowLyrics(lyrics);
+        }
+        if (_s.LyricsAbove != LyricsAbove.Off) UpdateLyricsSurface(animate: true);
     }
 
     /// <summary>
@@ -1095,6 +1204,22 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             _headroomClear = clear;
             if (_layerShown) PlaceHeadroom(_tracker.Rect, _tracker.Scale, _tracker.Edge);
             else HideHeadroom();
+        }
+        // The lyrics chat goes at once when something it may not cover comes over its strip, and comes back when that
+        // leaves; the lyrics return to the taskbar only if it stays (a menu or the Start menu usually doesn't).
+        bool chatClear = AboveClear();
+        long tick = Environment.TickCount64;
+        if (chatClear != _aboveClear)
+        {
+            _aboveClear = chatClear;
+            _aboveBlockedSince = chatClear ? 0 : tick;
+            if (chatClear) _aboveFellBack = false;
+            UpdateLyricsSurface(animate: true);
+        }
+        else if (!chatClear && !_aboveFellBack && _aboveBlockedSince != 0 && tick - _aboveBlockedSince >= AboveFallback)
+        {
+            _aboveFellBack = true;
+            UpdateLyricsSurface(animate: true);
         }
         if (_controlCenter != null && _controlCenter.Covered != fullscreen)
         {
@@ -1281,6 +1406,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         // Hidden lyrics need no karaoke updates; they catch up from the position when shown.
         if (!_s.LyricsExpanded) return;
         var lyricPos = pos + TimeSpan.FromMilliseconds(_s.LyricsOffsetMs) + (_lyricsResult?.Lyrics?.Offset ?? TimeSpan.Zero);
+        if (_aboveShown) _aboveWin.Update(lyricPos, _media.IsPlaying, _media.Thumbnail);
         ActiveLyrics.Update(lyricPos, _media.IsPlaying);
     }
 
@@ -1371,7 +1497,17 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             case nameof(AppSettings.ControlCenter) or nameof(AppSettings.WinAOpensControlCenter) or nameof(AppSettings.NotificationDot):
                 _controlCenter?.Tick();
                 break;
-            case nameof(AppSettings.LyricsExpanded) or nameof(AppSettings.LyricsPlacement):
+            case nameof(AppSettings.LyricsExpanded) or nameof(AppSettings.LyricsPlacement) or nameof(AppSettings.LyricsAbove):
+                UpdateLyricsSurface(animate: true);
+                break;
+            case var option when option != null && AboveStyles.OptionSettings.Contains(option):
+                _chatAccent = _currentPrimary;
+                ApplyAboveStyle();
+                break;
+            case nameof(AppSettings.LyricsAboveOverWindows):
+                _aboveClear = AboveClear();
+                _aboveBlockedSince = 0;
+                _aboveFellBack = !_aboveClear;
                 UpdateLyricsSurface(animate: true);
                 break;
             case nameof(AppSettings.ShowInfoPopup):
@@ -1584,6 +1720,12 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _popup.SetAccent(primary);
         _controlCenter?.SetAccent(primary);
         _band.SetAccent(primary);
+        // The chat's "cover" palette takes the song's colour.
+        if (_s.LyricsChatPalette == ChatPalette.Cover && primary != _chatAccent)
+        {
+            _chatAccent = primary;
+            ApplyAboveStyle();
+        }
         _face.SetAccent(primary);
         _lyricsPanel?.SetAccent(primary);
     }

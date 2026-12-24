@@ -54,6 +54,7 @@ public partial class SettingsWindow : Window
         RefreshDisplays();
         PlayerParts.IsEnabled = settings.PlayerMode == PlayerMode.Full;
         BuildLooks();
+        BuildLyricStyles();
         BuildFaceGallery();
         BuildFaceStates();
         ShowFacePictures();
@@ -354,6 +355,8 @@ public partial class SettingsWindow : Window
         }
         if (IsVisible && PageGallery.Visibility == Visibility.Visible)
             TickGallery(0.22 + (_previewClock.Elapsed.TotalSeconds * 0.015) % 0.6);
+        if (IsVisible && PageLyrics.Visibility == Visibility.Visible)
+            TickLyricStyles(_previewClock.Elapsed.TotalSeconds);
         if (!IsVisible || PageProgress.Visibility != Visibility.Visible) return;
         double t = _previewClock.Elapsed.TotalSeconds;
         TickLooks(0.22 + (t * 0.015) % 0.6);
@@ -391,6 +394,7 @@ public partial class SettingsWindow : Window
         if (e.PropertyName == nameof(AppSettings.SeekDirection))
             foreach (var look in _looks) look.Engine.Direction = _s.SeekDirection;
         if (e.PropertyName == nameof(AppSettings.PlayerMode)) PlayerParts.IsEnabled = _s.PlayerMode == PlayerMode.Full;
+        OnLyricSettingChanged(e.PropertyName);
         if (e.PropertyName == nameof(AppSettings.FaceStyle))
         {
             UpdateFaceSelection();
@@ -473,6 +477,21 @@ public partial class SettingsWindow : Window
     void StrokeSwatch_Click(object sender, RoutedEventArgs e)
     {
         if (sender is Button { Tag: string hex }) _s.LyricStrokeColor = hex;
+    }
+
+    void ChatMineSwatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string hex }) _s.LyricsChatMineColor = hex;
+    }
+
+    void ChatTheirsSwatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string hex }) _s.LyricsChatTheirsColor = hex;
+    }
+
+    void KaraokeFillSwatch_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string hex }) _s.LyricsKaraokeFill = hex;
     }
 
     /// <summary>Enter applies a typed hex color right away.</summary>

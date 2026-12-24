@@ -132,6 +132,7 @@ public partial class SettingsWindow
         foreach (var look in _looks.Where(l => l.Skin != null).ToList())
         {
             _looks.Remove(look);
+            _lookScreens.Remove(look.Tile);
             GalleryOf(look.Group).Children.Remove(look.Tile);
         }
         foreach (var skin in skins)
@@ -141,10 +142,11 @@ public partial class SettingsWindow
             var engine = new SeekRenderer { Look = skin.Visualizer ? SeekStyle.Equalizer : SeekStyle.Classic, Skinned = true, Visibility = Visibility.Hidden };
             engine.SetEdge(true);
             var shader = new SkinView { Opacity = _s.BarOpacity };
-            shader.SetSkin(skin.Works ? skin : null);
             var stage = new Grid();
             stage.Children.Add(engine);
             stage.Children.Add(shader);
+            UIElement preview = skin.Works && skin.Headroom > 0 ? HeadroomStage(stage, shader, skin.Headroom) : stage;
+            shader.SetSkin(skin.Works ? skin : null);
             var file = skin.File;
             string description = skin.Works
                 ? (skin.Description.Length > 0 ? skin.Description : Loc.T(skin.Kind switch
@@ -156,7 +158,7 @@ public partial class SettingsWindow
                 }))
                   + (skin.Author.Length > 0 ? " · " + skin.Author : "")
                 : Loc.T("Set_Skin_Broken", skin.Error ?? "");
-            var tile = Tile(stage, skin.Name, () =>
+            var tile = Tile(preview, skin.Name, () =>
             {
                 if (skin.Works) _s.Skin = file;
             });
@@ -166,17 +168,53 @@ public partial class SettingsWindow
             GalleryOf(group).Children.Add(tile);
         }
         SkinEmpty.Visibility = SkinGallery.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SizeLookScreens();
         FilterLooks();
         if (_lookTabs.Count > 0) BuildLookTabs();
         RefreshLooks();
     }
 
+    // A tile's screen: the bar 30 DIPs tall along its bottom; taller in a group holding a skin with headroom, so that skin
+    // shows what it draws above the taskbar (the rest keep their bar along the bottom of the taller screen).
+    const double LookBar = 30, LookTallScreen = 64;
+    readonly Dictionary<Border, Border> _lookScreens = [];
+
+    /// <summary>
+    /// A skin with headroom on a tile: the bar's 48 DIPs and its headroom as on a real taskbar, on a stage as wide as a
+    /// tall screen's shape needs for all of it to show, scaled down into the screen.
+    /// </summary>
+    static UIElement HeadroomStage(Grid stage, SkinView shader, int headroom)
+    {
+        const double bar = 48, screenAspect = 164 / LookTallScreen;
+        stage.Height = bar + headroom;
+        stage.Width = Math.Max(bar * 164 / LookBar, Math.Round((bar + headroom) * screenAspect));
+        shader.SetStage(headroom, bar);
+        return new Viewbox { Child = stage, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom, Tag = "tall" };
+    }
+
+    /// <summary>Every group with a skin that has headroom gets tall screens; the others keep the bar's height.</summary>
+    void SizeLookScreens()
+    {
+        foreach (var group in new[] { LookGroup.Progress, LookGroup.Visualizer, LookGroup.Led, LookGroup.Skin })
+        {
+            bool tall = _looks.Any(l => l.Group == group && l.Skin is { Works: true, Headroom: > 0 });
+            foreach (var look in _looks.Where(l => l.Group == group))
+                if (_lookScreens.TryGetValue(look.Tile, out var screen)) screen.Height = tall ? LookTallScreen : LookBar;
+        }
+    }
+
     /// <summary>A gallery tile: a small dark screen with the live preview, and its name.</summary>
     Border Tile(UIElement preview, string name, Action choose)
     {
+        // The bar keeps its height at the bottom of a taller screen; a stage with headroom fills it.
+        if (preview is FrameworkElement bar && bar.Tag as string != "tall")
+        {
+            bar.Height = LookBar;
+            bar.VerticalAlignment = VerticalAlignment.Bottom;
+        }
         var screen = new Border
         {
-            Height = 30,
+            Height = LookBar,
             Margin = new Thickness(6, 6, 6, 0),
             Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0F)),
             Child = preview,
@@ -199,6 +237,7 @@ public partial class SettingsWindow
             Cursor = Cursors.Hand,
             Child = body,
         };
+        _lookScreens[tile] = screen;
         tile.MouseLeftButtonUp += (_, _) => choose();
         tile.MouseEnter += (_, _) =>
         {
