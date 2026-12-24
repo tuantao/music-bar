@@ -15,9 +15,24 @@ using MapFlags = Vortice.Direct3D11.MapFlags;
 namespace MusicBar.Views;
 
 /// <summary>What a skin is told for one frame, laid out register by register as WPF fills them (see SkinLibrary.Prelude11).</summary>
-[StructLayout(LayoutKind.Explicit, Size = 256)]
-public struct SkinInputs
+[StructLayout(LayoutKind.Explicit, Size = 576)]
+public unsafe struct SkinInputs
 {
+    /// <summary>Of a lyric style only (c19 on): for each of its texts, in the order they are listed, the box it is in now
+    /// (left, top, right, bottom of the stage's uv; all 0 when it isn't shown), then its line's number, the seconds since it
+    /// came on, the seconds it stays, the seconds since its line started being sung (textBox(i) and the like).</summary>
+    [FieldOffset(304)] public fixed float Texts[TextsMost * 8];
+    public const int TextsMost = 8;
+    /// <summary>Of a lyric style only (SkinLibrary.LyricsPrelude11): the box of the line being sung and of the word (left,
+    /// top, right, bottom of the stage's uv); the sung edge, the seconds since the line started and left of it, how much
+    /// of it is sung; the word's seconds, the line's and the word's numbers, 1 while there is singing.</summary>
+    [FieldOffset(240)] public Vector4 LineBox;
+    [FieldOffset(256)] public Vector4 WordBox;
+    [FieldOffset(272)] public Vector4 Line;
+    [FieldOffset(288)] public Vector4 Word;
+    /// <summary>The local clock (c14, 2.0.4, for skins with "//! daytime"): x the hour of the day (0 to 24, with its
+    /// fraction), y the day of the year (1 to 366), z 1 on a weekend, w unused.</summary>
+    [FieldOffset(224)] public Vector4 Clock;
     /// <summary>The 2.0 engine's inputs (c12): x the seconds since the last frame, y the pass (0 the state pass, 1 the
     /// picture), z the cover's width over its height, w 1 while there is a cover.</summary>
     [FieldOffset(192)] public Vector4 Engine;
@@ -37,12 +52,9 @@ public struct SkinInputs
     [FieldOffset(160)] public Vector2 Span;
     /// <summary>Where the bar is in the part drawn (x start, y height, as shares of it) and the headroom shown (z).</summary>
     [FieldOffset(176)] public Vector4 Bar;
-    /// <summary>The local clock (c14, upstream 2.0.4, for skins with "//! daytime"): x the hour of the day (0 to 24,
-    /// with its fraction), y the day of the year (1 to 366), z 1 on a weekend, w unused.</summary>
-    [FieldOffset(224)] public Vector4 Clock;
-    /// <summary>The style-intensity slider (c15; c14 before the clock arrived), 0.05 to 1: skins that read it glow as
+    /// <summary>The style-intensity slider (c35, after the lyric texts; c15 before they arrived), 0.05 to 1: skins that read it glow as
     /// strong as the user set.</summary>
-    [FieldOffset(240)] public float Intensity;
+    [FieldOffset(560)] public float Intensity;
 
     /// <summary>A color as WPF hands it to a shader: its sRGB channels from 0 to 1, as they are (measured).</summary>
     public static Vector4 From(Color c) => new(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f);
@@ -57,7 +69,7 @@ public struct SkinInputs
 /// </summary>
 public sealed class SkinGpu : IDisposable
 {
-    const string VertexSource = """
+    internal const string VertexSource = """
         struct Corner { float2 uv : TEXCOORD0; float4 position : SV_Position; };
         Corner main(uint id : SV_VertexID)
         {
@@ -229,7 +241,7 @@ public sealed class SkinGpu : IDisposable
     readonly Dictionary<byte[], ID3D11PixelShader?> _shaders = new(ReferenceEqualityComparer.Instance);
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<SkinTarget, object> _targets = new();
     // Each canvas of skin layers on the card (SkinLayers.cs): taken anew when it was drawn again.
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<SkinLayerCanvas, LayerTextures> _layers = new();
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayerCanvas, LayerTextures> _layers = new();
     readonly byte[] _vertexCode;
     readonly byte[] _brightCode, _downCode, _upCode, _compositeCode;
     readonly System.Windows.Threading.DispatcherTimer _idle = new() { Interval = TimeSpan.FromSeconds(10) };
@@ -398,7 +410,7 @@ public sealed class SkinGpu : IDisposable
     /// to the target's bitmap. False when it can't be drawn (no device, a shader the card refuses).
     /// </summary>
     public bool Draw(SkinTarget target, byte[] code, in SkinInputs inputs, ReadOnlySpan<byte> audio, int width, int height,
-                     SkinFeatures? features = null, SkinLayerCanvas? layers = null)
+                     SkinFeatures? features = null, LayerCanvas? layers = null)
     {
         if (!Ready()) return false;
         _lastDraw = DateTime.Now;
@@ -410,14 +422,14 @@ public sealed class SkinGpu : IDisposable
             var shader = Shader(code);
             if (shader == null) return false;
             target.Fit(this, device, width, height);
-            if (features is { Any: true })
+            if (features is { Any: true } || layers is LyricCanvas)
             {
-                DrawEngine(target, shader, inputs, audio, width, height, features, layers);
+                DrawEngine(target, shader, inputs, audio, width, height, features ?? NoFeatures, layers);
                 return true;
             }
 
             var mapped = context.Map(inputBuffer, MapMode.WriteDiscard, MapFlags.None);
-            Marshal.StructureToPtr(inputs, mapped.DataPointer, false);
+            unsafe { *(SkinInputs*)mapped.DataPointer = inputs; }
             context.Unmap(inputBuffer, 0);
             mapped = context.Map(audioTexture, 0, MapMode.WriteDiscard, MapFlags.None);
             unsafe
@@ -441,7 +453,7 @@ public sealed class SkinGpu : IDisposable
             target.Capture(context);
             // Sent to the card now: left in the queue, the copy never finishes and the frame never comes back.
             context.Flush();
-            target.Collect(context, WaitForFrames);
+            target.Collect(context, WaitForFrames || target.Waits);
             return true;
         }
         catch (SharpGen.Runtime.SharpGenException ex)
@@ -451,10 +463,12 @@ public sealed class SkinGpu : IDisposable
         }
     }
 
+    static readonly SkinFeatures NoFeatures = new(false, false, false, 0, 0.6f);
+
     void WriteInputs(in SkinInputs inputs)
     {
         var mapped = _context!.Map(_inputs!, MapMode.WriteDiscard, MapFlags.None);
-        Marshal.StructureToPtr(inputs, mapped.DataPointer, false);
+        unsafe { *(SkinInputs*)mapped.DataPointer = inputs; }
         _context.Unmap(_inputs!, 0);
     }
 
@@ -474,9 +488,9 @@ public sealed class SkinGpu : IDisposable
     /// <summary>A canvas of skin layers as the card has it: a back and a front picture, each there only when used.</summary>
     sealed class LayerTextures
     {
-        public ID3D11Texture2D? Back, Front;
-        public ID3D11ShaderResourceView? BackView, FrontView;
-        public int Version = -1, Generation = -1, Width, Height;
+        public ID3D11Texture2D? Back, Front, Lyrics, Glyphs;
+        public ID3D11ShaderResourceView? BackView, FrontView, LyricsView, GlyphsView;
+        public int Version = -1, Generation = -1, GlyphVersion = -1, Width, Height;
 
         public void Release()
         {
@@ -484,35 +498,53 @@ public sealed class SkinGpu : IDisposable
             Back?.Dispose();
             FrontView?.Dispose();
             Front?.Dispose();
+            LyricsView?.Dispose();
+            Lyrics?.Dispose();
+            GlyphsView?.Dispose();
+            Glyphs?.Dispose();
             (BackView, Back, FrontView, Front) = (null, null, null, null);
-            Version = -1;
+            (LyricsView, Lyrics, GlyphsView, Glyphs) = (null, null, null, null);
+            Version = GlyphVersion = -1;
         }
     }
 
     /// <summary>The layers' pictures on the card, sent again when they were drawn again since.</summary>
-    (ID3D11ShaderResourceView? Back, ID3D11ShaderResourceView? Front) LayerViews(SkinLayerCanvas canvas)
+    LayerTextures LayerViews(LayerCanvas canvas)
     {
+        var lyrics = canvas as LyricCanvas;
         var t = _layers.GetValue(canvas, _ => new LayerTextures());
         int w = canvas.PixelWidth, h = canvas.PixelHeight;
-        if (t.Generation != Generation || t.Width != w || t.Height != h || (t.Back != null) != (canvas.Back != null) || (t.Front != null) != (canvas.Front != null))
+        if (t.Generation != Generation || t.Width != w || t.Height != h || (t.Back != null) != (canvas.Back != null) || (t.Front != null) != (canvas.Front != null)
+            || (t.Lyrics != null) != (lyrics?.Lyrics != null) || (t.Glyphs != null) != (lyrics?.Glyphs != null))
         {
             t.Release();
             (t.Generation, t.Width, t.Height) = (Generation, w, h);
             if (canvas.Back != null) (t.Back, t.BackView) = Dynamic(w, h);
             if (canvas.Front != null) (t.Front, t.FrontView) = Dynamic(w, h);
+            if (lyrics?.Lyrics != null) (t.Lyrics, t.LyricsView) = Dynamic(w, h);
+            if (lyrics?.Glyphs != null) (t.Glyphs, t.GlyphsView) = Dynamic(w, h, Format.R16G16B16A16_Float);
         }
         if (t.Version != canvas.Version)
         {
             Upload(t.Back, canvas.Back, h);
             Upload(t.Front, canvas.Front, h);
+            Upload(t.Lyrics, lyrics?.Lyrics, h);
             t.Version = canvas.Version;
         }
-        return (t.BackView, t.FrontView);
+        if (lyrics?.Glyphs is { } glyphs && t.GlyphVersion != lyrics.GlyphVersion)
+        {
+            unsafe
+            {
+                fixed (Half* p = glyphs) Upload(t.Glyphs!, (byte*)p, w * 8, h);
+            }
+            t.GlyphVersion = lyrics.GlyphVersion;
+        }
+        return t;
     }
 
-    (ID3D11Texture2D, ID3D11ShaderResourceView) Dynamic(int w, int h)
+    (ID3D11Texture2D, ID3D11ShaderResourceView) Dynamic(int w, int h, Format format = Format.B8G8R8A8_UNorm)
     {
-        var texture = _device!.CreateTexture2D(new Texture2DDescription(Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1, BindFlags.ShaderResource,
+        var texture = _device!.CreateTexture2D(new Texture2DDescription(format, (uint)w, (uint)h, 1, 1, BindFlags.ShaderResource,
             ResourceUsage.Dynamic, CpuAccessFlags.Write, 1, 0, ResourceOptionFlags.None));
         return (texture, _device.CreateShaderResourceView(texture));
     }
@@ -520,9 +552,13 @@ public sealed class SkinGpu : IDisposable
     unsafe void Upload(ID3D11Texture2D? texture, SkiaSharp.SKBitmap? bitmap, int height)
     {
         if (texture == null || bitmap == null) return;
+        Upload(texture, (byte*)bitmap.GetPixels(), bitmap.RowBytes, height);
+    }
+
+    unsafe void Upload(ID3D11Texture2D texture, byte* src, int rowBytes, int height)
+    {
         var mapped = _context!.Map(texture, 0, MapMode.WriteDiscard, MapFlags.None);
-        var src = (byte*)bitmap.GetPixels();
-        int rowBytes = bitmap.RowBytes, copy = Math.Min(rowBytes, (int)mapped.RowPitch);
+        int copy = Math.Min(rowBytes, (int)mapped.RowPitch);
         for (int y = 0; y < height; y++)
             Buffer.MemoryCopy(src + y * rowBytes, (byte*)mapped.DataPointer + y * mapped.RowPitch, copy, copy);
         _context.Unmap(texture, 0);
@@ -568,14 +604,18 @@ public sealed class SkinGpu : IDisposable
     /// bloom chain, and the last pass that writes the picture and its glow for WPF.
     /// </summary>
     void DrawEngine(SkinTarget target, ID3D11PixelShader shader, SkinInputs inputs, ReadOnlySpan<byte> audio, int width, int height,
-                    SkinFeatures features, SkinLayerCanvas? layers)
+                    SkinFeatures features, LayerCanvas? layers)
     {
         var (device, context) = (_device!, _context!);
         target.FitEngine(device, width, height, features);
 
         // The skin's layers, for the skin to read (t4, t5) and for the last pass to lay round its picture.
-        ID3D11ShaderResourceView? layerBack = null, layerFront = null;
-        if (layers != null) (layerBack, layerFront) = LayerViews(layers);
+        ID3D11ShaderResourceView? layerBack = null, layerFront = null, lyricsView = null, glyphsView = null;
+        if (layers != null)
+        {
+            var views = LayerViews(layers);
+            (layerBack, layerFront, lyricsView, glyphsView) = (views.BackView, views.FrontView, views.LyricsView, views.GlyphsView);
+        }
         inputs.Layers = layers != null
             ? new Vector4(layers.MapA, layers.MapK, layerBack != null ? 1 : 0, layerFront != null ? 1 : 0)
             : default;
@@ -602,6 +642,8 @@ public sealed class SkinGpu : IDisposable
         context.PSSetShaderResource(3, cover!);
         context.PSSetShaderResource(4, layerBack!);
         context.PSSetShaderResource(5, layerFront!);
+        context.PSSetShaderResource(6, lyricsView!);
+        context.PSSetShaderResource(7, glyphsView!);
         context.OMSetBlendState(null);
 
         if (target.StateNeedsClear)
@@ -651,6 +693,8 @@ public sealed class SkinGpu : IDisposable
         context.PSSetShaderResource(3, null!);
         context.PSSetShaderResource(4, null!);
         context.PSSetShaderResource(5, null!);
+        context.PSSetShaderResource(6, null!);
+        context.PSSetShaderResource(7, null!);
 
         // Bloom: bright pass while halving into level 1, halvings down the chain, then each level's tent upsample
         // added onto the one above it; level 1 ends up with the glow.
@@ -708,7 +752,7 @@ public sealed class SkinGpu : IDisposable
 
         target.Capture(context);
         context.Flush();
-        target.Collect(context, WaitForFrames);
+        target.Collect(context, WaitForFrames || target.Waits);
     }
 
     public void Dispose()
@@ -762,6 +806,9 @@ public sealed class SkinTarget : IDisposable
     readonly bool[] _filled = new bool[2];
     int _next;
     int _width, _height, _generation = -1;
+
+    /// <summary>Each frame is waited for and shown at once, not a frame late (a clip being drawn).</summary>
+    public bool Waits { get; init; }
 
     internal ID3D11RenderTargetView? View { get; private set; }
 

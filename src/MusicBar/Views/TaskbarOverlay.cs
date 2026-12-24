@@ -48,7 +48,10 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     readonly LyricsAboveWindow _aboveWin = new();
     readonly System.Collections.Generic.Dictionary<LyricsAbove, IAboveLyrics> _aboveViews = AboveStyles.All
         .Where(e => e.Make != null).ToDictionary(e => e.Value, e => e.Make!());
-    System.Collections.Generic.IEnumerable<IAboveLyrics> AboveViews => _aboveViews.Values;
+    // A style from a file (LyricsAbove.Skin) has its own view, made when it is chosen and again when the file is saved.
+    LyricsSkinView? _aboveSkin;
+    string? _aboveSkinCompiling;
+    System.Collections.Generic.IEnumerable<IAboveLyrics> AboveViews => _aboveSkin != null ? _aboveViews.Values.Append(_aboveSkin) : _aboveViews.Values;
     Color _chatAccent;
     bool _aboveShown;
     bool _aboveClear = true;
@@ -363,6 +366,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         new WindowInteropHelper(_aboveWin).EnsureHandle();
         ApplyAppearance();
         _chatAccent = _currentPrimary;
+        CheckLyricSkin();
         ApplyAboveStyle();
         UpdateLyricsSurface(animate: false);
         _widget.SetPlaying(_media.IsPlaying, animate: false);
@@ -986,6 +990,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             _lyricsShownLogged = show;
             Log.Info($"Lyrics surface: show={show} band={useBand} bandRect={_bandRect?.ToString() ?? "none"}");
         }
+        // Kept while something hides the strip for a moment, so the player's buttons don't jump about.
+        _widget.SetLyricsButton(_s.LyricsAbove != LyricsAbove.Off && _s.LyricsExpanded && _playerOn);
         _widget.SetExpanded(show && !useBand, animate);
         _widget.SetLyricsElsewhere(useBand, show);
 
@@ -1004,7 +1010,47 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     }
 
     /// <summary>The way of showing the lyrics above the taskbar that is chosen, or null for none.</summary>
-    IAboveLyrics? AboveView => _aboveViews.TryGetValue(_s.LyricsAbove, out var view) ? view : null;
+    IAboveLyrics? AboveView => _s.LyricsAbove == LyricsAbove.Skin ? _aboveSkin : _aboveViews.TryGetValue(_s.LyricsAbove, out var view) ? view : null;
+
+    /// <summary>
+    /// The chosen style's view, when it is one from a file: made on the first call, again once the file is saved with
+    /// changes, and let go when another style is chosen. False when nothing changed. A shader not compiled before
+    /// compiles on a pool thread; until it is done (and when the file is broken or gone) the lyrics are on the taskbar.
+    /// </summary>
+    bool CheckLyricSkin()
+    {
+        string file = _s.LyricsAbove == LyricsAbove.Skin ? _s.LyricsSkin : "";
+        var skin = file.Length > 0 ? SkinLibrary.Load(file, compile: false) : null;
+        if (skin == null && file.Length > 0 && File.Exists(Path.Combine(SkinLibrary.Folder, Path.GetFileName(file)))) CompileLyricSkin(file);
+        if (skin is not { Works: true, Lyrics: not null }) skin = null;
+        // While a saved change compiles, the style stays as it was.
+        if (skin == null && _aboveSkinCompiling != null && _aboveSkin?.Skin.File == file) return false;
+        if (ReferenceEquals(skin, _aboveSkin?.Skin)) return false;
+        if (skin == null)
+        {
+            _aboveSkin = null;
+            return true;
+        }
+        _aboveSkin = new LyricsSkinView(skin) { Audio = _audio };
+        _aboveSkin.SetColors(_currentPrimary, _currentSecondary, animate: false);
+        _aboveSkin.SetTrack(_media.Title, _media.Artist);
+        AboveStyles.Apply(_aboveSkin, _s, _chatAccent);
+        if (_stagedLyrics != null) _aboveSkin.ShowLyrics(_stagedLyrics);
+        Log.Info($"Lyric style on: {skin.File}{(skin.Bytecode != null ? " (with a shader)" : "")}");
+        return true;
+    }
+
+    async void CompileLyricSkin(string file)
+    {
+        if (_aboveSkinCompiling == file) return;
+        _aboveSkinCompiling = file;
+        await System.Threading.Tasks.Task.Run(() => SkinLibrary.Load(file));
+        _aboveSkinCompiling = null;
+        if (!_disposed && CheckLyricSkin()) UpdateLyricsSurface(animate: true);
+    }
+
+    /// <summary>A style from a file is on screen: it moves smoothly, at the display's pace.</summary>
+    bool LyricSkinShown => _aboveShown && _s.LyricsAbove == LyricsAbove.Skin;
 
     /// <summary>Each way's own options from the settings: the chat's colours, the karaoke's fill and cards.</summary>
     void ApplyAboveStyle()
@@ -1205,6 +1251,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             if (_layerShown) PlaceHeadroom(_tracker.Rect, _tracker.Scale, _tracker.Edge);
             else HideHeadroom();
         }
+        // A lyric style's file saved again (its maker at work) is taken up where it plays.
+        if (CheckLyricSkin()) UpdateLyricsSurface(animate: true);
         // The lyrics chat goes at once when something it may not cover comes over its strip, and comes back when that
         // leaves; the lyrics return to the taskbar only if it stays (a menu or the Start menu usually doesn't).
         bool chatClear = AboveClear();
@@ -1227,7 +1275,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             _controlCenter.Tick();
         }
         // Listen to the speakers only while a music-driven style is actually on screen and playing.
-        _audio.Want(this, _s.AudioReactive && _layerShown && _media.IsPlaying && (SeekRenderer.UsesAudio(_s.SeekStyle) || _layer.Skinned));
+        _audio.Want(this, _s.AudioReactive && _media.IsPlaying
+            && ((_layerShown && (SeekRenderer.UsesAudio(_s.SeekStyle) || _layer.Skinned)) || (LyricSkinShown && _aboveSkin is { Skin.Lyrics.Listens: true })));
         UpdateFramePace();
         // Belt and braces: while a full-screen window covers the taskbar, nothing of
         // MusicBar's stays up, the face included, even if a path re-showed it.
@@ -1360,12 +1409,12 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         bool musicMoving = _media.IsPlaying && (animated || _s.LyricsExpanded);
         bool moving = musicMoving || decor;
         // Paused, an animated style drifts slowly in place: half the frame rate is smooth enough.
-        bool drifting = !_media.IsPlaying && _media.HasSession && _layerShown && _s.SeekIdleMotion && animated;
+        bool drifting = !_media.IsPlaying && _media.HasSession && ((_layerShown && _s.SeekIdleMotion && animated) || LyricSkinShown);
         // Bars jumping with the beat stutter at the timer's pace, which also drifts against the display's.
         // That costs about twice the CPU, so a laptop on its battery keeps the timer's 30 fps.
         bool beatDriven = SeekRenderer.WantsEveryFrame(_s.SeekStyle) || _layer.Skinned;
         // A decoration with nothing playing stays on the timer (about 32 fps): every display frame would cost a core.
-        bool everyFrame = _rendering && musicMoving && _layerShown && beatDriven && _s.AudioReactive && !SystemSense.OnBattery;
+        bool everyFrame = _rendering && musicMoving && !SystemSense.OnBattery && ((_layerShown && beatDriven && _s.AudioReactive) || LyricSkinShown);
         if (everyFrame != _everyFrame)
         {
             _everyFrame = everyFrame;
@@ -1382,7 +1431,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         }
         // The timer fires on Windows' 15.6 ms ticks: 33 ms comes out as 47 (21 fps), which suits the slow
         // styles; spectrum bars left on the timer ask for 30 and get 31 (32 fps).
-        bool bars = moving && beatDriven;
+        bool bars = moving && (beatDriven || LyricSkinShown);
         var interval = TimeSpan.FromMilliseconds(bars ? 30 : moving ? 33 : drifting ? 66 : 250);
         if (_frameTimer.Interval != interval) _frameTimer.Interval = interval;
     }
@@ -1406,6 +1455,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         // Hidden lyrics need no karaoke updates; they catch up from the position when shown.
         if (!_s.LyricsExpanded) return;
         var lyricPos = pos + TimeSpan.FromMilliseconds(_s.LyricsOffsetMs) + (_lyricsResult?.Lyrics?.Offset ?? TimeSpan.Zero);
+        if (_aboveSkin != null) _aboveSkin.Progress = progress;
         if (_aboveShown) _aboveWin.Update(lyricPos, _media.IsPlaying, _media.Thumbnail);
         ActiveLyrics.Update(lyricPos, _media.IsPlaying);
     }
@@ -1497,12 +1547,18 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             case nameof(AppSettings.ControlCenter) or nameof(AppSettings.WinAOpensControlCenter) or nameof(AppSettings.NotificationDot):
                 _controlCenter?.Tick();
                 break;
-            case nameof(AppSettings.LyricsExpanded) or nameof(AppSettings.LyricsPlacement) or nameof(AppSettings.LyricsAbove):
+            case nameof(AppSettings.LyricsAbove) or nameof(AppSettings.LyricsSkin):
+                CheckLyricSkin();
+                UpdateLyricsSurface(animate: true);
+                break;
+            case nameof(AppSettings.LyricsExpanded) or nameof(AppSettings.LyricsPlacement):
                 UpdateLyricsSurface(animate: true);
                 break;
             case var option when option != null && AboveStyles.OptionSettings.Contains(option):
                 _chatAccent = _currentPrimary;
                 ApplyAboveStyle();
+                // A style from a file changes size with its setting: its strip does too.
+                if (option == nameof(AppSettings.LyricsSkinScale)) UpdateLyricsSurface(animate: false);
                 break;
             case nameof(AppSettings.LyricsAboveOverWindows):
                 _aboveClear = AboveClear();
@@ -1720,6 +1776,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _popup.SetAccent(primary);
         _controlCenter?.SetAccent(primary);
         _band.SetAccent(primary);
+        _aboveSkin?.SetColors(primary, secondary, animate);
         // The chat's "cover" palette takes the song's colour.
         if (_s.LyricsChatPalette == ChatPalette.Cover && primary != _chatAccent)
         {

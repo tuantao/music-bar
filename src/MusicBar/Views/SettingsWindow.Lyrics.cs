@@ -16,7 +16,8 @@ namespace MusicBar.Views;
 /// <summary>
 /// The lyrics page's styles (<see cref="AboveStyles"/>): a frame with a made-up desktop and taskbar where the chosen
 /// style, or the one under the pointer, plays a short demo song as it would on the screen, and a tile for each style
-/// with its own small live preview. A click on a tile uses that style; its own options show under the tiles.
+/// with its own small live preview. A click on a tile uses that style; its own options show under the tiles. The styles
+/// people make (SettingsWindow.LyricSkins.cs) are tiles like the others, after them.
 /// </summary>
 public partial class SettingsWindow
 {
@@ -31,16 +32,19 @@ public partial class SettingsWindow
         /// <summary>The tile's screen; its style's view comes into it when the page first shows it (DressNextTile).</summary>
         public required Grid Screen;
         public IAboveLyrics? View;
+        /// <summary>For a style from a file: what shows its view in the tile, close enough to read.</summary>
+        public LyricsCloseUp? Close;
         public TaskbarLine? Line;
     }
 
     readonly List<LyricStyleTile> _lyricTiles = [];
-    readonly Dictionary<LyricsAbove, IAboveLyrics> _stageViews = [];
+    /// <summary>The frame's own view of each style shown in it so far; a style from a file is told by the file as it was read.</summary>
+    readonly Dictionary<object, IAboveLyrics> _stageViews = [];
     SyncedLyrics _demoSong = null!;
     ImageSource? _demoCover;
     Color _demoAccent;
     LyricStyleTile? _lyricHovered;
-    LyricsAbove? _staged;
+    AboveStyles.Entry? _staged;
     Canvas _stageStrip = null!;
     StackPanel _stageSong = null!;
     TaskbarLine _stageLine = null!;
@@ -60,8 +64,9 @@ public partial class SettingsWindow
         BuildLyricStage();
         foreach (var entry in AboveStyles.All) LyricStyleGrid.Children.Add(MakeLyricTile(entry));
         LyricStyleGrid.Columns = Math.Min(3, AboveStyles.All.Length);
-        // Open on the page that holds the style in use.
-        ShowLyricPage(Array.FindIndex(AboveStyles.All, e => e.Value == _s.LyricsAbove) / LyricPageSize);
+        // Open on the page that holds the style in use (one from a file comes a moment later, when the files are listed).
+        ShowLyricPage(Math.Max(0, _lyricTiles.FindIndex(t => t.Entry.IsOn(_s))) / LyricPageSize);
+        BuildLyricSkinTiles(open: true);
         ApplyLyricOptions();
         ApplyLyricText();
         RefreshLyricStyles();
@@ -178,12 +183,11 @@ public partial class SettingsWindow
     }
 
     /// <summary>The frame shows a style: its view lined up as the overlay places it (<c>PlaceAbove</c>), or the line in the player.</summary>
-    void Stage(LyricsAbove value)
+    void Stage(AboveStyles.Entry entry)
     {
-        if (_staged == value) return;
-        _staged = value;
+        if (_staged != null && Same(_staged, entry)) return;
+        _staged = entry;
         _stageStrip.Children.Clear();
-        var entry = AboveStyles.Of(value);
         bool onBar = entry.Make == null;
         _stageLine.Visibility = onBar ? Visibility.Visible : Visibility.Collapsed;
         _stageSong.Visibility = onBar ? Visibility.Collapsed : Visibility.Visible;
@@ -192,12 +196,12 @@ public partial class SettingsWindow
             (_camToWidth, _camToLeft) = CameraFor(entry, null);
             return;
         }
-        if (!_stageViews.TryGetValue(value, out var view))
+        if (!_stageViews.TryGetValue(KeyOf(entry), out var view))
         {
             view = entry.Make!();
             DressPreview(view);
             AboveStyles.Apply(view, _s, _demoAccent);
-            _stageViews[value] = view;
+            _stageViews[KeyOf(entry)] = view;
         }
         var el = (FrameworkElement)view;
         double w = Math.Min(view.Strip.Width, SceneWidth), h = view.Strip.Height;
@@ -210,6 +214,13 @@ public partial class SettingsWindow
         (_camToWidth, _camToLeft) = CameraFor(entry, view);
     }
 
+    static object KeyOf(AboveStyles.Entry entry) => entry.Skin ?? (object)entry.Value;
+
+    static bool Same(AboveStyles.Entry a, AboveStyles.Entry b) => a.Value == b.Value && ReferenceEquals(a.Skin, b.Skin);
+
+    /// <summary>The style in use; one from a file that isn't listed yet (or is gone) counts as the taskbar's, where the lyrics then are.</summary>
+    AboveStyles.Entry LyricStyleInUse() => _lyricTiles.FirstOrDefault(t => t.Entry.IsOn(_s))?.Entry ?? AboveStyles.Of(_s.LyricsAbove);
+
     // ------------------------------------------------------------------ the tiles
 
     Border MakeLyricTile(AboveStyles.Entry entry)
@@ -219,7 +230,7 @@ public partial class SettingsWindow
         var bar = new Border { VerticalAlignment = VerticalAlignment.Bottom, Background = TaskbarBrush, BorderBrush = Hairline, BorderThickness = new Thickness(0, 1, 0, 0) };
         screen.Children.Add(bar);
         TaskbarLine? line = null;
-        if (entry.Make != null)
+        if (entry.Make != null || entry.Skin != null)
         {
             // A sliver of taskbar the style will stand on; the style itself comes in when the page shows (DressNextTile).
             bar.Height = 10;
@@ -239,7 +250,7 @@ public partial class SettingsWindow
         body.Children.Add(screen);
         body.Children.Add(new TextBlock
         {
-            Text = Loc.T(entry.NameKey), FontSize = 12.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
+            Text = entry.Name, FontSize = 12.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(9, 6, 9, 7),
         });
         var tile = new Border
@@ -252,13 +263,13 @@ public partial class SettingsWindow
             Child = body,
             Focusable = true,
         };
-        System.Windows.Automation.AutomationProperties.SetName(tile, Loc.T(entry.NameKey));
+        System.Windows.Automation.AutomationProperties.SetName(tile, entry.Name);
         var item = new LyricStyleTile { Entry = entry, Tile = tile, Screen = screen, Line = line };
-        tile.MouseLeftButtonUp += (_, _) => ChooseLyricStyle(entry.Value);
+        tile.MouseLeftButtonUp += (_, _) => ChooseLyricStyle(entry);
         tile.KeyDown += (_, e) =>
         {
             if (e.Key is not (Key.Enter or Key.Space)) return;
-            ChooseLyricStyle(entry.Value);
+            ChooseLyricStyle(entry);
             e.Handled = true;
         };
         tile.MouseEnter += (_, _) => HoverLyricTile(item, true);
@@ -298,11 +309,13 @@ public partial class SettingsWindow
         RefreshLyricStyles();
     }
 
-    void ChooseLyricStyle(LyricsAbove value)
+    void ChooseLyricStyle(AboveStyles.Entry entry)
     {
+        // A file that can't be shown says why in the frame's line; there is nothing to use.
+        if (entry.Skin is { Works: false }) return;
         // A style above the taskbar shows the lyrics: with them switched off it would show nothing.
-        if (value != LyricsAbove.Off) _s.LyricsExpanded = true;
-        _s.LyricsAbove = value;
+        if (entry.Value != LyricsAbove.Off) _s.LyricsExpanded = true;
+        entry.Choose(_s);
     }
 
     /// <summary>The frame round the chosen tile, the frame's style and label, and the line under the tiles.</summary>
@@ -310,19 +323,22 @@ public partial class SettingsWindow
     {
         if (_lyricTiles.Count == 0) return;
         var accent = (Brush)FindResource("Accent");
-        foreach (var t in _lyricTiles) t.Tile.BorderBrush = t.Entry.Value == _s.LyricsAbove ? accent : TileFrame;
-        var shown = _lyricHovered?.Entry ?? AboveStyles.Of(_s.LyricsAbove);
-        Stage(shown.Value);
-        bool trying = shown.Value != _s.LyricsAbove;
+        foreach (var t in _lyricTiles) t.Tile.BorderBrush = t.Entry.IsOn(_s) ? accent : TileFrame;
+        var inUse = LyricStyleInUse();
+        var shown = _lyricHovered?.Entry ?? inUse;
+        Stage(shown);
+        bool trying = !Same(shown, inUse);
         _stageLabel.Inlines.Clear();
         _stageLabel.Inlines.Add(new Run(Loc.T(trying ? "Set_LyrStyle_Trying" : "Set_LyrStyle_InUse")) { FontWeight = FontWeights.Bold, Foreground = accent });
-        _stageLabel.Inlines.Add(new Run("   " + Loc.T(shown.NameKey)) { FontWeight = FontWeights.SemiBold });
+        _stageLabel.Inlines.Add(new Run("   " + shown.Name) { FontWeight = FontWeights.SemiBold });
         if (trying) _stageLabel.Inlines.Add(new Run("   " + Loc.T("Set_LyrStyle_ClickToUse")) { Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 255, 255, 255)) });
         LyricStyleDetail.Inlines.Clear();
-        LyricStyleDetail.Inlines.Add(new Run(Loc.T(shown.NameKey)) { FontWeight = FontWeights.SemiBold });
-        LyricStyleDetail.Inlines.Add(new Run("   " + Loc.T(shown.DescriptionKey)) { Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 255, 255, 255)) });
+        LyricStyleDetail.Inlines.Add(new Run(shown.Name) { FontWeight = FontWeights.SemiBold });
+        string detail = shown.Skin is { Works: false } broken ? Loc.T("Set_Skin_Broken", broken.Error ?? "") : shown.Description;
+        LyricStyleDetail.Inlines.Add(new Run("   " + detail) { Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 255, 255, 255)) });
         // The options below are the chosen style's, whatever the pointer is on.
-        LyricOptionsTitle.Text = Loc.T("Set_LyrStyle_Options", Loc.T(AboveStyles.Of(_s.LyricsAbove).NameKey));
+        LyricOptionsTitle.Text = Loc.T("Set_LyrStyle_Options", inUse.Name);
+        RefreshLyricSkinOptions(inUse);
     }
 
     // ------------------------------------------------------------------ keeping them going
@@ -333,18 +349,25 @@ public partial class SettingsWindow
         long now = Environment.TickCount64;
         MoveCamera(_camTick == 0 ? 0 : Math.Min(0.1, (now - _camTick) / 1000.0));
         _camTick = now;
+        CheckLyricFiles();
         DressNextTile();
         foreach (var t in _lyricTiles)
         {
             if (t.Tile.Visibility != Visibility.Visible) continue;
             var at = DemoAt(t.Entry, seconds);
-            t.View?.Update(at, true, _demoCover);
+            UpdatePreview(t.View, at);
+            t.Close?.Follow();
             t.Line?.Update(_demoSong, at);
         }
-        if (_staged is not { } staged) return;
-        var entry = AboveStyles.Of(staged);
-        if (_stageViews.TryGetValue(staged, out var view) && entry.Make != null) view.Update(DemoAt(entry, seconds), true, _demoCover);
+        if (_staged is not { } entry) return;
+        if (entry.Make != null && _stageViews.TryGetValue(KeyOf(entry), out var view)) UpdatePreview(view, DemoAt(entry, seconds));
         else if (entry.Make == null) _stageLine.Update(_demoSong, DemoAt(entry, seconds));
+    }
+
+    void UpdatePreview(IAboveLyrics? view, TimeSpan at)
+    {
+        if (view is LyricsSkinView skin) skin.Progress = at.TotalSeconds / AboveStyles.DemoLength;
+        view?.Update(at, true, _demoCover);
     }
 
     /// <summary>
@@ -356,6 +379,15 @@ public partial class SettingsWindow
     {
         if (_lyricTiles.FirstOrDefault(t => t.View == null && t.Entry.Make != null && t.Tile.Visibility == Visibility.Visible) is not { } t) return;
         var view = t.Entry.Make!();
+        t.View = view;
+        if (view is LyricsSkinView skin)
+        {
+            DressPreview(view);
+            AboveStyles.Apply(view, _s, _demoAccent);
+            t.Close = new LyricsCloseUp(skin, SceneWidth) { Margin = new Thickness(0, 4, 0, 10) };
+            t.Screen.Children.Add(t.Close);
+            return;
+        }
         var el = (FrameworkElement)view;
         // A strip wider than a screen (flying comments ask for any width) gets the frame's screen.
         el.Width = Math.Min(view.Strip.Width, SceneWidth);
@@ -368,7 +400,6 @@ public partial class SettingsWindow
             HorizontalAlignment = view.Centered ? HorizontalAlignment.Center : HorizontalAlignment.Right,
             Margin = new Thickness(8, 4, view.Centered ? 8 : 14, 10),
         });
-        t.View = view;
     }
 
     static TimeSpan DemoAt(AboveStyles.Entry entry, double seconds) =>
@@ -379,6 +410,11 @@ public partial class SettingsWindow
         view.Configure(true, BundledFonts.Resolve(_s.FontFamily));
         view.SetTrack(Loc.T("LyrDemo_Title"), Loc.T("LyrDemo_Artist"));
         view.ShowLyrics(_demoSong);
+        if (view is LyricsSkinView skin)
+        {
+            var (primary, secondary, _) = Overlay?.PreviewPalette() ?? DemoPalette();
+            skin.SetColors(primary, secondary, animate: false);
+        }
     }
 
     /// <summary>The styles' own options (colours, cards) on every preview.</summary>
@@ -410,7 +446,13 @@ public partial class SettingsWindow
         if (_lyricTiles.Count == 0) return;
         switch (name)
         {
-            case nameof(AppSettings.LyricsAbove):
+            case nameof(AppSettings.LyricsAbove) or nameof(AppSettings.LyricsSkin):
+                RefreshLyricStyles();
+                break;
+            case nameof(AppSettings.LyricsSkinScale):
+                // Its strip changes size: the frame places it again.
+                ApplyLyricOptions();
+                _staged = null;
                 RefreshLyricStyles();
                 break;
             case var option when option != null && AboveStyles.OptionSettings.Contains(option):

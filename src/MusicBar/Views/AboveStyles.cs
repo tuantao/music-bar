@@ -10,11 +10,33 @@ namespace MusicBar.Views;
 /// The ways of showing the lyrics, in the order the settings page lists them: on the taskbar only, or one of the
 /// styles above it. Each has its name, a line saying what it is, how to make its view (none for the taskbar), and
 /// where in the demo song its preview starts. The overlay makes one view of each style to hand the lyrics to; the
-/// settings page makes its own for the previews. A new style is one line here.
+/// settings page makes its own for the previews. A new style is one line here. The styles people make come from files
+/// (<see cref="Of(SkinInfo)"/>) and are listed after these.
 /// </summary>
 public static class AboveStyles
 {
-    public sealed record Entry(LyricsAbove Value, string NameKey, string DescriptionKey, Func<IAboveLyrics>? Make, double PreviewFrom);
+    /// <param name="Skin">The file's style, for one somebody made (its name and description are its own).</param>
+    public sealed record Entry(LyricsAbove Value, string NameKey, string DescriptionKey, Func<IAboveLyrics>? Make, double PreviewFrom, SkinInfo? Skin = null)
+    {
+        public string Name => Skin?.Name ?? Loc.T(NameKey);
+
+        public string Description => Skin is not { } s ? Loc.T(DescriptionKey)
+            : (s.Description.Length > 0 ? s.Description : Loc.T(DescriptionKey)) + (s.Author.Length > 0 ? " · " + s.Author : "");
+
+        /// <summary>It is the one the settings have chosen.</summary>
+        public bool IsOn(AppSettings s) => s.LyricsAbove == Value && (Skin == null || Skin.File.Equals(s.LyricsSkin, StringComparison.OrdinalIgnoreCase));
+
+        public void Choose(AppSettings s)
+        {
+            // The file first: the overlay then makes the right style's view at once.
+            if (Skin != null) s.LyricsSkin = Skin.File;
+            s.LyricsAbove = Value;
+        }
+    }
+
+    /// <summary>A style from a file, as an entry like the others; one that can't be shown has no view to make.</summary>
+    public static Entry Of(SkinInfo skin) => new(LyricsAbove.Skin, "Opt_LyricsAbove_Skin", "Set_LyrStyle_Skin",
+        skin.Works ? () => new LyricsSkinView(skin) : null, 3.6, skin);
 
     public static readonly Entry[] All =
     [
@@ -37,6 +59,7 @@ public static class AboveStyles
         nameof(AppSettings.LyricsChatPalette), nameof(AppSettings.LyricsChatMineColor), nameof(AppSettings.LyricsChatTheirsColor),
         nameof(AppSettings.LyricsKaraokeFill), nameof(AppSettings.LyricsKaraokeTitle), nameof(AppSettings.LyricsKaraokeCountdown),
         nameof(AppSettings.LyricsFlapColor), nameof(AppSettings.LyricsNeonColor), nameof(AppSettings.LyricsLedSignColors),
+        nameof(AppSettings.LyricsSkinScale),
     ];
 
     /// <summary>A style's own options from the settings: the chat's colours, the karaoke's fill and cards.</summary>
@@ -59,6 +82,9 @@ public static class AboveStyles
                 break;
             case LyricsLedSign sign:
                 sign.SetOptions(s.LyricsLedSignColors);
+                break;
+            case LyricsSkinView skin:
+                skin.Zoom = s.LyricsSkinScale;
                 break;
         }
     }
