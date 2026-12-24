@@ -18,6 +18,26 @@ public enum WidgetPlacement { Auto, Left, Right }
 public enum LyricsPlacement { LargestGap, BesideCover }
 
 /// <summary>
+/// The lyrics shown above the taskbar instead of on it: as a chat (LyricsChat.cs), 9X karaoke (LyricsKaraoke.cs),
+/// flying comments (LyricsDanmaku.cs), a turning record (LyricsVinyl.cs), a departure board (LyricsFlap.cs) or a typewriter's paper tape
+/// (LyricsTape.cs), a neon sign (LyricsNeon.cs) or an LED shop sign (LyricsLedSign.cs). Off keeps them on the
+/// taskbar. Saved by name: new values go anywhere, but a name never changes.
+/// </summary>
+public enum LyricsAbove { Off, Chat, Karaoke, Danmaku, Vinyl, Flap, Tape, Neon, LedSign }
+
+/// <summary>The LEDs the shop sign is fitted with (LyricsLedSign.cs): the line's colour, and the sung part's.</summary>
+public enum LedSignColors { RedAmber, Green, BlueWhite }
+
+/// <summary>The neon sign's tube colour (LyricsNeon.cs): by the song (pink and blue by part, the chorus amber), or one.</summary>
+public enum NeonColor { Auto, Pink, Blue, Amber, Red, Violet }
+
+/// <summary>The colour the split-flap board's sung letters turn (LyricsFlap.cs).</summary>
+public enum FlapColor { Amber, Green, White }
+
+/// <summary>The chat's bubble colours: a few made sets, the cover's own colour, or two colours picked by hand.</summary>
+public enum ChatPalette { Coral, Ocean, Mint, Sunset, Light, Cover, Custom }
+
+/// <summary>
 /// The taskbar background MusicBar paints. Auto follows the Windows taskbar's light or dark mode, so the
 /// taskbar's own icons (black in light mode) stay readable.
 /// </summary>
@@ -165,6 +185,42 @@ public sealed class AppSettings : ObservableObject
 
     LyricsPlacement _lyricsPlacement = LyricsPlacement.BesideCover;
     public LyricsPlacement LyricsPlacement { get => _lyricsPlacement; set => Set(ref _lyricsPlacement, value); }
+
+    // The lyrics above the taskbar, as a chat or as karaoke (see LyricsAbove); off by default.
+    LyricsAbove _lyricsAbove = LyricsAbove.Off;
+    public LyricsAbove LyricsAbove { get => _lyricsAbove; set => Set(ref _lyricsAbove, value); }
+
+    // They stay while an app window is behind them (never over a full-screen app, a game or the Start menu); off, they
+    // show over the desktop only and the lyrics go back onto the taskbar meanwhile.
+    bool _lyricsAboveOverWindows = true;
+    public bool LyricsAboveOverWindows { get => _lyricsAboveOverWindows; set => Set(ref _lyricsAboveOverWindows, value); }
+
+    // Each way of showing the lyrics above the taskbar has its own options. The chat: its bubbles' colours (a set, or
+    // your messages' and the singer's colours picked by hand).
+    ChatPalette _lyricsChatPalette = ChatPalette.Coral;
+    public ChatPalette LyricsChatPalette { get => _lyricsChatPalette; set => Set(ref _lyricsChatPalette, value); }
+    string _lyricsChatMineColor = "#FF6B6B";
+    public string LyricsChatMineColor { get => _lyricsChatMineColor; set => Set(ref _lyricsChatMineColor, value); }
+    string _lyricsChatTheirsColor = "#303238";
+    public string LyricsChatTheirsColor { get => _lyricsChatTheirsColor; set => Set(ref _lyricsChatTheirsColor, value); }
+
+    // The karaoke: the colour the words fill with (a duet's tagged lines keep blue, pink and yellow), the title card
+    // before the singing, the countdown dots before each part.
+    string _lyricsKaraokeFill = "#3D8BFF";
+    public string LyricsKaraokeFill { get => _lyricsKaraokeFill; set => Set(ref _lyricsKaraokeFill, value); }
+    bool _lyricsKaraokeTitle = true;
+    public bool LyricsKaraokeTitle { get => _lyricsKaraokeTitle; set => Set(ref _lyricsKaraokeTitle, value); }
+    bool _lyricsKaraokeCountdown = true;
+    public bool LyricsKaraokeCountdown { get => _lyricsKaraokeCountdown; set => Set(ref _lyricsKaraokeCountdown, value); }
+    // The split-flap board: the colour its sung letters turn.
+    FlapColor _lyricsFlapColor = FlapColor.Amber;
+    public FlapColor LyricsFlapColor { get => _lyricsFlapColor; set => Set(ref _lyricsFlapColor, value); }
+    // The neon sign: its tube colour.
+    NeonColor _lyricsNeonColor = NeonColor.Auto;
+    public NeonColor LyricsNeonColor { get => _lyricsNeonColor; set => Set(ref _lyricsNeonColor, value); }
+    // The LED shop sign: its LEDs' colours.
+    LedSignColors _lyricsLedSignColors = LedSignColors.RedAmber;
+    public LedSignColors LyricsLedSignColors { get => _lyricsLedSignColors; set => Set(ref _lyricsLedSignColors, value); }
 
     bool _showInfoPopup = true;
     public bool ShowInfoPopup { get => _showInfoPopup; set => Set(ref _showInfoPopup, value); }
