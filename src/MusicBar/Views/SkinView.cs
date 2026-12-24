@@ -130,7 +130,7 @@ public sealed class SkinView : Border
     }
 
     double _headroomShown, _barHeight;
-    bool _isHeadroom, _headroomAbove = true;
+    bool _isHeadroom, _headroomAbove = true, _wholeStage;
 
     /// <summary>
     /// For a skin with headroom (SkinInfo.Headroom): <paramref name="shown"/> is how much of it is on screen now
@@ -144,6 +144,20 @@ public sealed class SkinView : Border
         _isHeadroom = isHeadroom;
         _barHeight = barHeight;
         _headroomAbove = above;
+        _wholeStage = false;
+    }
+
+    /// <summary>
+    /// For a picture of a skin with headroom (the gallery's tall clip): this one view holds the bar, <paramref name="barHeight"/>
+    /// DIPs along its bottom, and the headroom above it, <paramref name="shown"/> of it on show in the skin's units.
+    /// </summary>
+    public void SetStage(double shown, double barHeight)
+    {
+        _headroomShown = shown;
+        _isHeadroom = true;
+        _barHeight = barHeight;
+        _headroomAbove = true;
+        _wholeStage = true;
     }
 
     /// <summary>The stretches (in this element's units) the bar keeps to; empty for the whole width.</summary>
@@ -221,6 +235,7 @@ public sealed class SkinView : Border
         // The skin measures on the bar: drawing the headroom, it is still told the bar's height.
         double barHeight = _isHeadroom ? Math.Max(1, _barHeight) : height;
         var bar = !_isHeadroom ? new System.Numerics.Vector4(0, 1, (float)_headroomShown, 0)
+            : _wholeStage ? new System.Numerics.Vector4((float)((height - barHeight) / height), (float)(barHeight / height), (float)_headroomShown, 0)
             : _headroomAbove ? new System.Numerics.Vector4(1, (float)(barHeight / height), (float)_headroomShown, 0)
             : new System.Numerics.Vector4((float)(-barHeight / height), (float)(barHeight / height), (float)_headroomShown, 0);
 
