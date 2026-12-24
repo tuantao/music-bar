@@ -6,13 +6,19 @@ The taskbar has sat still for thirty years. Let it sing.
 
 > **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, and the online gallery runs on this repo's static site.
 
-**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-Setup.exe)
-or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.1.0-portable.zip)
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
 **Skins:** 10 sample skins are built into the app, with 138 more skins and presets in Settings' Online gallery, one click to install; the gallery is also on the [web](https://tuantao.github.io/music-bar/).
 
 **What's new**
+
+**2.3.0** · 24 Dec 2026
+- [x] Lyrics float above the taskbar in 8 styles: 9X karaoke, chat bubbles, LED sign, neon, tape, vinyl, split-flap, danmaku; live demo preview in Settings → Lyrics, and lyrics can stay on one screen only
+- [x] Custom lyric styles from a single .hlsl file, with 7 samples built in: bouncing bubbles, falling-letter tree, marquee, standing water, movie subtitles, million-view subtitles, orbit ring
+- [x] Gallery tiles show a skin's full headroom like a miniature taskbar, and new-engine skins run properly in their tiles
+- [x] Fixed opening Spotify when it is minimized to the system tray
 
 **2.1.0** · 15 Dec 2026
 - [x] Decor skins run with no music playing, staying on the taskbar like a living picture; still hidden in full screen
