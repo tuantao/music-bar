@@ -33,6 +33,8 @@
          holds more, served by the online gallery instead; a small built-in set keeps the Skins tab fast. -->
     <EmbeddedResource Include="..\..\skins\builtin\*.hlsl" LogicalName="MusicBar.Skins.%(Filename)%(Extension)" Visible="false" />
 <EmbeddedResource Include="\..\..\presets\*.json" LogicalName="MusicBar.Presets.%(Filename)%(Extension)" Visible="false" />
+    <!-- The sample lyric styles (skins\lyrics), each with the folder of its pictures. -->
+    <EmbeddedResource Include="..\..\skins\lyrics\**\*" LogicalName="MusicBar.LyricSkins.%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
     <None Include="Assets\Data\licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
