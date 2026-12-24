@@ -5,8 +5,9 @@ namespace MusicBar.Infrastructure;
 
 public static class AppPaths
 {
-    public static string DataDir { get; } = Ensure(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MusicBar"));
+    /// <summary>%LOCALAPPDATA%\MusicBar; MUSICBAR_DATA names another folder, for tools that try things out away from the user's own.</summary>
+    public static string DataDir { get; } = Ensure(Environment.GetEnvironmentVariable("MUSICBAR_DATA") is { Length: > 0 } other ? other
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MusicBar"));
 
     public static string SettingsFile => Path.Combine(DataDir, "settings.json");
     /// <summary>The settings as they were the last time the file loaded cleanly.</summary>

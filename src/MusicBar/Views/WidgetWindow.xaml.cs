@@ -143,6 +143,12 @@ public partial class WidgetWindow : Window
 
         ApplyControlStyle(s.ControlStyle, Math.Clamp(Math.Round(h * 0.8), 22, 34), textShadow);
 
+        double lyrics = Math.Clamp(Math.Round(h * 0.7), 20, 30);
+        LyricsButton.Width = LyricsButton.Height = lyrics;
+        LyricsIcon.Width = LyricsIcon.Height = Math.Round(lyrics * 0.62);
+        LyricsLines.Stroke = LyricsNote.Fill = lightBar ? Ink : Brushes.White;
+        LyricsButton.Effect = textShadow ? _textShadow : null;
+
         CoverButton.Visibility = s.ShowAlbumArt ? Visibility.Visible : Visibility.Collapsed;
         ControlsShell.Visibility = s.ShowControls ? Visibility.Visible : Visibility.Collapsed;
 
@@ -283,9 +289,10 @@ public partial class WidgetWindow : Window
             Grid.SetColumn(e, _vertical ? 0 : slot);
             Grid.SetRow(e, _vertical ? slot : 0);
         }
-        Put(LyricsHost, _anchorEnd ? 0 : 2);
-        Put(CoverButton, 1);
-        Put(ControlsShell, _anchorEnd ? 2 : 0);
+        Put(LyricsHost, _anchorEnd ? 0 : 3);
+        Put(LyricsButton, _anchorEnd ? 1 : 2);
+        Put(CoverButton, _anchorEnd ? 2 : 1);
+        Put(ControlsShell, _anchorEnd ? 3 : 0);
 
         // The track across the taskbar fills the pill, so cover and buttons sit in its middle; left
         // to size itself, it kept to the content's height and pushed everything up on a 48 px taskbar.
@@ -318,6 +325,20 @@ public partial class WidgetWindow : Window
         UpdateOverlayGlyph();
     }
 
+    /// <summary>
+    /// The button that opens the whole song's lyrics, for lyrics shown above the taskbar: those let every click
+    /// through, so without it there is nothing on the taskbar to click.
+    /// </summary>
+    public void SetLyricsButton(bool shown)
+    {
+        var visibility = shown && !_vertical ? Visibility.Visible : Visibility.Collapsed;
+        if (LyricsButton.Visibility == visibility) return;
+        LyricsButton.Visibility = visibility;
+        if (visibility != Visibility.Visible) return;
+        LyricsButton.Opacity = 0;
+        Fade(LyricsButton, 1, TimeSpan.FromMilliseconds(260));
+    }
+
     void FitLyrics(bool animate)
     {
         var size = _vertical ? HeightProperty : WidthProperty;
@@ -326,7 +347,7 @@ public partial class WidgetWindow : Window
         {
             double fixedPart = _vertical
                 ? CoverButton.ActualHeight + ControlsShell.ActualHeight + ControlsShell.Margin.Top + ControlsShell.Margin.Bottom + 8
-                : CoverButton.ActualWidth + ControlsShell.ActualWidth + 8;
+                : CoverButton.ActualWidth + ControlsShell.ActualWidth + 8 + (LyricsButton.Visibility == Visibility.Visible ? LyricsButton.Width + 1 : 0);
             target = Math.Max(0, (_vertical ? ActualHeight : ActualWidth) - fixedPart);
         }
         if (!animate)
@@ -539,6 +560,12 @@ public partial class WidgetWindow : Window
         CancelInfo();
         LyricsClicked?.Invoke();
         e.Handled = true;
+    }
+
+    void LyricsButton_Click(object sender, RoutedEventArgs e)
+    {
+        CancelInfo();
+        LyricsClicked?.Invoke();
     }
 
     void Lyrics_MouseWheel(object sender, MouseWheelEventArgs e)

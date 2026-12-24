@@ -19,19 +19,25 @@ namespace MusicBar.Services;
 /// <item>visualizer: moves with the music.</item>
 /// <item>led: an RGB LED strip (listed with the built-in strips).</item>
 /// <item>skin (also decor): a decoration, made to look good with no music at all. It stays on when nothing plays (even
-/// with "hide when no music is playing"), and its clock and frames keep their full pace then (upstream 2.0.4).</item>
+/// with "hide when no music is playing"), and its clock and frames keep their full pace then (2.0.4).</item>
+/// <item>lyrics: not on the taskbar at all but a way of showing the lyrics above it (2.2, docs/lyrics.md): texts and
+/// pictures its header places on a stage (<see cref="LyricSkinSpec"/>), and a shader only if it wants one.</item>
 /// </list>
 /// </summary>
-public enum SkinKind { Progress, Visualizer, Led, Decor }
+public enum SkinKind { Progress, Visualizer, Led, Decor, Lyrics }
 
 /// <summary>
 /// A skin as MusicBar knows it: what its header says, and its compiled shader (or why it didn't compile).
 /// <paramref name="Headroom"/>: how far (DIPs) it may draw above the taskbar, from "//! headroom: N"; 0 for most.
 /// </summary>
 public sealed record SkinInfo(string File, string Name, string Author, string Description, SkinKind Kind, byte[]? Bytecode, string? Error, int Headroom = 0,
-                              SkinFeatures? Features = null)
+                              SkinFeatures? Features = null, LyricSkinSpec? Lyrics = null, byte[]? Mover = null)
 {
-    public bool Works => Bytecode != null;
+    /// <summary>It can be shown. A lyric style needs no shader for that: its texts and pictures are drawn without one.</summary>
+    public bool Works => Bytecode != null || (Lyrics != null && Error == null);
+
+    /// <summary>The files kept in the folder named after it: its layers, and a lyric style's own fonts.</summary>
+    public IReadOnlyList<string> Files => Lyrics?.Files ?? (Features?.Layers ?? []).Select(l => l.File).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     /// <summary>Moves with the music rather than showing progress (a visualizer or an LED strip): its previews get made-up music.</summary>
     public bool Visualizer => Kind is SkinKind.Visualizer or SkinKind.Led;
@@ -187,7 +193,7 @@ public static class SkinLibrary
             float beat : packoffset(c8);
             float bottomEdge : packoffset(c9);
             float2 musicbarSpan : packoffset(c10);
-            float intensity : packoffset(c15);
+            float intensity : packoffset(c35);
         };
         Texture2D musicbarAudio : register(t1);
         SamplerState musicbarAudioSampler : register(s1);
@@ -250,6 +256,113 @@ public static class SkinLibrary
         float4 cover(float2 p) { return coverBlur(p, 0); }
 
         """;
+
+    /// <summary>
+    /// What a lyric style's shader gets on top of the engine's prelude (docs/lyrics.md, "Shader"): the texts handed to
+    /// it, a map of the letters of the line being sung, and where the singing is. Its uv covers the whole stage.
+    /// </summary>
+    static readonly string LyricsPrelude11 = EnginePrelude11.Replace(
+        "float4 musicbarClock : packoffset(c14);",
+        "float4 musicbarClock : packoffset(c14);\n    float4 musicbarLineBox : packoffset(c15);\n    float4 musicbarWordBox : packoffset(c16);\n    float4 musicbarLine : packoffset(c17);\n    float4 musicbarWord : packoffset(c18);\n    float4 musicbarTexts[16] : packoffset(c19);") + """
+        Texture2D musicbarLyrics : register(t6);
+        Texture2D musicbarGlyphs : register(t7);
+        float4 lineBox() { return musicbarLineBox; }
+        float4 wordBox() { return musicbarWordBox; }
+        float sungX() { return musicbarLine.x; }
+        float lineAge() { return musicbarLine.y; }
+        float lineLeft() { return musicbarLine.z; }
+        float lineProgress() { return musicbarLine.w; }
+        float wordAge() { return musicbarWord.x; }
+        float lineIndex() { return musicbarWord.y; }
+        float wordIndex() { return musicbarWord.z; }
+        float singing() { return musicbarWord.w; }
+        float4 textBox(int i) { return i >= 0 && i < 8 ? musicbarTexts[i * 2] : float4(0, 0, 0, 0); }
+        float4 musicbarText(int i) { return i >= 0 && i < 8 ? musicbarTexts[i * 2 + 1] : float4(-1, -1000, 0, -1000); }
+        bool textShown(int i) { return textBox(i).z > textBox(i).x; }
+        float textLine(int i) { return musicbarText(i).x; }
+        float textAge(int i) { return musicbarText(i).y; }
+        float textLeft(int i) { return musicbarText(i).z; }
+        float textSince(int i) { return musicbarText(i).w; }
+        float4 lyrics(float2 uv) { return all(uv >= 0) && all(uv <= 1) ? musicbarLyrics.SampleLevel(musicbarLinear, uv, 0) : float4(0, 0, 0, 0); }
+        float4 glyph(float2 uv)
+        {
+            uint musicbarW, musicbarH;
+            musicbarGlyphs.GetDimensions(musicbarW, musicbarH);
+            float4 g = all(uv >= 0) && all(uv < 1) ? musicbarGlyphs.Load(int3(uv * float2(musicbarW, musicbarH), 0)) : float4(0, 0, 0, 0);
+            return g.w > 0 ? float4(g.x, g.y, saturate((musicbarLine.y - g.z) / max(g.w - g.z, 0.01)), 1) : float4(0, 0, 0, 0);
+        }
+        struct Letter
+        {
+            float2 pos;
+            float2 scale;
+            float angle;
+            float depth;
+            float4 color;
+            float4 memory;
+            float2 home;
+            float2 box;
+            float index;
+            float count;
+            float word;
+            float words;
+            float lineNumber;
+            float text;
+            float random;
+            float since;
+            float age;
+            float left;
+            float sung;
+            float length;
+        };
+
+        """;
+
+    /// <summary>
+    /// Put after a lyric style that moves its letters itself (letter(inout Letter l), docs/lyrics.md): a pixel shader that
+    /// fills a table, a column for each letter, a row for each four numbers of its answer (LetterMover reads it back).
+    /// </summary>
+    const string MoverEntry = """
+
+        #line 1 "musicbar"
+        Texture2D<float4> musicbarLetters : register(t8);
+        float4 musicbarMove(float2 uv : TEXCOORD0, float4 musicbarPosition : SV_Position) : SV_Target
+        {
+            int i = (int)musicbarPosition.x, part = (int)musicbarPosition.y;
+            float4 a = musicbarLetters.Load(int3(i, 0, 0)), b = musicbarLetters.Load(int3(i, 1, 0));
+            float4 c = musicbarLetters.Load(int3(i, 2, 0)), d = musicbarLetters.Load(int3(i, 3, 0));
+            if (i >= (int)b.y) return 0;
+            Letter l;
+            l.pos = l.home = a.xy;
+            l.box = a.zw;
+            l.scale = 1;
+            l.angle = l.depth = 0;
+            l.color = 1;
+            l.memory = musicbarLetters.Load(int3(i, 4, 0));
+            l.index = b.x; l.count = b.y; l.word = b.z; l.words = b.w;
+            l.lineNumber = c.x; l.text = c.y; l.random = c.z; l.since = c.w;
+            l.age = d.x; l.left = d.y; l.sung = d.z; l.length = d.w;
+            letter(l);
+            return part == 0 ? float4(l.pos, l.scale) : part == 1 ? float4(l.angle, l.depth, 0, 1) : part == 2 ? l.color : l.memory;
+        }
+        """;
+
+    /// <summary>The letter() of a lyric style, compiled (and kept) on its own; WARP runs it, so always shader model 5.</summary>
+    static byte[]? Mover(string source, bool compile, out string? error)
+    {
+        error = null;
+        var path = KeptPath(source, $"letters-{Hash(LyricsPrelude11 + MoverEntry)}");
+        try
+        {
+            if (File.Exists(path)) return File.ReadAllBytes(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+        if (!compile) return null;
+        var code = Compile(source + MoverEntry, "musicbarMove", true, out error, "ps_5_0");
+        if (code != null) Keep(path, code);
+        return code;
+    }
 
     /// <summary>The same names on WPF (no previous frame, no cover, no second pass, no clock: mid afternoon), so such a skin still compiles there.</summary>
     static readonly string EnginePrelude = HeadroomPrelude + """
@@ -315,6 +428,8 @@ public static class SkinLibrary
     /// <summary>The code put round a skin for a target: the prelude in front, the entry point after.</summary>
     static (string Prelude, string Entry) Wrap(string source, bool direct3D11)
     {
+        // A lyric style's shader is for Direct3D 11 only; with none, its texts and pictures show without it.
+        if (KindOf(source) == SkinKind.Lyrics) return (LyricsPrelude11, HeadroomEntry11);
         if (FeaturesOf(source) != null) return direct3D11 ? (EnginePrelude11, HeadroomEntry11) : (EnginePrelude, HeadroomEntry);
         if (HeadroomOf(source) > 0) return direct3D11 ? (HeadroomPrelude11, HeadroomEntry11) : (HeadroomPrelude, HeadroomEntry);
         return direct3D11 ? (Prelude11, Entry11) : (Prelude, Entry);
@@ -380,11 +495,15 @@ public static class SkinLibrary
 
     static readonly Dictionary<string, (DateTime Written, SkinInfo Info)> Cache = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Every skin in the folder, compiled (once per change of the file); with <paramref name="compile"/> false, the ones that need no compiling.</summary>
-    public static IReadOnlyList<SkinInfo> List(bool compile = true)
+    /// <summary>
+    /// Every skin in the folder, compiled (once per change of the file); with <paramref name="compile"/> false, the ones
+    /// that need no compiling. The lyric styles are kept in the same folder but listed on their own (<paramref name="lyrics"/>).
+    /// </summary>
+    public static IReadOnlyList<SkinInfo> List(bool compile = true, bool lyrics = false)
     {
         if (!Directory.Exists(Folder)) return [];
         return Directory.EnumerateFiles(Folder, "*.hlsl")
+            .Where(path => KindOfFile(Path.GetFileName(path)) == SkinKind.Lyrics == lyrics)
             .Select(path => Load(Path.GetFileName(path), compile))
             .OfType<SkinInfo>()
             .OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -431,9 +550,9 @@ public static class SkinLibrary
         var name = Path.GetFileName(path);
         if (!name.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase)) name = Path.GetFileNameWithoutExtension(name) + ".hlsl";
         File.Copy(path, Path.Combine(Folder, name), overwrite: true);
-        // A skin with layers brings the folder of its pictures along, when it sits beside it.
+        // A skin with layers brings the folder of its pictures along, when it sits beside it (a lyric style, its fonts too).
         var assets = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path));
-        if (info.Features?.HasLayers == true && Directory.Exists(assets))
+        if (info.Files.Count > 0 && Directory.Exists(assets) && !SameFolder(assets, AssetFolder(name)))
         {
             var into = AssetFolder(name);
             Directory.CreateDirectory(into);
@@ -443,6 +562,9 @@ public static class SkinLibrary
         Log.Info($"Skin imported: {name}");
         return Load(name)!;
     }
+
+    static bool SameFolder(string a, string b) =>
+        string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     public static void Delete(string file)
     {
@@ -455,19 +577,27 @@ public static class SkinLibrary
     }
 
     /// <summary>Writes the sample skins that ship with MusicBar into the folder (a skin of the same name is left alone).</summary>
-    public static int InstallSamples()
+    public static int InstallSamples() => InstallSamples("MusicBar.Skins.");
+
+    /// <summary>The same for the sample lyric styles, with the folders of their pictures and fonts.</summary>
+    public static int InstallLyricSamples() => InstallSamples("MusicBar.LyricSkins.");
+
+    /// <returns>How many skins were added (their pictures and fonts aside).</returns>
+    static int InstallSamples(string prefix)
     {
-        Directory.CreateDirectory(Folder);
         int added = 0;
         var assembly = Assembly.GetExecutingAssembly();
-        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.StartsWith("MusicBar.Skins.", StringComparison.Ordinal)))
+        // Pictures first, as when one is downloaded: a style never shows up without them.
+        foreach (var resource in assembly.GetManifestResourceNames().Where(n => n.StartsWith(prefix, StringComparison.Ordinal))
+                     .OrderBy(n => n.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase)))
         {
-            var target = Path.Combine(Folder, resource["MusicBar.Skins.".Length..]);
+            var target = Path.Combine(Folder, resource[prefix.Length..]);
             if (File.Exists(target)) continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using var stream = assembly.GetManifestResourceStream(resource)!;
             using var file = File.Create(target);
             stream.CopyTo(file);
-            added++;
+            if (target.EndsWith(".hlsl", StringComparison.OrdinalIgnoreCase)) added++;
         }
         if (added > 0) Log.Info($"Sample skins installed: {added}");
         return added;
@@ -564,6 +694,8 @@ public static class SkinLibrary
             Log.Info($"Retired samples cleared, but the note saying so could not be written: {ex.Message}");
         }
     }
+    /// <summary>A skin read from its text rather than from the folder (a gallery tile's preview); compiles when it has to.</summary>
+    public static SkinInfo FromSource(string file, string source) => Read(file, source)!;
 
     /// <summary>Reads the header ("//! name: ...") and compiles the shader (null when it isn't kept and <paramref name="compile"/> is false).</summary>
     static SkinInfo? Read(string file, string source, bool compile = true)
@@ -585,9 +717,30 @@ public static class SkinLibrary
             }
         }
         string? error = null;
+        var kind = KindOf(source);
+        if (kind == SkinKind.Lyrics)
+        {
+            var lyrics = LyricSkinSpec.Parse(source);
+            byte[]? code = null;
+            // With no Direct3D 11 to run it, a shader isn't compiled: the texts and pictures show without it.
+            if (lyrics.HasMain && _target11 != null)
+            {
+                code = Kept(source) ?? (compile ? CompileKept(source, out error) : null);
+                if (code == null && !compile) return null;
+            }
+            byte[]? mover = null;
+            if (lyrics.HasLetter && error == null)
+            {
+                mover = Mover(source, compile, out error);
+                if (mover == null && !compile) return null;
+            }
+            // Nothing on the stage and nothing to paint it: what is wrong with its lines is why.
+            if (!lyrics.HasMain && lyrics.Elements.Count == 0) error = string.Join("\n", lyrics.Problems);
+            return new SkinInfo(file, name, author, description, kind, code, error, 0, FeaturesOf(source), lyrics, mover);
+        }
         var bytecode = Kept(source) ?? (compile ? CompileKept(source, out error) : null);
         if (bytecode == null && !compile) return null;
-        return new SkinInfo(file, name, author, description, KindOf(source), bytecode, error, HeadroomOf(source), FeaturesOf(source));
+        return new SkinInfo(file, name, author, description, kind, bytecode, error, HeadroomOf(source), FeaturesOf(source));
     }
 
     /// <summary>What a skin is for, from its header's "//! kind: ..." (progress when it has none or one not known).</summary>
@@ -609,6 +762,7 @@ public static class SkinLibrary
         "visualizer" => SkinKind.Visualizer,
         "led" => SkinKind.Led,
         "skin" or "decor" or "decoration" => SkinKind.Decor,
+        "lyrics" or "lyric" => SkinKind.Lyrics,
         _ => SkinKind.Progress,
     };
 
@@ -657,6 +811,7 @@ public static class SkinLibrary
         try
         {
             byte[]? Read(string? key) => key != null && File.Exists(KeptPath(source, key)) ? File.ReadAllBytes(KeptPath(source, key)) : null;
+            if (KindOf(source) == SkinKind.Lyrics) return Read(Direct3DKey(source));
             if (_renderer == SkinRenderer.Wpf) return Read(WpfKey(source));
             if (_renderer == SkinRenderer.Direct3D11) return Read(Direct3DKey(source));
             // Auto: a 2.0 skin goes to Direct3D 11; others the WPF effect when it fits, else the Direct3D 11 shader.
@@ -746,6 +901,7 @@ public static class SkinLibrary
     /// </summary>
     public static byte[]? Compile(string source, out string? error)
     {
+        if (KindOf(source) == SkinKind.Lyrics) return Compile(source, true, out error);
         if (_renderer != SkinRenderer.Auto) return Compile(source, _renderer == SkinRenderer.Direct3D11, out error);
         // Auto: a skin using the 2.0 engine (its previous frame, the cover, bloom) only has them on Direct3D 11.
         if (FeaturesOf(source) != null && _target11 != null) return Compile(source, true, out error);
@@ -771,7 +927,7 @@ public static class SkinLibrary
     /// <summary>The same, for the target asked for whichever is in use (for comparing the two).</summary>
     public static byte[]? Compile(string source, bool direct3D11, out string? error)
     {
-        bool headroom = HeadroomOf(source) > 0 || FeaturesOf(source) != null;
+        bool headroom = HeadroomOf(source) > 0 || FeaturesOf(source) != null || KindOf(source) == SkinKind.Lyrics;
         var (_, entry) = Wrap(source, direct3D11);
         var wrapped = Compile(source + entry, "musicbarMain", direct3D11, out error);
         // A main of another shape won't take the entry point; on its own, its errors are its own. Never for a skin
@@ -802,10 +958,10 @@ public static class SkinLibrary
 
     static string? _compilerKey;
 
-    static byte[]? Compile(string source, string entry, bool direct3D11, out string? error)
+    static byte[]? Compile(string source, string entry, bool direct3D11, out string? error, string? model = null)
     {
         error = null;
-        var target = direct3D11 ? _target11 ?? "ps_5_0" : TargetWpf;
+        var target = model ?? (direct3D11 ? _target11 ?? "ps_5_0" : TargetWpf);
         var (prelude, _) = Wrap(source, direct3D11);
         var text = Encoding.UTF8.GetBytes(prelude + "#line 1 \"skin\"\n" + source);
         // Shader model 5 takes the older syntax skins are written in (COLOR, TEXCOORD) only when asked to.

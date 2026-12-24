@@ -239,15 +239,7 @@ public sealed class SkinView : Border
             : _headroomAbove ? new System.Numerics.Vector4(1, (float)(barHeight / height), (float)_headroomShown, 0)
             : new System.Numerics.Vector4((float)(-barHeight / height), (float)(barHeight / height), (float)_headroomShown, 0);
 
-        // Row one, the spectrum (low notes on the left); row two, the waveform around the middle grey.
-        var wave = engine.WaveNow;
-        for (int x = 0; x < 256; x++)
-        {
-            byte level = (byte)Math.Round(Math.Clamp(engine.Band(x / 255.0), 0, 1) * 255);
-            byte sample = (byte)Math.Round(Math.Clamp(wave[x * wave.Length / 256] * 0.5 + 0.5, 0, 1) * 255);
-            Put(x, level);
-            Put(256 + x, sample);
-        }
+        FillAudio(engine, _pixels);
 
         var inputs = new SkinInputs
         {
@@ -311,18 +303,31 @@ public sealed class SkinView : Border
     }
 
     /// <summary>The PC's local clock for a skin (SkinInputs.Clock): the hour with its fraction, the day of the year, the weekend.</summary>
-    static System.Numerics.Vector4 LocalClock()
+    internal static System.Numerics.Vector4 LocalClock()
     {
         var now = DateTime.Now;
         return new System.Numerics.Vector4((float)now.TimeOfDay.TotalHours, now.DayOfYear,
             now.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? 1 : 0, 0);
     }
 
-    void Put(int i, byte value)
+    /// <summary>
+    /// The sound as the 256 by 2 picture shaders read (BGRA): row one, the spectrum (low notes on the left); row two, the
+    /// waveform around the middle grey.
+    /// </summary>
+    internal static void FillAudio(SeekRenderer engine, byte[] pixels)
     {
-        int o = i * 4;
-        _pixels[o] = _pixels[o + 1] = _pixels[o + 2] = value;
-        _pixels[o + 3] = 255;
+        void Put(int i, byte value)
+        {
+            int o = i * 4;
+            pixels[o] = pixels[o + 1] = pixels[o + 2] = value;
+            pixels[o + 3] = 255;
+        }
+        var wave = engine.WaveNow;
+        for (int x = 0; x < 256; x++)
+        {
+            Put(x, (byte)Math.Round(Math.Clamp(engine.Band(x / 255.0), 0, 1) * 255));
+            Put(256 + x, (byte)Math.Round(Math.Clamp(wave[x * wave.Length / 256] * 0.5 + 0.5, 0, 1) * 255));
+        }
     }
 
     /// <summary>

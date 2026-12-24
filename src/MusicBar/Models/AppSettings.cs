@@ -20,10 +20,11 @@ public enum LyricsPlacement { LargestGap, BesideCover }
 /// <summary>
 /// The lyrics shown above the taskbar instead of on it: as a chat (LyricsChat.cs), 9X karaoke (LyricsKaraoke.cs),
 /// flying comments (LyricsDanmaku.cs), a turning record (LyricsVinyl.cs), a departure board (LyricsFlap.cs) or a typewriter's paper tape
-/// (LyricsTape.cs), a neon sign (LyricsNeon.cs) or an LED shop sign (LyricsLedSign.cs). Off keeps them on the
-/// taskbar. Saved by name: new values go anywhere, but a name never changes.
+/// (LyricsTape.cs), a neon sign (LyricsNeon.cs) or an LED shop sign (LyricsLedSign.cs); or a style someone made, from a
+/// file (LyricsSkinView.cs, <see cref="AppSettings.LyricsSkin"/> says which). Off keeps them on the taskbar. Saved by
+/// name: new values go anywhere, but a name never changes.
 /// </summary>
-public enum LyricsAbove { Off, Chat, Karaoke, Danmaku, Vinyl, Flap, Tape, Neon, LedSign }
+public enum LyricsAbove { Off, Chat, Karaoke, Danmaku, Vinyl, Flap, Tape, Neon, LedSign, Skin }
 
 /// <summary>The LEDs the shop sign is fitted with (LyricsLedSign.cs): the line's colour, and the sung part's.</summary>
 public enum LedSignColors { RedAmber, Green, BlueWhite }
@@ -189,6 +190,14 @@ public sealed class AppSettings : ObservableObject
     // The lyrics above the taskbar, as a chat or as karaoke (see LyricsAbove); off by default.
     LyricsAbove _lyricsAbove = LyricsAbove.Off;
     public LyricsAbove LyricsAbove { get => _lyricsAbove; set => Set(ref _lyricsAbove, value); }
+
+    /// <summary>With <see cref="Models.LyricsAbove.Skin"/>: the lyric style's file in the Skins folder ("//! kind: lyrics").</summary>
+    string _lyricsSkin = "";
+    public string LyricsSkin { get => _lyricsSkin; set => Set(ref _lyricsSkin, value ?? ""); }
+
+    /// <summary>How large such a style is shown, 1 as its maker drew it.</summary>
+    double _lyricsSkinScale = 1;
+    public double LyricsSkinScale { get => _lyricsSkinScale; set => Set(ref _lyricsSkinScale, Math.Clamp(value, 0.6, 1.6)); }
 
     // They stay while an app window is behind them (never over a full-screen app, a game or the Start menu); off, they
     // show over the desktop only and the lyrics go back onto the taskbar meanwhile.

@@ -120,11 +120,28 @@ public sealed class SkinLayerSet
     }
 }
 
+/// <summary>Pictures the CPU draws for a skin's frame, for Direct3D 11 to lay behind and in front of what the shader paints.</summary>
+public abstract class LayerCanvas
+{
+    public int PixelWidth { get; protected init; }
+    public int PixelHeight { get; protected init; }
+    /// <summary>Where a skin's own y falls in the pictures, top to bottom: v = MapA + y * MapK.</summary>
+    public float MapA { get; protected init; }
+    public float MapK { get; protected init; }
+
+    /// <summary>The pictures, premultiplied BGRA (null when nothing goes there).</summary>
+    public SKBitmap? Back { get; protected set; }
+    public SKBitmap? Front { get; protected set; }
+
+    /// <summary>Bumped each time the pictures are drawn again: the card takes them anew when it changed.</summary>
+    public int Version { get; protected set; }
+}
+
 /// <summary>
 /// Where one skin's layers are drawn for one size of bar: a back and a front picture (only those its layers use), in
 /// the screen's pixels, the bar and its headroom together, the headroom side up as the screen has it.
 /// </summary>
-public sealed class SkinLayerCanvas
+public sealed class SkinLayerCanvas : LayerCanvas
 {
     readonly SkinLayerSet _set;
     readonly double _width, _bar, _headroom, _dpiX, _dpiY;
@@ -148,18 +165,6 @@ public sealed class SkinLayerCanvas
     }
 
     internal long LastUsed { get; set; }
-
-    public int PixelWidth { get; }
-    public int PixelHeight { get; }
-    public float MapA { get; }
-    public float MapK { get; }
-
-    /// <summary>The pictures, premultiplied BGRA (null when no layer goes there).</summary>
-    public SKBitmap? Back { get; private set; }
-    public SKBitmap? Front { get; private set; }
-
-    /// <summary>Bumped each time the pictures are drawn again: the card takes them anew when it changed.</summary>
-    public int Version { get; private set; }
 
     internal bool Fits(double width, double bar, double headroom, bool above, double dpiX, double dpiY) =>
         Math.Abs(width - _width) < 0.5 && Math.Abs(bar - _bar) < 0.5 && Math.Abs(headroom - _headroom) < 0.5 && above == _above
@@ -275,7 +280,7 @@ public sealed class SkinLayerCanvas
         canvas.Flush();
     }
 
-    static SKBlendMode BlendOf(string blend) => blend switch
+    internal static SKBlendMode BlendOf(string blend) => blend switch
     {
         "add" or "plus" => SKBlendMode.Plus,
         "screen" => SKBlendMode.Screen,
@@ -292,6 +297,10 @@ public interface ILayerAsset : IDisposable
 {
     float Width { get; }
     float Height { get; }
+    /// <summary>How long one run of it is, in seconds; 0 for a still (and an SVG, whose run isn't known).</summary>
+    double Length { get; }
+    /// <summary>It changes as time goes by.</summary>
+    bool Moves { get; }
     void Draw(SKCanvas canvas, SKRect dest, double seconds);
 }
 
@@ -330,6 +339,8 @@ public sealed class LottieAsset : ILayerAsset
 
     public float Width => _animation.Size.Width;
     public float Height => _animation.Size.Height;
+    public double Length => _length;
+    public bool Moves => true;
 
     /// <summary>From its JSON; pictures it names are looked for in <paramref name="folder"/>.</summary>
     public static LottieAsset FromJson(string json, string? folder)
@@ -409,6 +420,8 @@ public sealed class SvgAsset : ILayerAsset
 
     public float Width => _bounds.Width;
     public float Height => _bounds.Height;
+    public double Length => 0;
+    public bool Moves => _svg.HasAnimations;
 
     public static SvgAsset Open(string path)
     {
@@ -457,6 +470,8 @@ public sealed class ImageAsset : ILayerAsset
 
     public float Width { get; }
     public float Height { get; }
+    public double Length => _frames.Count > 1 ? _length : 0;
+    public bool Moves => _frames.Count > 1;
 
     public static ImageAsset Open(string path)
     {
@@ -493,20 +508,30 @@ public sealed class ImageAsset : ILayerAsset
         return new ImageAsset(frames, info.Width, info.Height);
     }
 
-    public void Draw(SKCanvas canvas, SKRect dest, double seconds)
+    SKImage ImageAt(double seconds)
     {
         var image = _frames[0].Image;
-        if (_frames.Count > 1)
+        if (_frames.Count <= 1) return image;
+        double at = seconds % _length;
+        if (at < 0) at += _length;
+        foreach (var (frame, until) in _frames)
         {
-            double at = seconds % _length;
-            if (at < 0) at += _length;
-            foreach (var (frame, until) in _frames)
-            {
-                image = frame;
-                if (at < until) break;
-            }
+            image = frame;
+            if (at < until) break;
         }
-        canvas.DrawImage(image, dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        return image;
+    }
+
+    public void Draw(SKCanvas canvas, SKRect dest, double seconds) =>
+        canvas.DrawImage(ImageAt(seconds), dest, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+
+    /// <summary>Stretched to <paramref name="dest"/> with its corners kept as they are (a pixel of the picture to a DIP); smaller than its corners, they shrink.</summary>
+    public void DrawSliced(SKCanvas canvas, SKRect dest, double seconds, (int Left, int Top, int Right, int Bottom) slice)
+    {
+        var image = ImageAt(seconds);
+        int left = Math.Clamp(slice.Left, 0, image.Width - 1), top = Math.Clamp(slice.Top, 0, image.Height - 1);
+        var middle = new SKRectI(left, top, Math.Max(left + 1, image.Width - slice.Right), Math.Max(top + 1, image.Height - slice.Bottom));
+        canvas.DrawImageNinePatch(image, middle, dest, SKFilterMode.Linear);
     }
 
     public void Dispose()

@@ -30,7 +30,17 @@ public partial class SettingsWindow
     sealed record GalleryTile(GalleryItem Item, Border Tile, SeekRenderer Engine, SkinView? Shader, Image? Picture, Button Get)
     {
         public Grid? Stage { get; init; }
+        /// <summary>A lyric style's place on the screen, and its view once it is running there.</summary>
+        public LyricSlot? Lyrics { get; init; }
     }
+
+    sealed class LyricSlot
+    {
+        public required Grid Screen;
+        public LyricsSkinView? View;
+        public LyricsCloseUp? Close;
+    }
+
     sealed record ShareChoice(string Label, SkinInfo? Skin);
 
     Community? _community;
@@ -74,7 +84,7 @@ public partial class SettingsWindow
     void BuildGalleryTabs()
     {
         foreach (var (category, key) in new[] { ("", "Set_Gal_All"), ("visualizer", "Set_Progress_GroupVisualizer"), ("progress", "Set_Progress_TabProgress"),
-                                                ("led", "Set_Progress_GroupLed"), ("skin", "Set_Progress_TabSkins") })
+                                                ("led", "Set_Progress_GroupLed"), ("skin", "Set_Progress_TabSkins"), ("lyrics", "Set_Gal_TabLyrics") })
         {
             var tab = new Border { Padding = new Thickness(12, 6, 13, 6), CornerRadius = new CornerRadius(7), Cursor = Cursors.Hand,
                 Child = new TextBlock { Text = Loc.T(key), FontSize = 12.5 } };
@@ -145,7 +155,8 @@ public partial class SettingsWindow
         Image? picture = null;
         var stage = new Grid { Width = TileStageWidth, Height = TileBar };
         stage.Children.Add(engine);
-        if (item.IsSkin)
+        if (IsLyrics(item)) engine.Visibility = Visibility.Hidden;
+        else if (item.IsSkin)
         {
             engine.Look = item.Category is "visualizer" or "led" ? SeekStyle.Equalizer : SeekStyle.Classic;
             engine.Skinned = true;
@@ -169,7 +180,17 @@ public partial class SettingsWindow
                 Center = new Point(0.5, 1.05), GradientOrigin = new Point(0.5, 1.05), RadiusX = 0.75, RadiusY = 1.15,
             },
         });
-        screen.Children.Add(new Viewbox { Child = stage, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom });
+        LyricSlot? lyrics = null;
+        if (IsLyrics(item))
+        {
+            // The lyrics are above the taskbar: a sliver of it along the bottom for them to stand on, as on the lyrics page.
+            var strip = new Grid { Margin = new Thickness(6, 4, 6, 9), ClipToBounds = true };
+            screen.Background = Wallpaper;
+            screen.Children.Add(new Border { Height = 9, VerticalAlignment = VerticalAlignment.Bottom, Background = TaskbarBrush, BorderBrush = Hairline, BorderThickness = new Thickness(0, 1, 0, 0) });
+            screen.Children.Add(strip);
+            lyrics = new LyricSlot { Screen = strip };
+        }
+        else screen.Children.Add(new Viewbox { Child = stage, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom });
         if (item.IsSkin && item.PreviewUrl != null)
         {
             // The gallery's picture of the skin: for one with layer files until it is installed here, for the others
@@ -183,8 +204,9 @@ public partial class SettingsWindow
 
         var get = new Button { Padding = new Thickness(12, 3, 12, 3), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         var tile = GalleryCard(screen, item.Name, $"{Loc.T("Set_Gal_By")} {item.Author} · {Loc.T("Set_Gal_Downloads", item.Downloads)}", get, TileScreenHeight);
-        var entry = new GalleryTile(item, tile, engine, shader, picture, get) { Stage = stage };
-        if (shader != null) _pendingPreviews[tile] = () => PreviewSkinAsync(entry, ct);
+        var entry = new GalleryTile(item, tile, engine, shader, picture, get) { Stage = stage, Lyrics = lyrics };
+        if (lyrics != null) _pendingPreviews[tile] = () => PreviewLyricsAsync(entry, ct);
+        else if (shader != null) _pendingPreviews[tile] = () => PreviewSkinAsync(entry, ct);
         PaintGet(entry);
         get.Click += async (_, e) =>
         {
@@ -313,6 +335,46 @@ public partial class SettingsWindow
         }
     }
 
+    static bool IsLyrics(GalleryItem item) => item.IsSkin && item.Category == "lyrics";
+
+    /// <summary>
+    /// A lyric style's preview: running the demo song in the tile when all it needs is its own file (or it is installed
+    /// here, files and all), else the gallery's picture of it.
+    /// </summary>
+    async Task PreviewLyricsAsync(GalleryTile t, CancellationToken ct)
+    {
+        var item = t.Item;
+        if (t.Lyrics is not { } slot) return;
+        try
+        {
+            SkinInfo? skin = null;
+            if (HasLayerFiles(item)) skin = await Task.Run(() => InstalledWithLayers(item), ct);
+            if (skin == null && t.Picture is { } picture && item.PreviewUrl != null && await Hub.ImageAsync(item.PreviewUrl, ct) is { } bytes
+                && !ct.IsCancellationRequested && DecodePicture(bytes, 480) is { } image)
+            {
+                picture.Source = image;
+                picture.Visibility = Visibility.Visible;
+            }
+            if (skin == null && !HasLayerFiles(item))
+            {
+                var text = await Hub.FetchAsync(item, ct, preview: true);
+                skin = await Task.Run(() => SkinLibrary.FromSource("gallery " + LookPresets.SafeName(item.Slug), text), ct);
+            }
+            if (skin is not { Works: true, Lyrics: not null } || ct.IsCancellationRequested) return;
+            var view = new LyricsSkinView(skin);
+            DressPreview(view);
+            if (item.Colors.Select(TryColor).OfType<Color>().ToArray() is { Length: 3 } own) view.SetColors(own[0], own[1], animate: false, own[2]);
+            slot.Screen.Children.Clear();
+            slot.Close = new LyricsCloseUp(view, SceneWidth);
+            slot.Screen.Children.Add(slot.Close);
+            slot.View = view;
+            if (t.Picture != null) t.Picture.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or OperationCanceledException or InvalidDataException or DecoderFallbackException or IOException)
+        {
+        }
+    }
+
     /// <summary>A gallery skin that draws with layer files (Lottie, SVG, pictures) kept beside it.</summary>
     static bool HasLayerFiles(GalleryItem item) => item.IsSkin && item.Assets is { Count: > 0 };
 
@@ -326,7 +388,7 @@ public partial class SettingsWindow
         var file = LookPresets.SafeName(item.Slug) + ".hlsl";
         var folder = SkinLibrary.AssetFolder(file);
         if (item.Assets!.Any(a => !File.Exists(Path.Combine(folder, a.Name)))) return null;
-        return SkinLibrary.Load(file) is { Bytecode: not null, Error: null } info ? info : null;
+        return SkinLibrary.Load(file) is { Works: true, Error: null } info ? info : null;
     }
 
     /// <summary>A picture from the server for a tile, decoded small; null when it isn't one WPF can read.</summary>
@@ -373,6 +435,7 @@ public partial class SettingsWindow
     bool InUse(GalleryItem item)
     {
         var name = LookPresets.SafeName(item.Slug);
+        if (IsLyrics(item)) return _s.LyricsAbove == LyricsAbove.Skin && _s.LyricsSkin == name + ".hlsl";
         if (item.IsSkin) return _s.Skin == name + ".hlsl";
         return LookPresets.List().FirstOrDefault(p => p.File == name + ".json") is { } preset && LookPresets.IsOn(preset, _s);
     }
@@ -418,8 +481,12 @@ public partial class SettingsWindow
         var name = LookPresets.SafeName(slug);
         if (File.Exists(Path.Combine(SkinLibrary.Folder, name + ".hlsl")))
         {
-            _s.Skin = name + ".hlsl";
-            BuildSkinTiles();
+            if (SkinLibrary.KindOfFile(name + ".hlsl") == SkinKind.Lyrics) UseLyricSkin(name + ".hlsl");
+            else
+            {
+                _s.Skin = name + ".hlsl";
+                BuildSkinTiles();
+            }
         }
         else if (LookPresets.List().FirstOrDefault(p => p.File == name + ".json") is { } preset)
         {
@@ -437,6 +504,15 @@ public partial class SettingsWindow
         return true;
     }
 
+    /// <summary>A lyric style's file goes on: the lyrics shown, above the taskbar, in it.</summary>
+    void UseLyricSkin(string file)
+    {
+        _s.LyricsSkin = file;
+        _s.LyricsExpanded = true;
+        _s.LyricsAbove = LyricsAbove.Skin;
+        BuildLyricSkinTiles(open: true);
+    }
+
     async Task InstallAsync(GalleryTile t)
     {
         try
@@ -445,7 +521,12 @@ public partial class SettingsWindow
             bool fetched = !UpToDate(t.Item);
             if (fetched) await Hub.InstallAsync(t.Item, CancellationToken.None);
             var name = LookPresets.SafeName(t.Item.Slug);
-            if (t.Item.IsSkin)
+            if (IsLyrics(t.Item))
+            {
+                UseLyricSkin(name + ".hlsl");
+                if (HasLayerFiles(t.Item) && t.Lyrics is { View: null }) _ = PreviewLyricsAsync(t, CancellationToken.None);
+            }
+            else if (t.Item.IsSkin)
             {
                 // A new copy of the skin that is already on: let go of it for a moment so the bar loads the new file.
                 if (fetched && _s.Skin == name + ".hlsl") _s.Skin = "";
@@ -461,7 +542,7 @@ public partial class SettingsWindow
             RefreshLooks();
             BuildPresetTiles();
             BuildShareChoices();
-            GalleryStatus.Text = Loc.T("Set_Gal_Applied", t.Item.Name);
+            GalleryStatus.Text = Loc.T(IsLyrics(t.Item) ? "Set_Gal_AppliedLyrics" : "Set_Gal_Applied", t.Item.Name);
         }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidDataException or IOException or DecoderFallbackException)
         {
@@ -511,9 +592,16 @@ public partial class SettingsWindow
     void TickGallery(double progress)
     {
         if (_nearStale) FindNearTiles();
+        double demo = 4.4 + _previewClock.Elapsed.TotalSeconds % (AboveStyles.DemoLength - 4.4);
         foreach (var t in _galleryTiles)
         {
             if (!_nearTiles.Contains(t.Tile)) continue;
+            if (t.Lyrics is { } lyrics)
+            {
+                UpdatePreview(lyrics.View, TimeSpan.FromSeconds(demo));
+                lyrics.Close?.Follow();
+                continue;
+            }
             t.Engine.SetState(progress, timeline: true, playing: true);
             t.Engine.Tick();
             t.Shader?.Update(t.Engine);
@@ -606,6 +694,7 @@ public partial class SettingsWindow
         if (_s.Skin.Length == 0) choices.Add(new ShareChoice(Loc.T("Set_Gal_ShareLook", _s.SeekStyle), null));
         // Only skins compiled already (the Looks page compiles the rest on a pool thread): compiling here froze the page.
         foreach (var skin in SkinLibrary.List(compile: false).Where(k => k.Works)) choices.Add(new ShareChoice(Loc.T("Set_Gal_ShareSkin", skin.Name), skin));
+        foreach (var skin in SkinLibrary.List(compile: false, lyrics: true).Where(k => k.Works)) choices.Add(new ShareChoice(Loc.T("Set_Gal_ShareLyrics", skin.Name), skin));
         var was = (ShareWhat.SelectedItem as ShareChoice)?.Label;
         ShareWhat.ItemsSource = choices;
         ShareWhat.SelectedItem = choices.FirstOrDefault(c => c.Label == was) ?? choices.FirstOrDefault();
@@ -630,7 +719,7 @@ public partial class SettingsWindow
             file = await File.ReadAllBytesAsync(Path.Combine(SkinLibrary.Folder, skin.File));
             fileName = skin.File;
             // A skin with layers goes with their files (Lottie, SVG, pictures from its own folder), or not at all.
-            if (skin.Features?.HasLayers == true)
+            if (skin.Files.Count > 0)
             {
                 var (found, missing) = Community.LayerFiles(skin);
                 if (missing != null) { ShowShare(Loc.T("Set_Gal_LayerMissing", missing), false); return; }
@@ -646,11 +735,12 @@ public partial class SettingsWindow
                 SkinKind.Visualizer => "visualizer",
                 SkinKind.Led => "led",
                 SkinKind.Decor => "skin",
+                SkinKind.Lyrics => "lyrics",
                 _ => "progress",
             };
             ShareButton.IsEnabled = false;
             ShowShare(Loc.T("Set_Gal_Preparing"), true);
-            (picture, clip) = await SkinPreviewAsync(skin);
+            (picture, clip) = skin.Kind == SkinKind.Lyrics ? await LyricPreviewAsync(skin) : await SkinPreviewAsync(skin);
         }
         else
         {

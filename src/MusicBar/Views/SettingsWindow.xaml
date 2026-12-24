@@ -824,6 +824,16 @@
                         <Button x:Name="LyricPageNext" Tag="1" Content="&#xE76C;" FontFamily="{StaticResource Icons}" FontSize="11" Padding="11,6"
                                 Click="LyricPage_Click" AutomationProperties.Name="{l:Tr Set_LyrStyle_PageNext}" />
                     </StackPanel>
+                    <!-- Styles people make, from files (SettingsWindow.LyricSkins.cs). -->
+                    <WrapPanel Margin="0,2,0,2">
+                        <Button Content="{l:Tr Set_LyrSkin_Import}" Padding="14,5" Margin="0,0,8,6" Click="LyricSkinImport_Click" />
+                        <Button Content="{l:Tr Set_LyrSkin_Samples}" Padding="14,5" Margin="0,0,8,6" Click="LyricSkinSamples_Click" />
+                        <Button Content="{l:Tr Set_LyrSkin_Online}" Padding="14,5" Margin="0,0,8,6" Click="LyricSkinOnline_Click" />
+                        <Button Content="{l:Tr Set_Skin_Folder}" Padding="14,5" Margin="0,0,8,6" Click="SkinFolder_Click" />
+                        <Button Content="{l:Tr Set_LyrSkin_Guide}" Padding="14,5" Margin="0,0,8,6" Click="LyricSkinGuide_Click" />
+                    </WrapPanel>
+                    <TextBlock x:Name="LyricSkinStatus" FontSize="12" Opacity="0.8" TextWrapping="Wrap" Margin="2,0,0,8" Visibility="Collapsed" />
+                    <Button x:Name="LyricSkinCopyError" Content="{l:Tr Set_Skin_CopyError}" HorizontalAlignment="Left" Padding="14,5" Margin="0,0,0,8" Visibility="Collapsed" Click="LyricSkinCopyError_Click" />
                     <Border CornerRadius="8" Padding="12,8" Margin="0,0,0,8" Background="#0AFFFFFF">
                         <TextBlock x:Name="LyricStyleDetail" FontSize="12" TextWrapping="Wrap" />
                     </Border>
@@ -961,6 +971,22 @@
                         <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding LyricsAboveOverWindows}"
                                   AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
                     </v:SettingCard>
+                    <StackPanel x:Name="LyricSkinOptions" Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Skin}">
+                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Scale}" Description="{l:Tr Set_LyrSkin_Scale_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0.6" Maximum="1.6" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        Value="{Binding LyricsSkinScale}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinScale, StringFormat={}{0:P0}}" />
+                            </StackPanel>
+                        </v:SettingCard>
+                        <v:SettingCard x:Name="LyricSkinFile" Glyph="&#xE8A5;" Header="{l:Tr Set_LyrSkin_File}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{l:Tr Set_LyrSkin_Edit}" Padding="14,5" Click="LyricSkinEdit_Click" />
+                                <Button Content="{l:Tr Set_LyrSkin_Share}" Padding="14,5" Margin="6,0,0,0" Click="LyricSkinShare_Click" />
+                            </StackPanel>
+                        </v:SettingCard>
+                    </StackPanel>
                     <StackPanel Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Chat}">
                             <v:SettingCard Glyph="&#xE790;" Header="{l:Tr Set_ChatPalette}" Description="{l:Tr Set_ChatPalette_Desc}">
                                 <ComboBox MinWidth="220" DisplayMemberPath="Label" SelectedValuePath="Value"
