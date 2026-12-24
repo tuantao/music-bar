@@ -411,7 +411,7 @@ public partial class SettingsWindow
                 _s.Skin = name + ".hlsl";
                 BuildSkinTiles();
                 // Its layer files are here now: the tile runs the skin with them instead of showing its picture.
-                if (HasLayerFiles(t.Item) && t.Shader is { } view) _ = PreviewSkinAsync(t.Item, view, t.Picture, CancellationToken.None);
+                if (HasLayerFiles(t.Item) && t.Shader is { } view) _ = PreviewSkinAsync(t.Item, view, null, t.Picture, CancellationToken.None);
             }
             else if (LookPresets.List().FirstOrDefault(p => p.File == name + ".json") is { } preset)
             {
