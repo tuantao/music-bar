@@ -87,11 +87,19 @@ internal static class Native
 
     public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
+    /// <summary>With <c>parent</c> IntPtr.Zero, every top-level window (as EnumWindows).</summary>
     [DllImport("user32.dll")]
     public static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
 
     [DllImport("user32.dll")]
     public static extern bool EnumChildWindows(IntPtr parent, EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowTextLengthW")]
+    public static extern int GetWindowTextLength(IntPtr hWnd);
+
+    public const int SW_SHOW = 5;
+    public const int GWL_STYLE = -16;
+    public const long WS_CAPTION = 0x00C00000L;
 
     public delegate void WinEventProc(IntPtr hook, uint eventType, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
 
