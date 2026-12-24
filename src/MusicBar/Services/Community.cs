@@ -143,9 +143,10 @@ public sealed class Community(AppSettings settings)
                 .ToList()
             : null);
 
-    // What a layer file may be called: the names the gallery takes (letters, digits, . _ -, a known kind).
+    // What a layer file may be called: the names the gallery takes (letters, digits, . _ -, a known kind; a lyric style's
+    // own fonts too since 2.2).
     static readonly System.Text.RegularExpressions.Regex AssetName = new(
-        @"^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}\.(json|lottie|svg|png|jpe?g|webp|gif)$",
+        @"^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}\.(json|lottie|svg|png|jpe?g|webp|gif|ttf|otf)$",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -244,13 +245,14 @@ public sealed class Community(AppSettings settings)
         var name = LookPresets.SafeName(item.Slug);
         if (item.IsSkin)
         {
-            // Kept once compiled, so the skin starts at once when it is put on.
-            var bytecode = await Task.Run(() => SkinLibrary.CompileKept(text, out var error) ?? throw new InvalidDataException(error ?? "the skin doesn't compile"), ct);
-            Directory.CreateDirectory(SkinLibrary.Folder);
+            // Kept once compiled, so the skin starts at once when it is put on. (A lyric style may have nothing to compile.)
             var file = name + ".hlsl";
+            var info = await Task.Run(() => SkinLibrary.FromSource(file, text), ct);
+            if (!info.Works) throw new InvalidDataException(info.Error ?? "the skin doesn't compile");
+            Directory.CreateDirectory(SkinLibrary.Folder);
             await FetchAssetsAsync(item, file, ct);
             await File.WriteAllTextAsync(Path.Combine(SkinLibrary.Folder, file), text, new UTF8Encoding(false), ct);
-            Log.Info($"Gallery skin installed: {file} ({bytecode.Length} bytes of shader)");
+            Log.Info($"Gallery skin installed: {file} ({info.Bytecode?.Length ?? 0} bytes of shader)");
             return file;
         }
         if (LookPresets.Save(name, text) is not { } preset) throw new InvalidDataException("not a MusicBar preset");
@@ -282,14 +284,14 @@ public sealed class Community(AppSettings settings)
     // ------------------------------------------------------------------ sharing
 
     /// <summary>
-    /// The files a skin's layers draw (its //! layer lines), read from the skin's own folder to go along when it is
-    /// shared. Missing names the first one that isn't there (nothing is sent then).
+    /// The files a skin's layers draw (its //! layer lines; a lyric style's fonts too), read from the skin's own folder to
+    /// go along when it is shared. Missing names the first one that isn't there (nothing is sent then).
     /// </summary>
     public static (List<(string Name, byte[] Data)> Files, string? Missing) LayerFiles(SkinInfo skin)
     {
         var files = new List<(string Name, byte[] Data)>();
         var folder = SkinLibrary.AssetFolder(skin.File);
-        foreach (var name in (skin.Features?.Layers ?? []).Select(l => l.File).Distinct(StringComparer.OrdinalIgnoreCase))
+        foreach (var name in skin.Files)
         {
             var path = Path.Combine(folder, name);
             if (!File.Exists(path)) return (files, name);
