@@ -356,6 +356,7 @@ public static partial class Strings
         // ---- names for screen readers (controls with no text of their own)
         d.Add("A11y_Prev", ("Previous track", "Bài trước"));
         d.Add("A11y_PlayPause", ("Play / pause", "Phát / tạm dừng"));
+        d.Add("A11y_LyricsPanel", ("Whole song's lyrics (scroll to adjust the timing)", "Lời cả bài (lăn chuột để chỉnh lệch)"));
         d.Add("A11y_Next", ("Next track", "Bài kế tiếp"));
         d.Add("A11y_Volume", ("Volume", "Âm lượng"));
         d.Add("A11y_Palette1", ("First color (#RRGGBB)", "Màu thứ nhất (#RRGGBB)"));

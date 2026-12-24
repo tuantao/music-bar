@@ -9,6 +9,26 @@ public static partial class Strings
     {
         d.Add("Menu_LyricsPanel", ("Whole song's lyrics…", "Lời cả bài…"));
 
+        // What is wrong with a lyric style's header lines (LyricSkinSpec), said so that it can be pasted to an AI as it is.
+        d.Add("LyrSkin_AtLine", ("line {0}: {1}", "dòng {0}: {1}"));
+        d.Add("LyrSkin_TooFarDown", ("line {0}: the //! lines must be in the first 40 lines of the file", "dòng {0}: các dòng //! phải nằm trong 40 dòng đầu của file"));
+        d.Add("LyrSkin_NoLetter", ("a text is marked \"move\", but there is no \"void letter(inout Letter l)\" to move it", "có dòng chữ ghi \"move\" mà chưa có hàm \"void letter(inout Letter l)\" để điều khiển nó"));
+        d.Add("LyrSkin_Endless", ("letter() isn't run: \"while\" and \"do\" may never end, use \"for\" with a fixed count", "hàm letter() không được chạy: \"while\" và \"do\" có thể lặp mãi, dùng \"for\" với số lần cố định nhé"));
+        d.Add("LyrSkin_NothingMoves", ("there is a letter() but no text line is marked \"move\", so it moves nothing", "có hàm letter() mà chưa dòng chữ nào ghi \"move\" nên nó chưa điều khiển gì"));
+        d.Add("LyrSkin_Nothing", ("there is nothing to show: add a \"//! text: line\"", "chưa có gì để hiện: thêm một dòng \"//! text: line\""));
+        d.Add("LyrSkin_TextWhat", ("text: say what to show first: line, next, prev, line+2, word, sub, title, artist or \"your words\"", "text: ghi hiện chữ gì trước đã: line, next, prev, line+2, word, sub, title, artist hoặc \"chữ của bạn\""));
+        d.Add("LyrSkin_LayerWhat", ("layer: name a .json, .lottie, .svg, .png, .jpg, .webp or .gif file first (no spaces in its name)", "layer: ghi tên file .json, .lottie, .svg, .png, .jpg, .webp hoặc .gif trước (tên không có dấu cách)"));
+        d.Add("LyrSkin_LayerShader", ("a layer can be front or back, not shader", "layer chỉ có front hoặc back, không có shader"));
+        d.Add("LyrSkin_TooManyTexts", ("at most {0} text lines", "tối đa {0} dòng text"));
+        d.Add("LyrSkin_TooManyLayers", ("at most {0} layers", "tối đa {0} layer"));
+        d.Add("LyrSkin_Unknown", ("\"{0}\" isn't understood; for example {1}", "không hiểu \"{0}\"; ví dụ {1}"));
+        d.Add("LyrSkin_UnknownKey", ("\"{0}\" isn't something this line has", "dòng này không có mục nào tên \"{0}\""));
+        d.Add("LyrSkin_UnknownNear", ("\"{0}\" isn't understood, did you mean {1}?", "không hiểu \"{0}\", có phải là {1}?"));
+        d.Add("LyrSkin_NotNumber", ("{0}={1}: a number is needed", "{0}={1}: chỗ này cần một con số"));
+        d.Add("LyrSkin_NotOneOf", ("{0}={1}: it can be {2}", "{0}={1}: chỉ nhận {2}"));
+        d.Add("LyrSkin_BadColor", ("{0}={1}: not a colour (#RRGGBB, #RRGGBBAA, white, black, none, A, B or C)", "{0}={1}: không phải màu (#RRGGBB, #RRGGBBAA, white, black, none, A, B hoặc C)"));
+        d.Add("LyrSkin_BadEdge", ("{0}={1}: write it as size,colour, for example 2,#000000", "{0}={1}: ghi theo dạng cỡ,màu, ví dụ 2,#000000"));
+
         d.Add("LyrP_WindowTitle", ("Lyrics", "Lời bài hát"));
         d.Add("LyrP_Close", ("Close (Esc)", "Đóng (Esc)"));
         d.Add("LyrP_SeekTip", ("Play from this line", "Phát từ dòng này"));
