@@ -193,11 +193,26 @@ public sealed class Community(AppSettings settings)
     /// compiler was given), so the tile starts at once the next time, without downloading it again. Null
     /// when the skin doesn't compile.
     /// </summary>
-    public async Task<byte[]?> PreviewShaderAsync(GalleryItem item, CancellationToken ct)
+    /// <summary>Whether this skin's compiled preview is already kept here, so its tile needs no picture while it loads.</summary>
+    public static bool PreviewShaderKept(GalleryItem item)
+        => item.Sha256.Length == 64 && File.Exists(Path.Combine(CacheFolder, $"{item.Sha256[..32]}-{SkinLibrary.CompilerKey}.cso"));
+
+    /// <summary>
+    /// A gallery skin compiled for its tile, with the headroom it draws and the engine features it needs: a tile
+    /// that stages it without them shows a bar with its top cut off, or nothing at all for a 2.0 skin.
+    /// </summary>
+    public async Task<(byte[]? Bytecode, int Headroom, SkinFeatures? Features)> PreviewShaderAsync(GalleryItem item, CancellationToken ct)
     {
         var kept = item.Sha256.Length == 64 ? Path.Combine(CacheFolder, $"{item.Sha256[..32]}-{SkinLibrary.CompilerKey}.cso") : null;
-        if (kept != null && File.Exists(kept)) return await File.ReadAllBytesAsync(kept, ct);
+        if (kept != null && File.Exists(kept) && File.Exists(kept + ".head"))
+        {
+            var noted = await File.ReadAllTextAsync(kept + ".head", ct);
+            return (await File.ReadAllBytesAsync(kept, ct), SkinLibrary.HeadroomOf(noted), SkinLibrary.FeaturesOf(noted));
+        }
         var text = await FetchAsync(item, ct, preview: true);
+        int headroom = SkinLibrary.HeadroomOf(text);
+        var features = SkinLibrary.FeaturesOf(text);
+        var header = string.Join("\n", text.Split('\n').Take(40).Select(l => l.Trim()).Where(l => l.StartsWith("//!", StringComparison.Ordinal)));
         byte[]? bytecode;
         await CompileGate.WaitAsync(ct);
         try
@@ -208,8 +223,18 @@ public sealed class Community(AppSettings settings)
         {
             CompileGate.Release();
         }
-        if (bytecode != null && kept != null) SkinLibrary.Keep(kept, bytecode);
-        return bytecode;
+        if (bytecode != null && kept != null)
+        {
+            SkinLibrary.Keep(kept, bytecode);
+            try
+            {
+                await File.WriteAllTextAsync(kept + ".head", header, ct);
+            }
+            catch (IOException)
+            {
+            }
+        }
+        return (bytecode, headroom, features);
     }
 
     /// <summary>Downloads and keeps an item: a skin into the skins folder once it compiles, a preset into the presets folder.</summary>
