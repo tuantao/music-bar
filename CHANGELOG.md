@@ -8,7 +8,7 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 **Mới**
 
 - **Lời hát bay trên taskbar:** 8 kiểu hiện lời phía trên thanh taskbar — karaoke 9X, tin nhắn, biển LED, neon, băng giấy, đĩa than, chữ lật, danmaku — chọn trong Cài đặt → Lyrics, có khung xem trước chạy demo ngay tại chỗ. Lời trên taskbar tự nhường chỗ, game toàn màn hình thì ẩn hết, và chọn được lời chỉ hiện ở một màn hình.
-- **Kiểu lời tự chế:** tự làm kiểu hiện lời của riêng mình bằng một file .hlsl (hướng dẫn ở docs/lyrics.md), nhập vào trong Cài đặt → Lyrics. Có sẵn 7 kiểu mẫu bấm là lấy: bong nhảy, cây rơi chữ, chữ chạy, chữ đứng nước, phụ đề phim, phụ đề triệu view và vành đai.
+- **Kiểu lời tự chế:** tự làm kiểu hiện lời của riêng mình bằng một file .hlsl (hướng dẫn ở docs/lyrics.md), nhập vào trong Cài đặt → Lyrics. Có sẵn 7 kiểu mẫu bấm là lấy: bong nhảy, cây rơi chữ, chữ cháy, chữ đứng nước, phụ đề phim, phụ đề triệu view và vành đai.
 - **Ô kho hiện đủ phần nhô:** ô skin trong Kho trực tuyến cao lên như một taskbar thu nhỏ, skin có phần nhô lên trên hiện đủ trong ô thay vì bị cắt cụt, nền ô sáng theo màu của skin.
 - **Skin dùng hiệu ứng mới chạy đúng trong ô kho:** skin đọc giờ thật, bloom hay khung hình trước giờ chạy chuyển động trong ô xem trước, không còn trống đen; ảnh xem trước hiện trong lúc chờ biên dịch lần đầu.
 - **Sửa lỗi:** nút mở Spotify khi Spotify thu xuống khay hệ thống; skin có file hình đi kèm hiện đúng hình trong ô kho và khi chia sẻ.

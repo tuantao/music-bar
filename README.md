@@ -19,7 +19,7 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 
 **2.3.0** · 24/12/2026
 - [x] Lời hát bay trên taskbar với 8 kiểu: karaoke 9X, tin nhắn, biển LED, neon, băng giấy, đĩa than, chữ lật, danmaku; xem trước chạy demo trong Cài đặt → Lyrics, chọn được lời chỉ hiện ở một màn hình
-- [x] Kiểu lời tự chế bằng file .hlsl, có sẵn 7 kiểu mẫu: bong nhảy, cây rơi chữ, chữ chạy, chữ đứng nước, phụ đề phim, phụ đề triệu view, vành đai
+- [x] Kiểu lời tự chế bằng file .hlsl, có sẵn 7 kiểu mẫu: bong nhảy, cây rơi chữ, chữ cháy, chữ đứng nước, phụ đề phim, phụ đề triệu view, vành đai
 - [x] Ô kho trực tuyến hiện đủ phần nhô của skin như taskbar thu nhỏ, skin hiệu ứng mới chạy đúng trong ô
 - [x] Sửa nút mở Spotify khi Spotify thu xuống khay hệ thống
 

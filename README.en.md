@@ -16,7 +16,7 @@ or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/
 
 **2.3.0** · 24 Dec 2026
 - [x] Lyrics float above the taskbar in 8 styles: 9X karaoke, chat bubbles, LED sign, neon, tape, vinyl, split-flap, danmaku; live demo preview in Settings → Lyrics, and lyrics can stay on one screen only
-- [x] Custom lyric styles from a single .hlsl file, with 7 samples built in: bouncing bubbles, falling-letter tree, marquee, standing water, movie subtitles, million-view subtitles, orbit ring
+- [x] Custom lyric styles from a single .hlsl file, with 7 samples built in: bouncing bubbles, falling-letter tree, burning letters, standing water, movie subtitles, million-view subtitles, orbit ring
 - [x] Gallery tiles show a skin's full headroom like a miniature taskbar, and new-engine skins run properly in their tiles
 - [x] Fixed opening Spotify when it is minimized to the system tray
 
