@@ -27,7 +27,10 @@ public partial class SettingsWindow
 {
     public const int GalleryPage = 5;
 
-    sealed record GalleryTile(GalleryItem Item, Border Tile, SeekRenderer Engine, SkinView? Shader, Image? Picture, Button Get);
+    sealed record GalleryTile(GalleryItem Item, Border Tile, SeekRenderer Engine, SkinView? Shader, Image? Picture, Button Get)
+    {
+        public Grid? Stage { get; init; }
+    }
     sealed record ShareChoice(string Label, SkinInfo? Skin);
 
     Community? _community;
@@ -127,6 +130,10 @@ public partial class SettingsWindow
         }
     }
 
+    // A gallery tile's little screen: the bar at a taskbar's 48 DIPs on a stage TileStageWidth wide, scaled down to the
+    // tile, with the desktop above it, where a skin with headroom draws what it draws above the taskbar.
+    const double TileScreenHeight = 92, TileStageWidth = 300, TileBar = 48, TileAspect = 2.2;
+
     Border GalleryTileFor(GalleryItem item, CancellationToken ct)
     {
         var engine = new SeekRenderer { ClipToBounds = true, Intensity = 0.8 };
@@ -135,44 +142,49 @@ public partial class SettingsWindow
         if (colors.Length == 3) engine.SetColors(colors[0], colors[1], animate: false, colors[2]);
         else engine.SetColors(_songA, _songB, animate: false);
         SkinView? shader = null;
-        Image? stillImage = null;
         Image? picture = null;
-        UIElement preview = engine;
+        var stage = new Grid { Width = TileStageWidth, Height = TileBar };
+        stage.Children.Add(engine);
         if (item.IsSkin)
         {
             engine.Look = item.Category is "visualizer" or "led" ? SeekStyle.Equalizer : SeekStyle.Classic;
             engine.Skinned = true;
             engine.Visibility = Visibility.Hidden;
             shader = new SkinView();
-            var stage = new Grid();
-            var still = stillImage = new Image { Stretch = Stretch.UniformToFill };
-            stage.Children.Add(still);
-            stage.Children.Add(engine);
             stage.Children.Add(shader);
-            if (HasLayerFiles(item))
-            {
-                // The gallery's picture of a skin with layer files, until it is installed here (PreviewSkinAsync): the
-                // bar along its bottom edge, like the live tiles, with the top of a tall picture cut off.
-                picture = new Image
-                {
-                    Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Bottom,
-                    HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed,
-                };
-                RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-                stage.Children.Add(picture);
-            }
-            preview = stage;
-            _ = LoadPreviewImageAsync(item, still, ct);
         }
         else
         {
             engine.Look = Enum.TryParse<SeekStyle>(item.Style, out var style) ? style : SeekStyle.Spectrum;
         }
 
+        var screen = new Grid { Height = TileScreenHeight, ClipToBounds = true, Background = TileDesk };
+        screen.SizeChanged += (_, _) => screen.Clip = new RectangleGeometry(new Rect(screen.RenderSize), 5, 5);
+        // The desk lit by the look's own colours, as on the website's cards.
+        var glow = colors.Length > 0 ? colors[0] : TryColor(item.Accent) ?? ColorUtil.Brand;
+        screen.Children.Add(new Border
+        {
+            Background = new RadialGradientBrush(ColorUtil.WithAlpha(glow, 0.34), ColorUtil.WithAlpha(glow, 0))
+            {
+                Center = new Point(0.5, 1.05), GradientOrigin = new Point(0.5, 1.05), RadiusX = 0.75, RadiusY = 1.15,
+            },
+        });
+        screen.Children.Add(new Viewbox { Child = stage, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom });
+        if (item.IsSkin && item.PreviewUrl != null)
+        {
+            // The gallery's picture of the skin: for one with layer files until it is installed here, for the others
+            // while its shader compiles the first time (a big one takes seconds), so the tile is never just black.
+            // The tall picture of a skin with headroom fills the screen, a bar's lies along its bottom.
+            picture = new Image { Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Collapsed };
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            screen.Children.Add(picture);
+            _ = LoadPreviewImageAsync(item, picture, ct);
+        }
+
         var get = new Button { Padding = new Thickness(12, 3, 12, 3), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-        var tile = GalleryCard(preview, item.Name, $"{Loc.T("Set_Gal_By")} {item.Author} · {Loc.T("Set_Gal_Downloads", item.Downloads)}", get);
-        if (shader is { } view) _pendingPreviews[tile] = () => PreviewSkinAsync(item, view, stillImage, picture, ct);
-        var entry = new GalleryTile(item, tile, engine, shader, picture, get);
+        var tile = GalleryCard(screen, item.Name, $"{Loc.T("Set_Gal_By")} {item.Author} · {Loc.T("Set_Gal_Downloads", item.Downloads)}", get, TileScreenHeight);
+        var entry = new GalleryTile(item, tile, engine, shader, picture, get) { Stage = stage };
+        if (shader != null) _pendingPreviews[tile] = () => PreviewSkinAsync(entry, ct);
         PaintGet(entry);
         get.Click += async (_, e) =>
         {
@@ -187,11 +199,34 @@ public partial class SettingsWindow
         return tile;
     }
 
-    /// <summary>A skin's preview: its code fetched and compiled off the UI thread, then running in the tile.
-    /// The still picture under it fades away once the shader is on; when the shader never comes (offline,
-    /// doesn't compile) the picture stays, so the tile is never just black.</summary>
-    async Task PreviewSkinAsync(GalleryItem item, SkinView shader, Image? still, Image? picture, CancellationToken ct)
+    static readonly Brush TileDesk = Frozen(new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0F)));
+
+    static Brush Frozen(Brush brush)
     {
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>
+    /// The tile's stage for a skin with headroom: the bar's 48 DIPs and its headroom above, as on a real taskbar, as wide
+    /// as the tile's shape needs for all of it to show (the screen scales it down to fit).
+    /// </summary>
+    static void StageHeadroom(GalleryTile t, int headroom)
+    {
+        if (t.Stage is not { } stage || t.Shader is not { } shader || headroom <= 0) return;
+        stage.Height = TileBar + headroom;
+        stage.Width = Math.Max(TileStageWidth, Math.Round((TileBar + headroom) * TileAspect));
+        shader.SetStage(headroom, TileBar);
+    }
+
+    /// <summary>A skin's preview: its code fetched and compiled off the UI thread, then running in the tile.
+    /// The gallery's picture shows while that happens and fades away once the shader is on; when the shader
+    /// never comes (offline, doesn't compile) the picture stays, so the tile is never just black.</summary>
+    async Task PreviewSkinAsync(GalleryTile t, CancellationToken ct)
+    {
+        var item = t.Item;
+        var shader = t.Shader!;
+        var picture = t.Picture;
         try
         {
             // A skin with layer files can only be shown with them. Run bare, it draws what it draws when its files
@@ -203,6 +238,7 @@ public partial class SettingsWindow
                 {
                     if (ct.IsCancellationRequested) return;
                     if (picture != null) picture.Visibility = Visibility.Collapsed;
+                    StageHeadroom(t, local.Headroom);
                     shader.SetSkin(local);
                     return;
                 }
@@ -214,15 +250,20 @@ public partial class SettingsWindow
                     return;
                 }
             }
-            var bytecode = await Hub.PreviewShaderAsync(item, ct);
+            // Not compiled here before: the picture shows while it compiles.
+            if (picture != null && !Community.PreviewShaderKept(item)) picture.Visibility = Visibility.Visible;
+            var (bytecode, headroom, features) = await Hub.PreviewShaderAsync(item, ct);
             if (bytecode != null && !ct.IsCancellationRequested)
             {
-                shader.SetSkin(new SkinInfo("gallery:" + item.Slug, item.Name, item.Author, item.Description, SkinLibrary.ParseKind(item.Category), bytecode, null));
-                if (still != null)
+                StageHeadroom(t, headroom);
+                // With its engine 2.0 features (daytime, bloom, feedback): a skin compiled for them draws nothing without.
+                shader.SetSkin(new SkinInfo("gallery:" + item.Slug, item.Name, item.Author, item.Description, SkinLibrary.ParseKind(item.Category),
+                    bytecode, null, headroom, features));
+                if (picture != null)
                 {
                     var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(300));
-                    fade.Completed += (_, _) => still.Visibility = Visibility.Collapsed;
-                    still.BeginAnimation(OpacityProperty, fade);
+                    fade.Completed += (_, _) => picture.Visibility = Visibility.Collapsed;
+                    picture.BeginAnimation(OpacityProperty, fade);
                 }
             }
         }
@@ -411,7 +452,7 @@ public partial class SettingsWindow
                 _s.Skin = name + ".hlsl";
                 BuildSkinTiles();
                 // Its layer files are here now: the tile runs the skin with them instead of showing its picture.
-                if (HasLayerFiles(t.Item) && t.Shader is { } view) _ = PreviewSkinAsync(t.Item, view, null, t.Picture, CancellationToken.None);
+                if (HasLayerFiles(t.Item) && t.Shader != null) _ = PreviewSkinAsync(t, CancellationToken.None);
             }
             else if (LookPresets.List().FirstOrDefault(p => p.File == name + ".json") is { } preset)
             {
@@ -437,11 +478,11 @@ public partial class SettingsWindow
     }
 
     /// <summary>A gallery card: the live preview on a little dark screen, the name, who made it, and its button.</summary>
-    Border GalleryCard(UIElement preview, string name, string line, UIElement action)
+    Border GalleryCard(UIElement preview, string name, string line, UIElement action, double screenHeight = 34)
     {
         var screen = new Border
         {
-            Height = 34, Margin = new Thickness(6, 6, 6, 0), Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0F)),
+            Height = screenHeight, Margin = new Thickness(6, 6, 6, 0), Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x0B, 0x0F)),
             Child = preview, ClipToBounds = true,
         };
         screen.SizeChanged += (_, _) => screen.Clip = new RectangleGeometry(new Rect(screen.RenderSize), 5, 5);
