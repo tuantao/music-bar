@@ -203,6 +203,10 @@ public sealed class AppSettings : ObservableObject
     double _lyricsSkinPosition = 0.5;
     public double LyricsSkinPosition { get => _lyricsSkinPosition; set => Set(ref _lyricsSkinPosition, Math.Clamp(value, 0, 1)); }
 
+    /// <summary>How far above its usual place such a style stands, in pixels; negative sinks it toward the taskbar.</summary>
+    double _lyricsSkinHeight;
+    public double LyricsSkinHeight { get => _lyricsSkinHeight; set => Set(ref _lyricsSkinHeight, Math.Clamp(value, -60, 300)); }
+
     // They stay while an app window is behind them (never over a full-screen app, a game or the Start menu); off, they
     // show over the desktop only and the lyrics go back onto the taskbar meanwhile.
     bool _lyricsAboveOverWindows = true;

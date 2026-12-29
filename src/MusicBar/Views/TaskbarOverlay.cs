@@ -1118,6 +1118,12 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         left = Math.Clamp(left, m.Left, m.Right - w);
         _aboveArea = above ? new Native.RECT(left, Math.Max(m.Top, rc.Top - h), left + w, rc.Top)
                           : new Native.RECT(left, rc.Bottom, left + w, Math.Min(m.Bottom, rc.Bottom + h));
+        // The height slider lifts a style from a file off the taskbar (or sinks it toward it).
+        if (view is LyricsSkinView && _s.LyricsSkinHeight != 0)
+        {
+            int lift = (int)Math.Round(_s.LyricsSkinHeight * scale) * (above ? -1 : 1);
+            _aboveArea = new Native.RECT(_aboveArea.Left, _aboveArea.Top + lift, _aboveArea.Right, _aboveArea.Bottom + lift);
+        }
         bool onlyOnBar = view is LyricsSkinView { OnlyOnBar: true };
         if (!onlyOnBar && (!_aboveClear || _aboveArea.Height <= 0))
         {
@@ -1613,7 +1619,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
                 _chatAccent = _currentPrimary;
                 ApplyAboveStyle();
                 // A style from a file changes size with its setting: its strip does too.
-                if (option is nameof(AppSettings.LyricsSkinScale) or nameof(AppSettings.LyricsSkinPosition)) UpdateLyricsSurface(animate: false);
+                if (option is nameof(AppSettings.LyricsSkinScale) or nameof(AppSettings.LyricsSkinPosition) or nameof(AppSettings.LyricsSkinHeight)) UpdateLyricsSurface(animate: false);
                 break;
             case nameof(AppSettings.LyricsAboveOverWindows):
                 _aboveClear = AboveClear();
