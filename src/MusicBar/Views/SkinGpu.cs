@@ -16,12 +16,12 @@ using MapFlags = Vortice.Direct3D11.MapFlags;
 namespace MusicBar.Views;
 
 /// <summary>What a skin is told for one frame, laid out register by register as WPF fills them (see SkinLibrary.Prelude11).</summary>
-[StructLayout(LayoutKind.Explicit, Size = 576)]
+[StructLayout(LayoutKind.Explicit, Size = 592)]
 public unsafe struct SkinInputs
 {
-    /// <summary>Of a lyric style only (c35): the empty stretch of the taskbar its stage goes down into (left, top, right,
-    /// bottom of the stage's uv), all 0 when there is none (barBox()).</summary>
-    [FieldOffset(560)] public Vector4 BarBox;
+    /// <summary>Of a lyric style only (c36, after the style intensity at c35): the empty stretch of the taskbar its stage
+    /// goes down into (left, top, right, bottom of the stage's uv), all 0 when there is none (barBox()).</summary>
+    [FieldOffset(576)] public Vector4 BarBox;
     /// <summary>Of a lyric style only (c19 on): for each of its texts, in the order they are listed, the box it is in now
     /// (left, top, right, bottom of the stage's uv; all 0 when it isn't shown), then its line's number, the seconds since it
     /// came on, the seconds it stays, the seconds since its line started being sung (textBox(i) and the like).</summary>
