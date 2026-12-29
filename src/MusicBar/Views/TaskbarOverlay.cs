@@ -1104,8 +1104,34 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) Walk(VisualTreeHelper.GetChild(node, i));
         }
         Walk(root);
+        if (bounds.IsEmpty) bounds = InkBounds(root);
         if (bounds.IsEmpty) return (0, 0);
         return ((int)Math.Round(bounds.Left * scale), Math.Max(0, stripWidth - (int)Math.Round(bounds.Right * scale)));
+    }
+
+    /// <summary>
+    /// Where a style that draws itself (a neon board, a vinyl disc) actually puts ink, from a small render of it:
+    /// the leftmost and rightmost columns with anything drawn. Empty when nothing is.
+    /// </summary>
+    static Rect InkBounds(FrameworkElement root)
+    {
+        try
+        {
+            int w = Math.Max(1, (int)Math.Round(root.ActualWidth / 4)), h = Math.Max(1, (int)Math.Round(root.ActualHeight / 4));
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 24, 24, PixelFormats.Pbgra32);
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+                dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, root.ActualWidth / 4, root.ActualHeight / 4));
+            bitmap.Render(visual);
+            var pixels = new byte[w * h * 4];
+            bitmap.CopyPixels(pixels, w * 4, 0);
+            int first = w, last = -1;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    if (pixels[(y * w + x) * 4 + 3] > 10) { first = Math.Min(first, x); last = Math.Max(last, x); }
+            return last < first ? Rect.Empty : new Rect(first * 4, 0, (last - first + 1) * 4, root.ActualHeight);
+        }
+        catch (Exception) { return Rect.Empty; }
     }
 
     bool AboveWanted(out Native.RECT anchor)
