@@ -1090,11 +1090,13 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         var bounds = Rect.Empty;
         void Walk(DependencyObject node)
         {
-            if (node is TextBlock { ActualWidth: > 0 } text)
+            // The words and any panel drawn behind them (a neon sign's smoked glass) count as the style's edge.
+            if (node is FrameworkElement { ActualWidth: > 0 } element
+                && (element is TextBlock || element is Border { Background: not null }))
             {
                 try
                 {
-                    var box = text.TransformToAncestor(root).TransformBounds(new Rect(0, 0, text.ActualWidth, text.ActualHeight));
+                    var box = element.TransformToAncestor(root).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
                     bounds = bounds.IsEmpty ? box : Rect.Union(bounds, box);
                 }
                 catch (InvalidOperationException) { }
