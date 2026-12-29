@@ -733,7 +733,21 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     bool HeadroomClear() => AreaClear(_headroomArea, _s.SkinOverWindows);
 
     /// <summary>The lyrics chat's strip is free the same way, with its own switch for app windows.</summary>
-    bool AboveClear() => AreaClear(_aboveArea, _s.LyricsAboveOverWindows);
+    // Judged on the words' own pixels for a style from a file: a window elsewhere in its strip doesn't hide it.
+    bool AboveClear()
+    {
+        if (AboveView is LyricsSkinView skin && skin.TextBounds() is { IsEmpty: false } words)
+        {
+            double scale = _tracker.Scale;
+            var area = new Native.RECT(
+                _aboveArea.Left + (int)Math.Round(words.Left * scale),
+                _aboveArea.Top + (int)Math.Round(words.Top * scale),
+                _aboveArea.Left + (int)Math.Round(words.Right * scale),
+                _aboveArea.Top + (int)Math.Round(words.Bottom * scale));
+            return AreaClear(area, _s.LyricsAboveOverWindows);
+        }
+        return AreaClear(_aboveArea, _s.LyricsAboveOverWindows);
+    }
 
     bool AreaClear(Native.RECT a, bool overWindows)
     {
@@ -1113,13 +1127,13 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         }
         int left = centered ? (m.Left + m.Right - w) / 2
             : (anchor.Left + anchor.Right) / 2 < (m.Left + m.Right) / 2 ? anchor.Left : anchor.Right - w;
-        // A style from a file stands where the user put it across the screen (the position slider).
-        if (view is LyricsSkinView) left = m.Left + (int)Math.Round(_s.LyricsSkinPosition * (m.Width - w));
+        // The position slider stands every above-taskbar style where the user put it across the screen.
+        left = m.Left + (int)Math.Round(_s.LyricsSkinPosition * (m.Width - w));
         left = Math.Clamp(left, m.Left, m.Right - w);
         _aboveArea = above ? new Native.RECT(left, Math.Max(m.Top, rc.Top - h), left + w, rc.Top)
                           : new Native.RECT(left, rc.Bottom, left + w, Math.Min(m.Bottom, rc.Bottom + h));
-        // The height slider lifts a style from a file off the taskbar (or sinks it toward it).
-        if (view is LyricsSkinView && _s.LyricsSkinHeight != 0)
+        // The height slider lifts the style off the taskbar (or sinks it toward it).
+        if (_s.LyricsSkinHeight != 0)
         {
             int lift = (int)Math.Round(_s.LyricsSkinHeight * scale) * (above ? -1 : 1);
             _aboveArea = new Native.RECT(_aboveArea.Left, _aboveArea.Top + lift, _aboveArea.Right, _aboveArea.Bottom + lift);
