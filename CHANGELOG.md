@@ -8,7 +8,7 @@ Mới nhất ở trên. Bản cài và bản portable của từng bản có ở
 **Mới**
 
 - **Kiểu lời thò xuống tận taskbar:** kiểu lời tự chế giờ vẽ được cả lên khoảng trống trên taskbar chứ không chỉ phía trên nó, thêm chữ `bar` vào dòng `stage` là xong; ghi chiều cao bằng 0 thì lời nằm gọn trong taskbar, cửa sổ mở to cũng không che mất. Chi tiết trong docs/lyrics.md.
-- **Chỉnh vị trí kiểu lời bằng thanh trượt:** trong Cài đặt → Lyrics có thanh Vị trí ngang và Vị trí dọc, kéo là kiểu lời dịch theo, không cần sửa file; cửa sổ chỉ che đúng chữ mới ẩn lời, che chỗ khác thì lời vẫn hiện.
+- **Chỉnh vị trí kiểu lời bằng thanh trượt:** trong Cài đặt → Lyrics có thanh Vị trí ngang và Vị trí dọc, kéo là kiểu lời dịch theo, mọi kiểu lời đều chỉnh được, không cần sửa file; cửa sổ chỉ che đúng chữ mới ẩn lời, che chỗ khác thì lời vẫn hiện.
 - **Bấm skin nặng không còn tưởng app hỏng:** lần đầu máy phải biên dịch skin, lâu thì tới nửa phút; giờ app báo "Đang chuẩn bị…", xong skin tự lên, từ lần sau bấm là có ngay.
 - **Sửa lỗi:** bấm liên tiếp nhiều skin không còn làm RAM leo hàng GB, cái bấm cuối cùng là cái được dùng; mở tab giao diện danh sách skin hiện ngay, chỉ ô đang nhìn thấy mới chạy nên cuộn nhẹ.
 
