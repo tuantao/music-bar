@@ -1044,8 +1044,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     {
         if (_aboveSkinCompiling == file) return;
         _aboveSkinCompiling = file;
-        await System.Threading.Tasks.Task.Run(() => SkinLibrary.Load(file));
-        _aboveSkinCompiling = null;
+        await SkinLibrary.LoadChosenAsync(file, () => _s.LyricsAbove == LyricsAbove.Skin && _s.LyricsSkin == file);
+        if (_aboveSkinCompiling == file) _aboveSkinCompiling = null;
         if (!_disposed && CheckLyricSkin()) UpdateLyricsSurface(animate: true);
     }
 
