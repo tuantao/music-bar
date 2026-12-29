@@ -733,9 +733,21 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     bool HeadroomClear() => AreaClear(_headroomArea, _s.SkinOverWindows);
 
     /// <summary>The lyrics chat's strip is free the same way, with its own switch for app windows.</summary>
-    // The lyrics hide with the skin's headroom (the sword above the taskbar): covered there, covered here.
-    bool AboveClear() => AreaClear(_aboveArea, _s.LyricsAboveOverWindows)
-        && (_headroomArea.Height <= 0 || HeadroomClear());
+    // Judged on the words' own pixels for a style from a file: a window elsewhere in its strip doesn't hide it.
+    bool AboveClear()
+    {
+        if (AboveView is LyricsSkinView skin && skin.TextBounds() is { IsEmpty: false } words)
+        {
+            double scale = _tracker.Scale;
+            var area = new Native.RECT(
+                _aboveArea.Left + (int)Math.Round(words.Left * scale),
+                _aboveArea.Top + (int)Math.Round(words.Top * scale),
+                _aboveArea.Left + (int)Math.Round(words.Right * scale),
+                _aboveArea.Top + (int)Math.Round(words.Bottom * scale));
+            return AreaClear(area, _s.LyricsAboveOverWindows);
+        }
+        return AreaClear(_aboveArea, _s.LyricsAboveOverWindows);
+    }
 
     bool AreaClear(Native.RECT a, bool overWindows)
     {
