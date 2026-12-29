@@ -19,6 +19,7 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 
 **2.4.0** · 29/12/2026
 - [x] Kiểu lời tự chế vẽ xuống được tận khoảng trống trên taskbar (thêm `bar` vào dòng `stage`), hoặc nằm gọn trong taskbar luôn
+- [x] Thanh trượt vị trí ngang/dọc cho kiểu lời tự chế, cửa sổ chỉ che đúng chữ mới ẩn lời
 - [x] Bấm skin nặng lần đầu app báo "Đang chuẩn bị…" rồi skin tự lên, không còn tưởng app hỏng
 - [x] Bấm liên tiếp nhiều skin RAM không leo hàng GB, danh sách skin hiện ngay, chỉ ô đang nhìn thấy mới chạy
 

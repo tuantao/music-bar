@@ -16,6 +16,7 @@ or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/
 
 **2.4.0** · 29 Dec 2026
 - [x] Custom lyric styles can draw down into the empty taskbar space (add `bar` to the `stage` line), or live entirely inside the taskbar
+- [x] Position and height sliders for custom lyric styles; a window hides the lyrics only when it covers the words themselves
 - [x] Applying a heavy skin the first time now says "Getting it ready…" and the skin appears by itself
 - [x] Clicking many skins in a row no longer balloons RAM, the skin list shows instantly, only visible tiles animate
 
