@@ -3,6 +3,14 @@
 Mới nhất ở trên. Bản cài và bản portable của từng bản có ở trang
 [Releases](https://github.com/tuantao/music-bar/releases).
 
+## 2.4.0 · 29/12/2026
+
+**Mới**
+
+- **Kiểu lời thò xuống tận taskbar:** kiểu lời tự chế giờ vẽ được cả lên khoảng trống trên taskbar chứ không chỉ phía trên nó, thêm chữ `bar` vào dòng `stage` là xong; ghi chiều cao bằng 0 thì lời nằm gọn trong taskbar, cửa sổ mở to cũng không che mất. Chi tiết trong docs/lyrics.md.
+- **Bấm skin nặng không còn tưởng app hỏng:** lần đầu máy phải biên dịch skin, lâu thì tới nửa phút; giờ app báo "Đang chuẩn bị…", xong skin tự lên, từ lần sau bấm là có ngay.
+- **Sửa lỗi:** bấm liên tiếp nhiều skin không còn làm RAM leo hàng GB, cái bấm cuối cùng là cái được dùng; mở tab giao diện danh sách skin hiện ngay, chỉ ô đang nhìn thấy mới chạy nên cuộn nhẹ.
+
 ## 2.3.0 · 24/12/2026
 
 **Mới**

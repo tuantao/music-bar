@@ -6,8 +6,8 @@ Thanh taskbar nằm im ba mươi năm rồi. Cho nó hát đi.
 
 > **Fork:** bản này đã tách khỏi trang web của tác giả gốc — cập nhật qua GitHub Releases của tuantao/music-bar, kho giao diện trực tuyến chạy trên trang tĩnh của repo này.
 
-**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-Setup.exe)
-hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-portable.zip)
+**Tải về:** [bản cài đặt](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.4.0-Setup.exe)
+hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.4.0-portable.zip)
 (Windows 10 2004 trở lên hoặc Windows 11, 64-bit, không cần cài .NET).
 
 **Hướng dẫn dùng:** [wiki tiếng Việt](https://github.com/tuantao/music-bar/wiki), có ảnh từng tab cài
@@ -16,6 +16,11 @@ hoặc [bản portable](https://github.com/tuantao/music-bar/releases/latest/dow
 **Giao diện:** 10 skin mẫu có sẵn trong app, thêm 138 skin và preset trong mục Kho trực tuyến của Cài đặt, bấm là cài; kho cũng xem được tại [trang kho skin](https://tuantao.github.io/music-bar/).
 
 **Có gì mới**
+
+**2.4.0** · 29/12/2026
+- [x] Kiểu lời tự chế vẽ xuống được tận khoảng trống trên taskbar (thêm `bar` vào dòng `stage`), hoặc nằm gọn trong taskbar luôn
+- [x] Bấm skin nặng lần đầu app báo "Đang chuẩn bị…" rồi skin tự lên, không còn tưởng app hỏng
+- [x] Bấm liên tiếp nhiều skin RAM không leo hàng GB, danh sách skin hiện ngay, chỉ ô đang nhìn thấy mới chạy
 
 **2.3.0** · 24/12/2026
 - [x] Lời hát bay trên taskbar với 8 kiểu: karaoke 9X, tin nhắn, biển LED, neon, băng giấy, đĩa than, chữ lật, danmaku; xem trước chạy demo trong Cài đặt → Lyrics, chọn được lời chỉ hiện ở một màn hình

@@ -6,13 +6,18 @@ The taskbar has sat still for thirty years. Let it sing.
 
 > **Fork:** this build is detached from the original author's website — updates come from tuantao/music-bar's GitHub Releases, and the online gallery runs on this repo's static site.
 
-**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-Setup.exe)
-or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.3.0-portable.zip)
+**Download:** [installer](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.4.0-Setup.exe)
+or [portable zip](https://github.com/tuantao/music-bar/releases/latest/download/MusicBar-2.4.0-portable.zip)
 (Windows 10 2004 or later, or Windows 11, 64-bit; no .NET to install).
 
 **Skins:** 10 sample skins are built into the app, with 138 more skins and presets in Settings' Online gallery, one click to install; the gallery is also on the [web](https://tuantao.github.io/music-bar/).
 
 **What's new**
+
+**2.4.0** · 29 Dec 2026
+- [x] Custom lyric styles can draw down into the empty taskbar space (add `bar` to the `stage` line), or live entirely inside the taskbar
+- [x] Applying a heavy skin the first time now says "Getting it ready…" and the skin appears by itself
+- [x] Clicking many skins in a row no longer balloons RAM, the skin list shows instantly, only visible tiles animate
 
 **2.3.0** · 24 Dec 2026
 - [x] Lyrics float above the taskbar in 8 styles: 9X karaoke, chat bubbles, LED sign, neon, tape, vinyl, split-flap, danmaku; live demo preview in Settings → Lyrics, and lyrics can stay on one screen only
