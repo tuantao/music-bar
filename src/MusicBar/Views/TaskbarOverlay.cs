@@ -1078,6 +1078,34 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     /// Lyrics above the taskbar are asked for and have something to go over: synced lyrics, the player on, a horizontal
     /// taskbar, and the lyrics' place on it (the free stretch they use, or else the player) as <paramref name="anchor"/>.
     /// </summary>
+    /// <summary>How far the words sit inside the strip's left and right edges (screen pixels), 0 when unknown.</summary>
+    (int Left, int Right) WordsInset(IAboveLyrics view, int stripWidth, double scale)
+    {
+        if (view is LyricsSkinView skin)
+        {
+            if (skin.TextBounds() is not { IsEmpty: false } words) return (0, 0);
+            return ((int)Math.Round(words.Left * scale), Math.Max(0, stripWidth - (int)Math.Round(words.Right * scale)));
+        }
+        if (view is not FrameworkElement root || root.ActualWidth <= 0) return (0, 0);
+        var bounds = Rect.Empty;
+        void Walk(DependencyObject node)
+        {
+            if (node is TextBlock { ActualWidth: > 0 } text)
+            {
+                try
+                {
+                    var box = text.TransformToAncestor(root).TransformBounds(new Rect(0, 0, text.ActualWidth, text.ActualHeight));
+                    bounds = bounds.IsEmpty ? box : Rect.Union(bounds, box);
+                }
+                catch (InvalidOperationException) { }
+            }
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) Walk(VisualTreeHelper.GetChild(node, i));
+        }
+        Walk(root);
+        if (bounds.IsEmpty) return (0, 0);
+        return ((int)Math.Round(bounds.Left * scale), Math.Max(0, stripWidth - (int)Math.Round(bounds.Right * scale)));
+    }
+
     bool AboveWanted(out Native.RECT anchor)
     {
         anchor = default;
@@ -1127,9 +1155,12 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         }
         int left = centered ? (m.Left + m.Right - w) / 2
             : (anchor.Left + anchor.Right) / 2 < (m.Left + m.Right) / 2 ? anchor.Left : anchor.Right - w;
-        // The position slider stands every above-taskbar style where the user put it across the screen.
-        left = m.Left + (int)Math.Round(_s.LyricsSkinPosition * (m.Width - w));
-        left = Math.Clamp(left, m.Left, m.Right - w);
+        // The position slider stands every above-taskbar style where the user put it across the screen, judged on
+        // the words themselves: a built-in style centers its text in a wider strip, so the strip may hang off the
+        // screen's edge for the words to reach it.
+        var (insetLeft, insetRight) = WordsInset(view, w, scale);
+        left = m.Left - insetLeft + (int)Math.Round(_s.LyricsSkinPosition * (m.Width - (w - insetLeft - insetRight)));
+        left = Math.Clamp(left, m.Left - insetLeft, m.Right - w + insetRight);
         _aboveArea = above ? new Native.RECT(left, Math.Max(m.Top, rc.Top - h), left + w, rc.Top)
                           : new Native.RECT(left, rc.Bottom, left + w, Math.Min(m.Bottom, rc.Bottom + h));
         // The height slider lifts the style off the taskbar (or sinks it toward it).
