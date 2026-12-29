@@ -382,6 +382,8 @@ public static partial class Strings
         d.Add("Set_LyrSkin_Scale_Desc", ("The whole style grows or shrinks together.", "Phóng to hoặc thu nhỏ cả kiểu lời."));
         d.Add("Set_LyrSkin_Position", ("Position", "Vị trí ngang"));
         d.Add("Set_LyrSkin_Position_Desc", ("Where the style stands across the screen, left to right.", "Kiểu lời đứng ở đâu trên bề ngang màn hình, từ trái sang phải."));
+        d.Add("Set_LyrSkin_Height", ("Height", "Vị trí dọc"));
+        d.Add("Set_LyrSkin_Height_Desc", ("How far above the taskbar the style stands; negative sinks it down.", "Kiểu lời cao hơn taskbar bao nhiêu; số âm là tụt xuống."));
         d.Add("Set_LyrSkin_File", ("Its file", "File của kiểu này"));
         d.Add("Set_LyrSkin_Edit", ("Edit", "Sửa"));
         d.Add("Set_LyrSkin_Share", ("Share it", "Chia sẻ"));
