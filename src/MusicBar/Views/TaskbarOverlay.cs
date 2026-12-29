@@ -1149,7 +1149,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         if (view is LyricsSkinView skin)
         {
             skin.SetBar(_aboveOnBar.Width > 0 ? rc.Height / scale : 0, (_aboveOnBar.Left - left) / scale, (_aboveOnBar.Right - left) / scale);
-            if (skin.BarPart > 0) a = above ? new Native.RECT(a.Left, a.Top, a.Right, rc.Bottom) : new Native.RECT(a.Left, rc.Top, a.Right, a.Bottom);
+            if (skin.BarPart > 0) a = above ? new Native.RECT(a.Left, a.Top, a.Right, a.Bottom + rc.Height) : new Native.RECT(a.Left, a.Top - rc.Height, a.Right, a.Bottom);
         }
         _aboveWin.SetView(view);
         if (!_aboveShown)
