@@ -983,6 +983,14 @@
                                 <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinScale, StringFormat={}{0:P0}}" />
                             </StackPanel>
                         </v:SettingCard>
+                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Position}" Description="{l:Tr Set_LyrSkin_Position_Desc}">
+                            <StackPanel Orientation="Horizontal">
+                                <Slider Width="220" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        Value="{Binding LyricsSkinPosition}" VerticalAlignment="Center"
+                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinPosition, StringFormat={}{0:P0}}" />
+                            </StackPanel>
+                        </v:SettingCard>
                         <v:SettingCard x:Name="LyricSkinFile" Glyph="&#xE8A5;" Header="{l:Tr Set_LyrSkin_File}">
                             <StackPanel Orientation="Horizontal">
                                 <Button Content="{l:Tr Set_LyrSkin_Edit}" Padding="14,5" Click="LyricSkinEdit_Click" />

@@ -1113,6 +1113,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         }
         int left = centered ? (m.Left + m.Right - w) / 2
             : (anchor.Left + anchor.Right) / 2 < (m.Left + m.Right) / 2 ? anchor.Left : anchor.Right - w;
+        // A style from a file stands where the user put it across the screen (the position slider).
+        if (view is LyricsSkinView) left = m.Left + (int)Math.Round(_s.LyricsSkinPosition * (m.Width - w));
         left = Math.Clamp(left, m.Left, m.Right - w);
         _aboveArea = above ? new Native.RECT(left, Math.Max(m.Top, rc.Top - h), left + w, rc.Top)
                           : new Native.RECT(left, rc.Bottom, left + w, Math.Min(m.Bottom, rc.Bottom + h));
@@ -1611,7 +1613,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
                 _chatAccent = _currentPrimary;
                 ApplyAboveStyle();
                 // A style from a file changes size with its setting: its strip does too.
-                if (option == nameof(AppSettings.LyricsSkinScale)) UpdateLyricsSurface(animate: false);
+                if (option is nameof(AppSettings.LyricsSkinScale) or nameof(AppSettings.LyricsSkinPosition)) UpdateLyricsSurface(animate: false);
                 break;
             case nameof(AppSettings.LyricsAboveOverWindows):
                 _aboveClear = AboveClear();

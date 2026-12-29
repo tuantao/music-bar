@@ -380,6 +380,8 @@ public static partial class Strings
         d.Add("Set_LyrSkin_NoShader", ("its shader needs Direct3D 11, which isn't on here: the words and pictures show without it", "phần shader cần Direct3D 11 mà máy đang không dùng: chữ và hình vẫn hiện, chỉ thiếu phần đó"));
         d.Add("Set_LyrSkin_Scale", ("Size", "Cỡ hiển thị"));
         d.Add("Set_LyrSkin_Scale_Desc", ("The whole style grows or shrinks together.", "Phóng to hoặc thu nhỏ cả kiểu lời."));
+        d.Add("Set_LyrSkin_Position", ("Position", "Vị trí ngang"));
+        d.Add("Set_LyrSkin_Position_Desc", ("Where the style stands across the screen, left to right.", "Kiểu lời đứng ở đâu trên bề ngang màn hình, từ trái sang phải."));
         d.Add("Set_LyrSkin_File", ("Its file", "File của kiểu này"));
         d.Add("Set_LyrSkin_Edit", ("Edit", "Sửa"));
         d.Add("Set_LyrSkin_Share", ("Share it", "Chia sẻ"));
