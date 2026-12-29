@@ -59,7 +59,7 @@ public static class AboveStyles
         nameof(AppSettings.LyricsChatPalette), nameof(AppSettings.LyricsChatMineColor), nameof(AppSettings.LyricsChatTheirsColor),
         nameof(AppSettings.LyricsKaraokeFill), nameof(AppSettings.LyricsKaraokeTitle), nameof(AppSettings.LyricsKaraokeCountdown),
         nameof(AppSettings.LyricsFlapColor), nameof(AppSettings.LyricsNeonColor), nameof(AppSettings.LyricsLedSignColors),
-        nameof(AppSettings.LyricsSkinScale),
+        nameof(AppSettings.LyricsSkinScale), nameof(AppSettings.LyricsSkinPosition),
     ];
 
     /// <summary>A style's own options from the settings: the chat's colours, the karaoke's fill and cards.</summary>
