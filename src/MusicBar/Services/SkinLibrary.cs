@@ -265,7 +265,7 @@ public static class SkinLibrary
     /// </summary>
     static readonly string LyricsPrelude11 = EnginePrelude11.Replace(
         "float4 musicbarClock : packoffset(c14);",
-        "float4 musicbarClock : packoffset(c14);\n    float4 musicbarLineBox : packoffset(c15);\n    float4 musicbarWordBox : packoffset(c16);\n    float4 musicbarLine : packoffset(c17);\n    float4 musicbarWord : packoffset(c18);\n    float4 musicbarTexts[16] : packoffset(c19);\n    float4 musicbarBarBox : packoffset(c35);") + """
+        "float4 musicbarClock : packoffset(c14);\n    float4 musicbarLineBox : packoffset(c15);\n    float4 musicbarWordBox : packoffset(c16);\n    float4 musicbarLine : packoffset(c17);\n    float4 musicbarWord : packoffset(c18);\n    float4 musicbarTexts[16] : packoffset(c19);\n    float4 musicbarBarBox : packoffset(c36);") + """
         Texture2D musicbarLyrics : register(t6);
         Texture2D musicbarGlyphs : register(t7);
         Texture2D<float4> musicbarLetterBoxes : register(t9);
