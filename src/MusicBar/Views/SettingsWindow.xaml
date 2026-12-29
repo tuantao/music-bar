@@ -974,6 +974,24 @@
                                   AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
                     </v:SettingCard>
                     </StackPanel>
+                    <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Position}" Description="{l:Tr Set_LyrSkin_Position_Desc}"
+                                   Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=!Off}">
+                        <StackPanel Orientation="Horizontal">
+                            <Slider Width="220" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                    Value="{Binding LyricsSkinPosition}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinPosition, StringFormat={}{0:P0}}" />
+                        </StackPanel>
+                    </v:SettingCard>
+                    <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Height}" Description="{l:Tr Set_LyrSkin_Height_Desc}"
+                                   Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=!Off}">
+                        <StackPanel Orientation="Horizontal">
+                            <Slider Width="220" Minimum="-60" Maximum="300" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    Value="{Binding LyricsSkinHeight}" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
+                            <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinHeight, StringFormat={}{0:0} px}" />
+                        </StackPanel>
+                    </v:SettingCard>
                     <StackPanel x:Name="LyricSkinOptions" Visibility="{Binding LyricsAbove, Converter={StaticResource IsChosen}, ConverterParameter=Skin}">
                         <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Scale}" Description="{l:Tr Set_LyrSkin_Scale_Desc}">
                             <StackPanel Orientation="Horizontal">
@@ -981,22 +999,6 @@
                                         Value="{Binding LyricsSkinScale}" VerticalAlignment="Center"
                                         AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
                                 <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinScale, StringFormat={}{0:P0}}" />
-                            </StackPanel>
-                        </v:SettingCard>
-                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Position}" Description="{l:Tr Set_LyrSkin_Position_Desc}">
-                            <StackPanel Orientation="Horizontal">
-                                <Slider Width="220" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True"
-                                        Value="{Binding LyricsSkinPosition}" VerticalAlignment="Center"
-                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinPosition, StringFormat={}{0:P0}}" />
-                            </StackPanel>
-                        </v:SettingCard>
-                        <v:SettingCard Glyph="&#xE740;" Header="{l:Tr Set_LyrSkin_Height}" Description="{l:Tr Set_LyrSkin_Height_Desc}">
-                            <StackPanel Orientation="Horizontal">
-                                <Slider Width="220" Minimum="-60" Maximum="300" TickFrequency="5" IsSnapToTickEnabled="True"
-                                        Value="{Binding LyricsSkinHeight}" VerticalAlignment="Center"
-                                        AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource AncestorType=v:SettingCard}}" />
-                                <TextBlock Style="{StaticResource Value}" Text="{Binding LyricsSkinHeight, StringFormat={}{0:0} px}" />
                             </StackPanel>
                         </v:SettingCard>
                         <v:SettingCard x:Name="LyricSkinFile" Glyph="&#xE8A5;" Header="{l:Tr Set_LyrSkin_File}">
