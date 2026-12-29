@@ -1106,7 +1106,10 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         Walk(root);
         if (bounds.IsEmpty) bounds = InkBounds(root);
         if (bounds.IsEmpty) return (0, 0);
-        return ((int)Math.Round(bounds.Left * scale), Math.Max(0, stripWidth - (int)Math.Round(bounds.Right * scale)));
+        Log.Info($"Words inset: strip {stripWidth}, bounds {bounds}, scale {scale}");
+        int insetLeft = Math.Clamp((int)Math.Round(bounds.Left * scale), 0, stripWidth / 2);
+        int insetRight = Math.Clamp(stripWidth - (int)Math.Round(bounds.Right * scale), 0, stripWidth / 2);
+        return (insetLeft, insetRight);
     }
 
     /// <summary>
