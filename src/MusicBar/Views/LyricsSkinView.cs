@@ -270,6 +270,38 @@ public sealed class LyricsSkinView : FrameworkElement, IAboveLyrics
         return end > start ? (start, end) : (0, 0);
     }
 
+    /// <summary>
+    /// Where the words themselves are now (DIPs of the view), empty when there are none: whether a window covers the
+    /// lyrics is judged on these pixels, not on the whole strip the style stands in.
+    /// </summary>
+    public Rect TextBounds()
+    {
+        if (_time is not { Lines.Count: > 0 } time || _w <= 0) return Rect.Empty;
+        var bounds = Rect.Empty;
+        for (int i = 0; i < _spec.Elements.Count; i++)
+        {
+            if (_spec.Elements[i] is not LyricTextSpec { Moves: false } spec || Shown(spec.Show) < 0.1) continue;
+            var (key, seed) = (new Key(i, 0, -1), i);
+            if (spec.What is LyricWhat.Line or LyricWhat.Sub)
+            {
+                int line = _line + spec.Step;
+                if (line < 0 || line >= time.Lines.Count || (spec.Step == 0 && _line < 0) || _p > OffOf(spec, _line) + spec.Stay + spec.Out.Seconds) continue;
+                (key, seed) = (new Key(i, line, -1), line);
+            }
+            else if (spec.What == LyricWhat.Word)
+            {
+                if (_line < 0 || _p > time.Lines[_line].Off) continue;
+                int group = WordAt(_line) / spec.Count;
+                (key, seed) = (new Key(i, _line, group), _line * 31 + group);
+            }
+            if (PictureOf(key) is not { Image: not null } picture) continue;
+            var box = BoxOf(spec, picture.Layout, seed);
+            var scaled = new Rect(box.Left * Zoom, box.Top * Zoom, box.Width * Zoom, box.Height * Zoom);
+            bounds = bounds.IsEmpty ? scaled : Rect.Union(bounds, scaled);
+        }
+        return bounds;
+    }
+
     /// <summary>What a text's x and width are shares of (DIPs of the stage): the stage, or the taskbar's free stretch for a text on it.</summary>
     (double Left, double Width) Across(LyricTextSpec text)
     {
