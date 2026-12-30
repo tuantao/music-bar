@@ -39,6 +39,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
     readonly TaskbarHeadroomWindow _headroom = new();
     bool _headroomShown;
     bool _headroomClear = true;
+    bool _headroomClearPending;
+    long _headroomClearSince;
     Native.RECT _headroomArea;
     SkinInfo? _headroomFor;
     // The lyrics above the taskbar (AppSettings.LyricsAbove: a chat, karaoke...), in a strip of their own. Something it
@@ -1376,7 +1378,11 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         bool fullscreen = TaskbarCovered();
         // A skin drawing above the taskbar steps back onto it while anything but the desktop is in its way; and a
         // skin put on (or compiled on a pool thread, or taken off) gets or gives up its headroom here.
-        bool clear = HeadroomClear();
+        // A momentary cover (a tooltip, a shell surface flickering past) doesn't drop the headroom: the clear
+        // state must hold for a beat before the skin steps back or returns, or the strip flashes black.
+        bool clearNow = HeadroomClear();
+        if (clearNow != _headroomClearPending) { _headroomClearPending = clearNow; _headroomClearSince = Environment.TickCount64; }
+        bool clear = clearNow == _headroomClear || Environment.TickCount64 - _headroomClearSince >= 600 ? clearNow : _headroomClear;
         if (clear != _headroomClear || !ReferenceEquals(_layerShown ? _layer.HeadroomSkin : null, _headroomFor))
         {
             _headroomClear = clear;
