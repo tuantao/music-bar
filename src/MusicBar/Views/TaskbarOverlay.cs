@@ -705,6 +705,8 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         _headroom.Configure(skin, rc.Height / scale, room, above: edge == TaskbarEdge.Bottom);
         if (!_headroomShown)
         {
+            // Shown transparent first, so its first frame never flashes a black strip before the skin draws.
+            _headroom.Opacity = 0;
             _headroom.Show();
             _headroomShown = true;
             Log.Info($"Headroom shown for {skin.File}: {_headroomArea}");
@@ -712,6 +714,7 @@ public sealed class TaskbarOverlay : IDisposable, ILyricsHost
         var a = _headroomArea;
         Native.SetWindowPos(_headroom.Hwnd, Native.HWND_TOPMOST, a.Left, a.Top, a.Width, a.Height, Native.SWP_NOACTIVATE);
         EnsureDpi(_headroom, _headroom.Hwnd, a, scale, "headroom");
+        if (_headroom.Opacity < 1) _headroom.Dispatcher.BeginInvoke(() => _headroom.Opacity = 1, System.Windows.Threading.DispatcherPriority.Render);
         _layer.SetHeadroomShown(room);
     }
 
